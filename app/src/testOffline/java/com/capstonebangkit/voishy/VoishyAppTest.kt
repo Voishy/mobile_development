@@ -2,6 +2,9 @@ package com.capstonebangkit.voishy
 
 import android.Manifest.permission.RECORD_AUDIO
 import android.content.Context
+import android.content.pm.PackageManager.PERMISSION_DENIED
+import android.media.AudioRecord
+import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -11,6 +14,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
@@ -21,15 +25,18 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.capstonebangkit.voishy.data.LocalReport
 import com.capstonebangkit.voishy.data.Now
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
+import com.capstonebangkit.voishy.recording.RATE
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.WordScore
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,6 +48,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAudioRecord
 import org.robolectric.shadows.ShadowTextToSpeech
 
 /** The first sentence of "Asking for help". */
@@ -52,8 +60,38 @@ class VoishyAppTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    private val recordings = mutableSetOf<AudioRecord>()
+
+    /** Samples that the microphone has given so far. */
+    private val heard = AtomicInteger()
+
+    /** A quiet room, in real time. */
     @Before
-    fun open() = see("Lewati")
+    fun open() {
+        shadowOf(compose.activity.application).grantPermissions(RECORD_AUDIO)
+        val quiet = object : ShadowAudioRecord.AudioRecordSource {
+            override fun readInShortArray(to: ShortArray, at: Int, size: Int, waits: Boolean): Int {
+                Thread.sleep(50)
+                heard.addAndGet(size)
+                return size
+            }
+        }
+        ShadowAudioRecord.setSourceProvider {
+            recordings += it
+            quiet
+        }
+        see("Lewati")
+    }
+
+    /** Reads for longer than half a second. There is no model yet that could score it. */
+    private fun read() {
+        compose.waitUntilAtLeastOneExists(hasText("Selesai") and isEnabled(), 10_000)
+        // A slow laptop gives less sound in the same time, so the sound is counted.
+        val before = heard.get()
+        compose.waitUntil(10_000) { heard.get() - before >= RATE * 7 / 10 }
+        compose.onNodeWithText("Selesai").performClick()
+        see("Model penilai tidak bisa dimuat.")
+    }
 
     private fun skip() {
         compose.onNodeWithText("Lewati").performClick()
@@ -196,9 +234,7 @@ class VoishyAppTest {
         compose.onNodeWithText("Batal").performClick()
         see(LINE)
         compose.onNodeWithText(LINE).performClick()
-        see("Selesai")
-        compose.onNodeWithText("Selesai").performClick()
-        see("Hasil (beta)")
+        read()
         back()
         see(LINE)
     }
@@ -273,8 +309,7 @@ class VoishyAppTest {
         skip()
         compose.onNodeWithText("Rekam").performClick()
         see("Latihan 1 dari 5")
-        compose.onNodeWithText("Selesai").performClick()
-        see("Latih lagi: ")
+        read()
         compose.onNodeWithText("Berikutnya").performClick()
         see("Latihan 2 dari 5")
         back()
@@ -299,10 +334,6 @@ class VoishyAppTest {
         compose.onNodeWithText("Rekam").performClick()
         see("Selesai")
         assertTrue(engine.isStopped)
-        compose.onNodeWithText("Selesai").performClick()
-        see("Latih lagi: ")
-        compose.onNodeWithText("Contoh").performScrollTo().performClick()
-        see("Latih lagi: ${engine.lastSpokenText}")
     }
 
     @Test
@@ -335,22 +366,103 @@ class VoishyAppTest {
     }
 
     @Test
-    fun `a score that was given up does not appear`() {
+    fun `a review is read aloud, sentence by sentence`() {
         skip()
-        compose.onNodeWithText("Rekam").performClick()
-        see("Selesai")
+        tab("Film").performClick()
+        see("Arrival")
+        compose.onNodeWithText("Arrival").performClick()
+        see("Tambah catatan")
+        compose.onNodeWithText("Tambah catatan").performClick()
+        see("Simpan")
+        compose.onNode(hasSetTextAction()).performTextInput("Filmnya bagus. I liked it.")
+        compose.onNodeWithText("Simpan").performScrollTo().performClick()
+        // The text field still shows the review until the film screen is back.
+        see("Tambah catatan")
+        see("Filmnya bagus.")
+        compose.onNodeWithText("Filmnya bagus.", substring = true).performClick()
+        see("Bacakan")
+        compose.onNodeWithText("Bacakan").performClick()
+        see("Belum bisa menilai: filmnya, bagus")
         compose.mainClock.autoAdvance = false
-        compose.onNodeWithText("Selesai").performClick()
-        compose.mainClock.advanceTimeBy(1200)
+        compose.onNodeWithText("Lewati kalimat").performClick()
+        compose.mainClock.advanceTimeBy(50)
+        // The second of two quick taps lands on the button that is there now.
         compose.onNodeWithText("Batal").performClick()
-        compose.mainClock.advanceTimeBy(3000)
-        compose.onNodeWithText("Hasil (beta)").assertDoesNotExist()
-        compose.onNodeWithText("Mau latihan apa?").assertIsDisplayed()
+        compose.mainClock.autoAdvance = true
+        see("Latihan 2 dari 2")
+        see("I liked it.")
+        read()
+        compose.onNodeWithText("Berikutnya").performClick()
+        see("Bacakan")
+    }
+
+    @Test
+    fun `turning the phone keeps the recording, the background ends it`() {
+        skip()
+        fun records() {
+            compose.waitUntilAtLeastOneExists(hasText("Selesai") and isEnabled(), 10_000)
+            Thread.sleep(200)
+        }
+        compose.onNodeWithText("Rekam").performClick()
+        records()
+        compose.activityRule.scenario.recreate()
+        records()
+        assertEquals(1, recordings.size)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        // The microphone is released on another thread.
+        val end = System.currentTimeMillis() + 10_000
+        while (recordings.single().state != AudioRecord.STATE_UNINITIALIZED &&
+            System.currentTimeMillis() < end
+        ) {
+            Thread.sleep(20)
+        }
+        assertEquals(AudioRecord.STATE_UNINITIALIZED, recordings.single().state)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        records()
+        assertEquals(2, recordings.size)
+    }
+
+    @Test
+    fun `without the microphone it asks, and opens the settings after the last no`() {
+        shadowOf(compose.activity.application).denyPermissions(RECORD_AUDIO)
+        skip()
+        fun answer() {
+            compose.waitForIdle()
+            val asked = shadowOf(compose.activity).lastRequestedPermission
+            compose.runOnUiThread {
+                compose.activity.onRequestPermissionsResult(
+                    asked.requestCode,
+                    asked.requestedPermissions,
+                    intArrayOf(PERMISSION_DENIED)
+                )
+            }
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText("Rekam").performClick()
+        see("Voishy perlu mikrofon")
+        answer()
+        fun settings() = generateSequence { shadowOf(compose.activity).nextStartedActivity }
+            .count { it.action == ACTION_APPLICATION_DETAILS_SETTINGS }
+
+        // Android wants a reason after the first no, and not after the last one.
+        val android = shadowOf(compose.activity.packageManager)
+        android.setShouldShowRequestPermissionRationale(RECORD_AUDIO, true)
+        compose.onNodeWithText("Izinkan mikrofon").performClick()
+        android.setShouldShowRequestPermissionRationale(RECORD_AUDIO, false)
+        answer()
+        assertEquals(0, settings())
+        compose.onNodeWithText("Izinkan mikrofon").performClick()
+        answer()
+        assertEquals(1, settings())
+        // The user allows it there and comes back.
+        shadowOf(compose.activity.application).grantPermissions(RECORD_AUDIO)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitUntilAtLeastOneExists(hasText("Selesai") and isEnabled(), 10_000)
     }
 
     @Test
     fun `the onboarding ends with a first sentence`() {
-        shadowOf(compose.activity.application).grantPermissions(RECORD_AUDIO)
         repeat(2) { compose.onNodeWithText("Lanjut").performClick() }
         compose.onNodeWithText("Izinkan mikrofon").performClick()
         see("Rekam")

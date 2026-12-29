@@ -75,13 +75,8 @@ import com.capstonebangkit.voishy.ui.screen.onboarding.OnboardingViewModel
 import com.capstonebangkit.voishy.ui.screen.report.AboutScreen
 import com.capstonebangkit.voishy.ui.screen.report.ReportScreen
 import com.capstonebangkit.voishy.ui.screen.report.ReportViewModel
-import com.capstonebangkit.voishy.ui.screen.voice.PracticeViewModel
-import com.capstonebangkit.voishy.ui.screen.voice.RecordScreen
-import com.capstonebangkit.voishy.ui.screen.voice.RecordState
-import com.capstonebangkit.voishy.ui.screen.voice.ResultScreen
-import com.capstonebangkit.voishy.ui.screen.voice.ResultState
+import com.capstonebangkit.voishy.ui.screen.voice.PracticeScreen
 import com.capstonebangkit.voishy.ui.theme.Voishy
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 
 private val TABS = listOf(
@@ -105,7 +100,7 @@ fun VoishyApp(
     val tabs = done == true && TABS.any { it.screen.route == route }
     val atBottom = window() == Window.NARROW
 
-    // Another screen, and above all the microphone, does not hear the example.
+    // The example belongs to its screen.
     LaunchedEffect(route) { example.stop() }
     if (example.missing.collectAsStateWithLifecycle().value) NoVoice(example::close)
 
@@ -127,7 +122,7 @@ fun VoishyApp(
                     onLeave = onboarding::leave
                 )
             } else if (done == true) {
-                Screens(navController, offline, example::say)
+                Screens(navController, offline, example)
                 LaunchedEffect(Unit) {
                     if (firstTry) navController.navigate(Screen.Record.of(SentenceRef(0, 0)))
                     firstTry = false
@@ -138,117 +133,68 @@ fun VoishyApp(
 }
 
 @Composable
-private fun Screens(
-    navController: NavHostController,
-    offline: Boolean,
-    onExample: (text: String) -> Unit
-) = NavHost(navController, startDestination = Screen.Home.route) {
-    composable(Screen.Home.route) {
-        val model = hiltViewModel<HomeViewModel>()
-        OnView(model::load)
-        model.state.collectAsStateWithLifecycle().value?.let { state ->
-            HomeScreen(
-                state,
-                onRecord = {
-                    state.first?.let {
-                        navController.open(Screen.Record.of(it, state.sentences))
-                    }
-                },
-                onExample = { state.sentence?.let(onExample) },
-                onAgain = { navController.open(Screen.Record.of(it)) },
-                onArticle = { navController.openTab(Screen.Articles) },
-                onFilm = { navController.openTab(Screen.Films) }
-            )
-        }
-    }
-    practice(navController, onExample)
-    articles(navController)
-    films(navController)
-    composable(Screen.Report.route) {
-        val model = hiltViewModel<ReportViewModel>()
-        OnView(model::load)
-        model.state.collectAsStateWithLifecycle().value?.let { state ->
-            ReportScreen(
-                state,
-                onPractise = { navController.openTab(Screen.Home) },
-                onWord = { navController.open(Screen.Record.of(it)) },
-                onAbout = { navController.open(Screen.About.route) }
-            )
-        }
-    }
-    composable(Screen.About.route) {
-        val model = hiltViewModel<ReportViewModel>()
-        AboutScreen(offline, onErase = {
-            model.erase { navController.popBackStack(Screen.Home.route, inclusive = false) }
-        })
-    }
-}
-
-private fun NavGraphBuilder.practice(
-    navController: NavHostController,
-    onExample: (text: String) -> Unit
-) {
-    val place = listOf("article", "number", "of").map {
-        navArgument(it) { type = NavType.IntType }
-    }
-
-    /** Goes on without the finished recording or result in the history. */
-    fun replace(old: Screen, route: String) = navController.navigate(route) {
-        popUpTo(old.route) { inclusive = true }
-        launchSingleTop = true
-    }
-
-    composable(Screen.Record.route, place) { entry ->
-        val model = hiltViewModel<PracticeViewModel>()
-        var scoring by rememberSaveable { mutableStateOf(false) }
-        if (scoring) {
-            LaunchedEffect(Unit) {
-                delay(1500)
-                // Who left while the screen fades out gave the score up.
-                if (navController.currentBackStackEntry?.id == entry.id) {
-                    replace(Screen.Record, Screen.Result.of(model.sentence, model.of))
-                }
+private fun Screens(navController: NavHostController, offline: Boolean, example: ExampleVoice) =
+    NavHost(navController, startDestination = Screen.Home.route) {
+        composable(Screen.Home.route) {
+            val model = hiltViewModel<HomeViewModel>()
+            OnView(model::load)
+            model.state.collectAsStateWithLifecycle().value?.let { state ->
+                HomeScreen(
+                    state,
+                    onRecord = {
+                        state.first?.let {
+                            navController.open(Screen.Record.of(it, state.sentences))
+                        }
+                    },
+                    onExample = { state.sentence?.let(example::say) },
+                    onAgain = { navController.open(Screen.Record.of(it)) },
+                    onArticle = { navController.openTab(Screen.Articles) },
+                    onFilm = { navController.openTab(Screen.Films) }
+                )
             }
         }
-        Show(model.state) {
-            RecordScreen(
-                RecordState(
-                    it.sentence,
-                    number = model.sentence.number + 1,
-                    of = model.of,
-                    loudness = Samples.loudness,
-                    scoring = scoring
-                ),
-                onDone = { scoring = true },
-                onCancel = { navController.close(Screen.Record) }
-            )
+        practice(navController, example)
+        articles(navController)
+        films(navController)
+        composable(Screen.Report.route) {
+            val model = hiltViewModel<ReportViewModel>()
+            OnView(model::load)
+            model.state.collectAsStateWithLifecycle().value?.let { state ->
+                ReportScreen(
+                    state,
+                    onPractise = { navController.openTab(Screen.Home) },
+                    onWord = { navController.open(Screen.Record.of(it)) },
+                    onAbout = { navController.open(Screen.About.route) }
+                )
+            }
+        }
+        composable(Screen.About.route) {
+            val model = hiltViewModel<ReportViewModel>()
+            AboutScreen(offline, onErase = {
+                model.erase { navController.popBackStack(Screen.Home.route, inclusive = false) }
+            })
         }
     }
-    composable(Screen.Result.route, place) {
-        val model = hiltViewModel<PracticeViewModel>()
-        val here = model.sentence
-        Show(model.state) {
-            ResultScreen(
-                ResultState(
-                    it.sentence,
-                    Samples.attempt(here.number, it.sentence),
-                    meanings = it.meanings,
-                    canPlay = true
-                ),
-                onExample = onExample,
-                onYourVoice = {},
-                onAgain = { replace(Screen.Result, Screen.Record.of(here, model.of)) },
-                onNext = {
-                    if (here.number + 1 < model.of) {
-                        val next = here.copy(number = here.number + 1)
-                        replace(Screen.Result, Screen.Record.of(next, model.of))
-                    } else {
-                        navController.close(Screen.Result)
-                    }
-                }
-            )
-        }
+
+private fun NavGraphBuilder.practice(navController: NavHostController, example: ExampleVoice) {
+    fun practice(screen: Screen, vararg place: Pair<String, NavType<*>>) = composable(
+        screen.route,
+        place.map { (name, kind) -> navArgument(name) { type = kind } }
+    ) {
+        PracticeScreen(
+            hiltViewModel(),
+            onExample = example::say,
+            onQuiet = example::stop,
+            onLeave = { navController.close(screen) }
+        )
     }
+    practice(
+        Screen.Record,
+        "article" to NavType.IntType,
+        "number" to NavType.IntType,
+        "of" to NavType.IntType
+    )
+    practice(Screen.Review, "entry" to NavType.LongType)
 }
 
 private fun NavGraphBuilder.articles(navController: NavHostController) {
@@ -306,8 +252,7 @@ private fun NavGraphBuilder.films(navController: NavHostController) {
                 state,
                 onSave = { model.save(it, back) },
                 onDelete = { model.delete(back) },
-                // Comes with the recording.
-                onRead = {},
+                onRead = { navController.open(Screen.Review.of(model.id)) },
                 onLeave = back
             )
         }

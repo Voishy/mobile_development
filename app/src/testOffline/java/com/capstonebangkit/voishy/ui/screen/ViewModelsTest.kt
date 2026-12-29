@@ -13,7 +13,6 @@ import com.capstonebangkit.voishy.data.Content
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.LocalArticles
 import com.capstonebangkit.voishy.data.LocalReport
-import com.capstonebangkit.voishy.data.Meanings
 import com.capstonebangkit.voishy.data.Now
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
@@ -27,7 +26,6 @@ import com.capstonebangkit.voishy.ui.screen.films.FilmViewModel
 import com.capstonebangkit.voishy.ui.screen.films.FilmsViewModel
 import com.capstonebangkit.voishy.ui.screen.onboarding.OnboardingViewModel
 import com.capstonebangkit.voishy.ui.screen.report.ReportViewModel
-import com.capstonebangkit.voishy.ui.screen.voice.PracticeViewModel
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
@@ -82,12 +80,6 @@ class ViewModelsTest {
         }
     }
 
-    private fun practice(article: Int, number: Int) = PracticeViewModel(
-        articles,
-        Meanings(context),
-        SavedStateHandle(mapOf("article" to article, "number" to number, "of" to 5))
-    )
-
     @Test
     fun `a finished article is marked in the list and named in the report`() = runBlocking {
         finishFirstArticle()
@@ -122,19 +114,6 @@ class ViewModelsTest {
         model.leave()
         withTimeout(10_000) { while (!settings.onboarded()) delay(10) }
         assertEquals(true, OnboardingViewModel(settings).done.value())
-    }
-
-    @Test
-    fun `a sentence comes with the meanings, or is gone`() = runBlocking {
-        val state = (practice(1, 1).state.value() as Loaded.Ready).value
-        assertEquals("I cannot find the bus stop.", state.sentence)
-        assertEquals("menemukan", state.meanings["find"])
-        assertEquals(
-            "Nice to meet you.",
-            (practice(0, 0).state.value() as Loaded.Ready).value.sentence
-        )
-        assertEquals(Loaded.Not(Trouble.GONE), practice(1, 99).state.value())
-        assertEquals(Loaded.Not(Trouble.GONE), practice(99, 0).state.value())
     }
 
     private fun entry(film: String, id: Long) = EntryViewModel(

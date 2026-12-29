@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -65,7 +67,7 @@ class RecordScreenTest {
     @Config(qualifiers = "in-rID-w740dp-h360dp-land", fontScale = 2f)
     fun `the sentence can be read in landscape and large text`() {
         compose.setContent {
-            VoishyTheme { RecordScreen(RecordState("I think so", 1, 5), {}, {}) }
+            VoishyTheme { RecordScreen(RecordState("I think so", 1, 5), { emptyList() }, {}, {}) }
         }
         val sentence = compose.onNodeWithText("I think so").getUnclippedBoundsInRoot()
         val done = compose.onNodeWithText("Selesai").assertIsDisplayed().getUnclippedBoundsInRoot()
@@ -77,7 +79,8 @@ class RecordScreenTest {
         compose.setContent {
             VoishyTheme {
                 RecordScreen(
-                    RecordState("I think so", number = 1, of = 5, scoring = true),
+                    RecordState("I think so", number = 1, of = 5, step = Step.Scoring),
+                    loudness = { emptyList() },
                     onDone = {},
                     onCancel = {}
                 )
@@ -89,10 +92,26 @@ class RecordScreenTest {
     }
 
     @Test
+    fun `cannot be finished before the microphone is open`() {
+        compose.setContent {
+            VoishyTheme {
+                RecordScreen(
+                    RecordState("I think so", 1, 5, Step.Waiting),
+                    { emptyList() },
+                    {},
+                    {}
+                )
+            }
+        }
+        compose.onNodeWithText("Selesai").assertIsNotEnabled()
+        compose.onNodeWithText("Batal").assertIsEnabled()
+    }
+
+    @Test
     @Config(qualifiers = "in-rID-w740dp-h360dp-land")
     fun `on its side the sentence stands beside the button`() {
         compose.setContent {
-            VoishyTheme { RecordScreen(RecordState("I think so", 1, 5), {}, {}) }
+            VoishyTheme { RecordScreen(RecordState("I think so", 1, 5), { emptyList() }, {}, {}) }
         }
         val sentence = compose.onNodeWithText("I think so").assertIsDisplayed()
         val done = compose.onNodeWithText("Selesai").assertIsDisplayed()
@@ -106,7 +125,7 @@ class RecordScreenTest {
         ReflectionHelpers.callStaticMethod<Any>(ValueAnimator::class.java, "setDurationScale", set)
         var loudness by mutableStateOf(List(12) { 0f })
         compose.setContent {
-            VoishyTheme { RecordScreen(RecordState("I", 1, 1, loudness), {}, {}) }
+            VoishyTheme { RecordScreen(RecordState("I", 1, 1), { loudness }, {}, {}) }
         }
         compose.mainClock.advanceTimeBy(2000)
         fun picture() = compose.onRoot().captureToImage().toPixelMap().buffer

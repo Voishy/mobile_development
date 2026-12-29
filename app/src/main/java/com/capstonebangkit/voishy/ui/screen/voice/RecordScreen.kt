@@ -31,20 +31,25 @@ import com.capstonebangkit.voishy.ui.theme.Voishy
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 
-/** [loudness] has values from 0 to 1, the newest last. */
+/** [number] starts at 1. */
 data class RecordState(
     val sentence: String,
     val number: Int,
     val of: Int,
-    val loudness: List<Float> = emptyList(),
-    val scoring: Boolean = false
+    val step: Step = Step.Recording
 )
 
+/** [loudness] gives values from 0 to 1, the newest last. It is read only to draw them. */
 @Composable
-fun RecordScreen(state: RecordState, onDone: () -> Unit, onCancel: () -> Unit) {
+fun RecordScreen(
+    state: RecordState,
+    loudness: () -> List<Float>,
+    onDone: () -> Unit,
+    onCancel: () -> Unit
+) {
     var read by rememberSaveable(state.sentence) { mutableIntStateOf(0) }
-    LaunchedEffect(state.sentence, state.scoring) {
-        if (!state.scoring) guide(findWords(state.sentence).size, read) { read = it }
+    LaunchedEffect(state.sentence, state.step) {
+        if (state.step == Step.Recording) guide(findWords(state.sentence).size, read) { read = it }
     }
     Page(
         header = {
@@ -64,18 +69,22 @@ fun RecordScreen(state: RecordState, onDone: () -> Unit, onCancel: () -> Unit) {
             }
         },
         footer = {
-            if (state.scoring) {
+            if (state.step == Step.Scoring) {
                 Text(
                     stringResource(R.string.scoring),
                     Modifier.padding(vertical = 14.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite }
                 )
             } else {
-                MainButton(stringResource(R.string.done), onClick = onDone)
+                MainButton(
+                    stringResource(R.string.done),
+                    enabled = state.step == Step.Recording,
+                    onClick = onDone
+                )
             }
             QuietButton(stringResource(R.string.cancel), onCancel)
         },
-        side = { Loudness(state.loudness) }
+        side = { Loudness(loudness) }
     ) { SentenceText(state.sentence, read = read, style = Voishy.type.huge) }
 }
 
@@ -88,14 +97,14 @@ internal suspend fun guide(words: Int, from: Int = 0, onRead: (Int) -> Unit) {
     }
 }
 
-private const val HILLS = 12
+internal const val HILLS = 12
 
 @Composable
-private fun Loudness(values: List<Float>) {
+private fun Loudness(values: () -> List<Float>) {
     // Without animations nothing moves.
-    val shown = if (ValueAnimator.areAnimatorsEnabled()) values.takeLast(HILLS) else emptyList()
-    Hills(
-        List(HILLS) { (shown.getOrNull(it) ?: 0f).coerceAtLeast(.04f) },
-        Modifier.fillMaxWidth().height(150.dp)
-    )
+    val moves = ValueAnimator.areAnimatorsEnabled()
+    Hills(Modifier.fillMaxWidth().height(150.dp)) {
+        val shown = if (moves) values().takeLast(HILLS) else emptyList()
+        List(HILLS) { (shown.getOrNull(it) ?: 0f).coerceAtLeast(.04f) }
+    }
 }

@@ -15,6 +15,9 @@ fun properties(path: String) = Properties().apply {
     load(providers.fileContents(file).asText.getOrElse("").reader())
 }
 
+// Without the 362 MB model the offline build compiles but cannot score.
+val withModel = providers.gradleProperty("voishy.model").get().toBoolean()
+
 android {
     namespace = "com.capstonebangkit.voishy"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
@@ -25,12 +28,17 @@ android {
         targetSdk = 36
         versionCode = 2
         versionName = "2.0.0-alpha1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Only the offline build has the articles and the model. More differences come later.
     flavorDimensions += "mode"
     productFlavors {
-        create("offline") { dimension = "mode" }
+        create("offline") {
+            dimension = "mode"
+            // The model needs a phone with 64 bits.
+            ndk { abiFilters += "arm64-v8a" }
+        }
         create("online") {
             dimension = "mode"
             applicationIdSuffix = ".online"
@@ -41,13 +49,17 @@ android {
         buildConfig = true
         compose = true
     }
-    // The app will read the model from the APK without a copy.
+    sourceSets.getByName("androidTestOffline").assets.srcDir("src/testOffline/resources")
+    // Makes the APK smaller by about the half of ONNX Runtime.
+    packaging { jniLibs { useLegacyPackaging = true } }
+    // The app reads the model from the APK without a copy.
     androidResources { noCompress += "onnx" }
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
             // Android's Log does nothing in tests without Robolectric.
             isReturnDefaultValues = true
+            all { it.environment("ORT_DISABLE_TELEMETRY", "1") }
         }
     }
 }
@@ -110,7 +122,6 @@ abstract class FetchModel : DefaultTask() {
 
 androidComponents {
     val model = properties("gradle/model.properties")
-    val withModel = providers.gradleProperty("voishy.model").get().toBoolean()
     onVariants(selector().withFlavor("mode" to "offline")) { variant ->
         val fetch = tasks.register<FetchModel>("fetchModelFor${variant.name}") {
             release = model.getProperty("release")
@@ -136,14 +147,20 @@ dependencies {
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.navigation.compose)
     implementation(libs.room.runtime)
+    "offlineImplementation"(libs.onnxruntime.android)
     ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)
 
     debugImplementation(libs.compose.test.manifest)
+
+    androidTestImplementation(libs.android.test.junit)
+    androidTestImplementation(libs.android.test.runner)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.test)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    // The same classes with a library for the laptop, for the test with the real model.
+    if (withModel) "testOfflineImplementation"(libs.onnxruntime.laptop)
 }

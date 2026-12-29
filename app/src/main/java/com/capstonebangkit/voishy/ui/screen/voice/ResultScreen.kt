@@ -38,14 +38,13 @@ import com.capstonebangkit.voishy.ui.theme.Voishy
 
 /**
  * [ownText]: the user wrote the sentence and can change it. [meanings] are by word in small
- * letters. [canPlay]: the recording is still there.
+ * letters.
  */
 data class ResultState(
     val sentence: String,
     val attempt: Attempt,
     val ownText: Boolean = false,
-    val meanings: Map<String, String> = emptyMap(),
-    val canPlay: Boolean = false
+    val meanings: Map<String, String> = emptyMap()
 )
 
 @Composable
@@ -54,7 +53,8 @@ fun ResultScreen(
     onAgain: () -> Unit,
     onNext: () -> Unit,
     onExample: (text: String) -> Unit,
-    onYourVoice: (word: Int) -> Unit
+    onYourVoice: (word: Int) -> Unit,
+    onChange: () -> Unit
 ) {
     val scored = state.attempt as? Attempt.Scored
     val words = scored?.words.orEmpty()
@@ -77,7 +77,21 @@ fun ResultScreen(
             }
         },
         side = if (beside && scored != null) ({ WordHills(scored) }) else null,
-        footer = { Buttons(onAgain, onNext) },
+        footer = {
+            if (state.attempt is Attempt.UnknownWords) {
+                // To read it again changes nothing.
+                if (state.ownText) {
+                    MainButton(stringResource(R.string.change_entry), onClick = onChange)
+                }
+                SecondButton(
+                    stringResource(R.string.skip_sentence),
+                    Modifier.fillMaxWidth(),
+                    onClick = onNext
+                )
+            } else {
+                Buttons(onAgain, onNext)
+            }
+        },
         centred = scored == null
     ) {
         SentenceText(
@@ -117,12 +131,11 @@ fun ResultScreen(
             Modifier.padding(top = 12.dp)
         )
         words.getOrNull(chosen)?.let { word ->
-            val play = { onYourVoice(chosen) }
             WordCard(
                 word,
                 state.meanings[word.text.lowercase()],
                 onExample = { onExample(word.text) },
-                onYourVoice = if (state.canPlay) play else null,
+                onYourVoice = { onYourVoice(chosen) },
                 Modifier.padding(top = 16.dp)
             )
         }
