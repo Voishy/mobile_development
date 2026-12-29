@@ -4,6 +4,7 @@ import com.capstonebangkit.voishy.data.Report
 import com.capstonebangkit.voishy.data.WeakWord
 import com.capstonebangkit.voishy.data.Week
 import com.capstonebangkit.voishy.scoring.Attempt
+import com.capstonebangkit.voishy.scoring.SoundScore
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.scoring.WordScore
 import com.capstonebangkit.voishy.text.findWords
@@ -106,10 +107,43 @@ object Samples {
         finished = listOf("Asking for help")
     )
 
+    val meanings = mapOf(
+        "think" to "berpikir",
+        "weather" to "cuaca",
+        "nice" to "bagus",
+        "today" to "hari ini",
+        "fresh" to "segar",
+        "bread" to "roti",
+        "river" to "sungai"
+    )
+
+    private val sounds = mapOf(
+        "think" to listOf(
+            SoundScore("TH", 3.1),
+            SoundScore("IH", 6.4),
+            SoundScore("NG", 6.0),
+            SoundScore("K", 6.8)
+        ),
+        "bread" to listOf(
+            SoundScore("B", 6.2),
+            SoundScore("R", 5.0),
+            SoundScore("EH", 3.6),
+            SoundScore("D", 4.1)
+        )
+    )
+
     private fun scored(number: Int, score: Double, vararg weak: String) = Attempt.Scored(
         score,
-        findWords(sentences[number]).map {
-            WordScore(it.text, it.start, it.end, score, it.text in weak, emptyList())
+        findWords(sentences[number]).mapIndexed { at, word ->
+            val marked = word.text in weak
+            WordScore(
+                word.text,
+                word.start,
+                word.end,
+                if (marked) 5.1 else (score + at * 7 % 5 * 0.3).coerceIn(6.0, 10.0),
+                marked,
+                sounds[word.text].orEmpty()
+            )
         }
     )
 }

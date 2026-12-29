@@ -17,7 +17,9 @@
     <string name="scoring">Making the score…</string>
     <string name="result">Result (beta)</string>
     <string name="again">Try again</string>
-    <string name="next_sentence">Next sentence</string>
+    <string name="next_sentence">Next</string>
+    <string name="weak_sound">Sound that may need practice: %1$s</string>
+    <string name="your_voice">Your voice</string>
     <string name="to_practise">Needs practice: %1$s</string>
     <string name="practise_again">Practise again: %1$s</string>
     <string name="nothing_marked">No word is marked. This beta model can miss mistakes.</string>

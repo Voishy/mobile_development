@@ -1,9 +1,9 @@
 package com.capstonebangkit.voishy.ui.screen.voice
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,14 +13,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.R
+import com.capstonebangkit.voishy.components.Hills
 import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.QuietButton
@@ -48,7 +48,18 @@ fun RecordScreen(state: RecordState, onDone: () -> Unit, onCancel: () -> Unit) {
     Page(
         header = {
             if (state.of > 1) {
-                Text(stringResource(R.string.practice_of, state.number, state.of))
+                LinearProgressIndicator(
+                    { state.number / state.of.toFloat() },
+                    // The text below says the same.
+                    Modifier.fillMaxWidth().padding(bottom = 8.dp).clearAndSetSemantics {},
+                    trackColor = Voishy.colors.mist,
+                    drawStopIndicator = {}
+                )
+                Text(
+                    stringResource(R.string.practice_of, state.number, state.of),
+                    color = Voishy.colors.soft,
+                    style = Voishy.type.small
+                )
             }
         },
         footer = {
@@ -63,8 +74,8 @@ fun RecordScreen(state: RecordState, onDone: () -> Unit, onCancel: () -> Unit) {
             }
             QuietButton(stringResource(R.string.cancel), onCancel)
         },
-        side = { if (!state.scoring) Loudness(state.loudness) }
-    ) { SentenceText(state.sentence, read = read) }
+        side = { Loudness(state.loudness) }
+    ) { SentenceText(state.sentence, read = read, style = Voishy.type.huge) }
 }
 
 /** Shows a steady pace for reading. It does not listen. */
@@ -76,26 +87,13 @@ internal suspend fun guide(words: Int, from: Int = 0, onRead: (Int) -> Unit) {
     }
 }
 
-private const val BARS = 19
+private const val HILLS = 12
 
 @Composable
 private fun Loudness(values: List<Float>) {
-    val colors = Voishy.colors
-    Canvas(Modifier.fillMaxWidth().height(60.dp).padding(bottom = 16.dp)) {
-        val shown = values.takeLast(BARS)
-        val width = 5.dp.toPx()
-        val step = (size.width - width) / (BARS - 1)
-        for (bar in 0 until BARS) {
-            val value = shown.getOrNull(bar)
-            val half = (value ?: 0f) * (size.height - width) / 2
-            val x = width / 2 + bar * step
-            drawLine(
-                if (value == null) colors.soft else colors.ink,
-                Offset(x, center.y - half),
-                Offset(x, center.y + half),
-                if (value == null) width / 2 else width,
-                StrokeCap.Round
-            )
-        }
-    }
+    val shown = values.takeLast(HILLS)
+    Hills(
+        List(HILLS) { (shown.getOrNull(it) ?: 0f).coerceAtLeast(.04f) },
+        Modifier.fillMaxWidth().height(150.dp)
+    )
 }

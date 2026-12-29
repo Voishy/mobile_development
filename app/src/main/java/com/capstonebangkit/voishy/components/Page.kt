@@ -89,7 +89,7 @@ fun Page(
 
 /** Lines are not longer than the eye can follow. */
 @Composable
-private fun Part(
+fun Part(
     modifier: Modifier = Modifier,
     space: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit
@@ -103,7 +103,7 @@ private fun Part(
 private fun Footer(content: @Composable ColumnScope.() -> Unit) =
     Part(Modifier.padding(vertical = 16.dp), 8.dp, content)
 
-private val ButtonShape = RoundedCornerShape(16.dp)
+internal val ButtonShape = RoundedCornerShape(16.dp)
 private val ButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 
 @Composable
@@ -143,7 +143,7 @@ fun QuietButton(text: String, onClick: () -> Unit) = TextButton(
 ) { Label(text) }
 
 @Composable
-private fun Label(text: String, @DrawableRes icon: Int? = null) {
+internal fun Label(text: String, @DrawableRes icon: Int? = null) {
     icon?.let { Icon(painterResource(it), null, Modifier.padding(end = 8.dp).size(22.dp)) }
     Text(text, style = Voishy.type.body.copy(fontWeight = FontWeight.Medium))
 }
