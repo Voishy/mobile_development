@@ -1,7 +1,9 @@
 package com.capstonebangkit.voishy.ui.screen.report
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -91,5 +93,13 @@ class ReportScreenTest {
         compose.onNodeWithText("teks kesannya dikirim ke server", substring = true)
             .performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("hanya disimpan", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `each of the twelve weeks can be heard`() {
+        val last = LocalDate.of(2026, 12, 21)
+        show(Report(12, emptySet(), List(12) { Week(last.minusWeeks(11L - it), 1, 7.0) }, listOf()))
+        compose.onAllNodesWithContentDescription(": 1 latihan", substring = true)
+            .assertCountEquals(12)
     }
 }

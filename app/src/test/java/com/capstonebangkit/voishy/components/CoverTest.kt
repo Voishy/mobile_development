@@ -1,16 +1,19 @@
 package com.capstonebangkit.voishy.components
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
+import com.capstonebangkit.voishy.Samples
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleTitle
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesScreen
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesState
 import com.capstonebangkit.voishy.ui.screen.films.Film
+import com.capstonebangkit.voishy.ui.screen.films.FilmScreen
 import com.capstonebangkit.voishy.ui.screen.films.FilmsScreen
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import org.junit.Assert.assertEquals
@@ -78,5 +81,17 @@ class CoverTest {
         compose.onNodeWithText(title).performScrollTo()
             .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
         assertFalse(results[0].hasVisualOverflow)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp", fontScale = 1.45f)
+    fun `rather large text also has one film in a row`() = assertEquals(1, films())
+
+    @Test
+    @Config(qualifiers = "in-rID-w740dp-h360dp-land")
+    fun `on its side a film shows its title and the button`() {
+        compose.setContent { VoishyTheme { FilmScreen(Samples.film("arrival"), {}, {}) } }
+        compose.onNodeWithText("Arrival").assertIsDisplayed()
+        compose.onNodeWithText("Tambah catatan").assertIsDisplayed()
     }
 }

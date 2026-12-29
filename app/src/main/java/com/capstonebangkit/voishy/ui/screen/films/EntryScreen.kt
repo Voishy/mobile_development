@@ -29,6 +29,7 @@ import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.QuietButton
 import com.capstonebangkit.voishy.components.SecondButton
+import com.capstonebangkit.voishy.components.english
 import com.capstonebangkit.voishy.components.score
 import com.capstonebangkit.voishy.text.findWords
 import com.capstonebangkit.voishy.ui.theme.Voishy
@@ -67,7 +68,7 @@ fun EntryScreen(
     }
     Page(
         header = {
-            Heading(state.film)
+            Heading(english(state.film))
             Text(state.credits, Modifier.padding(bottom = 16.dp))
             Stars(state.entry.stars)
             Text(
@@ -84,7 +85,7 @@ fun EntryScreen(
             }
         }
     ) {
-        Text(state.entry.review, style = Voishy.type.title)
+        Text(english(state.entry.review), style = Voishy.type.title)
         state.spokenScore?.let {
             Text(stringResource(R.string.last_score, score(it)), Modifier.padding(top = 16.dp))
         }
@@ -108,7 +109,7 @@ private fun EntryForm(
 
     Page(
         header = {
-            Heading(state.film)
+            Heading(english(state.film))
             Text(state.credits, Modifier.padding(bottom = 16.dp))
             Stars(draft.stars) { draft = draft.copy(stars = it) }
             SecondButton(

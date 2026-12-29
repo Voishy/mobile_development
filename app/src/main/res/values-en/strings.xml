@@ -18,6 +18,7 @@
     <string name="result">Result (beta)</string>
     <string name="again">Try again</string>
     <string name="next_sentence">Next</string>
+    <string name="sounds">Sounds: %1$s</string>
     <string name="weak_sound">Sound that may need practice: %1$s</string>
     <string name="your_voice">Your voice</string>
     <string name="to_practise">Needs practice: %1$s</string>

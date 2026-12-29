@@ -1,24 +1,33 @@
 package com.capstonebangkit.voishy.ui.screen.voice
 
+import android.animation.ValueAnimator
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 private class Scale(override val scaleFactor: Float) : MotionDurationScale
 
@@ -78,4 +87,40 @@ class RecordScreenTest {
         compose.onNodeWithText("Sedang menilai…").assertIsDisplayed()
         compose.onNodeWithText("Selesai").assertDoesNotExist()
     }
+
+    @Test
+    @Config(qualifiers = "in-rID-w740dp-h360dp-land")
+    fun `on its side the sentence stands beside the button`() {
+        compose.setContent {
+            VoishyTheme { RecordScreen(RecordState("I think so", 1, 5), {}, {}) }
+        }
+        val sentence = compose.onNodeWithText("I think so").assertIsDisplayed()
+        val done = compose.onNodeWithText("Selesai").assertIsDisplayed()
+        val end = sentence.getUnclippedBoundsInRoot().right
+        assertTrue(end <= done.getUnclippedBoundsInRoot().left)
+    }
+
+    /** Draws a silent and a loud voice. True if they look the same. */
+    private fun looksStill(scale: Float): Boolean {
+        val set = ClassParameter.from(Float::class.java, scale)
+        ReflectionHelpers.callStaticMethod<Any>(ValueAnimator::class.java, "setDurationScale", set)
+        var loudness by mutableStateOf(List(12) { 0f })
+        compose.setContent {
+            VoishyTheme { RecordScreen(RecordState("I", 1, 1, loudness), {}, {}) }
+        }
+        compose.mainClock.advanceTimeBy(2000)
+        fun picture() = compose.onRoot().captureToImage().toPixelMap().buffer
+        val silent = picture()
+        loudness = List(12) { .9f }
+        compose.waitForIdle()
+        return silent.contentEquals(picture())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the voice draws hills`() = assertFalse(looksStill(scale = 1f))
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `without animations the hills stay still`() = assertTrue(looksStill(scale = 0f))
 }

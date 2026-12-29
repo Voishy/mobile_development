@@ -10,6 +10,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 private const val STAYS = "Suara tetap di ponsel Anda."
 
@@ -102,5 +103,16 @@ class OnboardingScreenTest {
         tap("Lanjut")
         tap("Izinkan mikrofon")
         assertEquals(1, left)
+    }
+
+    @Test
+    @Config(qualifiers = "in-rID-w740dp-h360dp-land")
+    fun `on its side the text and the buttons are in view`() {
+        show()
+        sees("Berani bicara")
+        sees("Lanjut")
+        sees("Lewati")
+        tap("Lanjut")
+        sees("tempat yang tenang")
     }
 }

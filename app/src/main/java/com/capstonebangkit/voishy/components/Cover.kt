@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.ui.theme.LightColors
 import com.capstonebangkit.voishy.ui.theme.Voishy
@@ -45,9 +46,9 @@ private val Cloths = with(LightColors) {
 /** As many covers in a row as there is room for, but at least [least] unless the text is large. */
 @Composable
 fun <T> Covers(all: List<T>, least: Int, cover: @Composable (T) -> Unit) = BoxWithConstraints {
-    val few = if (largeText()) 1 else least
-    val columns = (maxWidth / (if (largeText()) 340.dp else 230.dp)).toInt()
-        .coerceIn(few, 3)
+    val text = LocalDensity.current.fontScale
+    val columns = (maxWidth / (230.dp * text.coerceAtLeast(1f))).toInt()
+        .coerceIn(if (text > 1.3f) 1 else least, 3)
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         for (row in all.chunked(columns)) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {

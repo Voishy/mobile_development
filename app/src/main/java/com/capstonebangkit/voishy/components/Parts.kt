@@ -24,24 +24,23 @@ import com.capstonebangkit.voishy.ui.theme.Voishy
 import java.util.Locale
 
 @Composable
-fun Heading(text: String, modifier: Modifier = Modifier) =
-    Text(text, modifier.semantics { heading() }, style = Voishy.type.title)
+fun Heading(text: CharSequence, modifier: Modifier = Modifier) =
+    Text(styled(text), modifier.semantics { heading() }, style = Voishy.type.title)
 
 @Composable
-fun ListRow(title: String, detail: String, onClick: () -> Unit) =
-    ListRow(AnnotatedString(title), detail, onClick)
-
-@Composable
-fun ListRow(title: AnnotatedString, detail: String, onClick: () -> Unit) {
+fun ListRow(title: CharSequence, detail: CharSequence, onClick: () -> Unit) {
     HorizontalDivider(thickness = 2.dp, color = Voishy.colors.mist)
     Column(
         Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 48.dp)
             .padding(vertical = 12.dp)
     ) {
-        Text(title, style = Voishy.type.strong)
-        Text(detail)
+        Text(styled(title), style = Voishy.type.strong)
+        Text(styled(detail))
     }
 }
+
+private fun styled(text: CharSequence) =
+    text as? AnnotatedString ?: AnnotatedString(text.toString())
 
 /** TalkBack reads it with an English voice. */
 fun english(text: String) = AnnotatedString(text, SpanStyle(localeList = LocaleList("en")))

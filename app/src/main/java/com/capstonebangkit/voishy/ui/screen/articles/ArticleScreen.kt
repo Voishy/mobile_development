@@ -2,6 +2,7 @@ package com.capstonebangkit.voishy.ui.screen.articles
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -29,10 +30,10 @@ data class ArticleState(
 @Composable
 fun ArticleScreen(state: ArticleState, onRead: (number: Int) -> Unit) = Page(
     header = {
-        Heading(state.title)
+        Heading(english(state.title))
         Text(state.level, color = Voishy.colors.soft)
     },
-    scene = { Pattern(state.place, Modifier.fillMaxWidth().height(140.dp)) },
+    scene = { Pattern(state.place, Modifier.statusBarsPadding().fillMaxWidth().height(140.dp)) },
     centred = false
 ) {
     state.sentences.forEachIndexed { number, sentence ->
