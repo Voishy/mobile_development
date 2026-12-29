@@ -160,7 +160,14 @@ class PracticeViewModelTest {
         recorder,
         player,
         SavedStateHandle(mapOf(*place))
-    ).also { models += it }
+    ).also {
+        models += it
+        // The meanings are read on another thread. A test that does not wait for them goes on
+        // there, and then runs next to its own model. The phone has one main thread.
+        runBlocking {
+            it.viewModelScope.coroutineContext.job.children.forEach { job -> job.join() }
+        }
+    }
 
     private fun article(number: Int = 0, of: Int = 3) =
         model("article" to 7, "number" to number, "of" to of)
