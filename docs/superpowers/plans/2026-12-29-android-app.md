@@ -1,0 +1,308 @@
+# Voishy Android App Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** An Android app that scores spoken English on the phone (offline build) or through the server (online build), with articles, a film journal and a report.
+
+**Architecture:** One Gradle module with two product flavors. Three interfaces differ per flavor (`Scorer`, `ArticleSource`, `ReportSource`); screens are functions of a state object, first with sample states, later with ViewModels. The model is exported by `machine_learning`, published on GitHub Releases and put into the offline APK at build time.
+
+**Tech Stack:** Kotlin 2.5.0, AGP 9.5.3, Gradle 9.9.4, JDK 21, Compose BOM 2026.12.00, Navigation 3 1.2.2, Hilt 2.61, KSP 2.3.16, Room 2.8.5, DataStore 1.3.0, kotlinx.serialization 1.13.0, coroutines 1.11.0, ONNX Runtime 1.32.0, Retrofit 3.0.0, OkHttp 5.5.1, Robolectric 4.18.1.
+
+**Spec:** `docs/specs/app.md`
+
+## Approvals
+
+Approving this plan is Nabiel's yes to these. Anything else is asked first.
+
+| # | Decision |
+|---|---|
+| 1 | The spec, with model A as the beta on the phone |
+| 2 | Installing Android SDK platform 37.0 (the Compose version needs it) and the libraries above, from Google, Maven Central and Gradle |
+| 3 | Deleting all 2023 code from `master` through a pull request. It stays in the history and under the tag |
+| 4 | Claude writes the first two workflows of this repository. After they are merged, Claude does not edit them |
+| 5 | Installing debug builds on the vivo over USB and deleting `/data/local/tmp/voishy-try` there |
+
+**Asked every time:** each push, each pull request, publishing the model (Task 2) and the first release (Task 14).
+
+## Global Constraints
+
+- Branch `<type>/v-NN-<slug>`, title `type(scope): lowercase description`, `Refs: V-NN`, author KonekkoNekko, no AI trailer. At most about 1,000 new handwritten lines per pull request; above 400 a separate reviewer reads it first. Only Nabiel merges, by squash. gitleaks before each push.
+- `minSdk` 26, `compileSdk` 37, `targetSdk` 36, `arm64-v8a` only, id `com.capstonebangkit.voishy`, online suffix `.online`, `versionName` `2.0.0-beta1`, `versionCode` 2.
+- The offline build has no `INTERNET` permission. No recording is written to storage or logged in either build. `android:allowBackup="false"`.
+- A score is always shown with "beta", with one decimal and a comma in Indonesian. Needs practice is a score below 6. Never say that an unmarked word is correct. No red.
+- Recording: 16 kHz, mono, 16-bit, stops at 14 s. A text has at most 30 words.
+- Colours, sizes and texts as in the spec. Default strings are Indonesian (`values/`), English in `values-en/`. No text in Kotlin code.
+- No weights, audio or keys in git. The 2023 TMDB key is never used, copied or tested. The test half of speechocean762 is not used.
+- Cost Rp0.
+
+## Review Focus
+
+- The app is closed or turned while recording or scoring: the microphone is released and no old result appears on another sentence. (Task 10)
+- A review of only spaces, emoji, digits or another language: it can be saved, and Bacakan explains why it cannot be scored. (Tasks 8 and 10)
+- Curly apostrophes, hyphens and emoji before a marked word: the right letters are marked. (Task 4)
+- The phone has little memory while the model loads: the app says so and does not close. (Task 11)
+- The server gives a new key only once: two requests at the same time must not register twice. (Task 12)
+
+---
+
+## Pull request 1, `machine_learning`, `feat/v-47-phone-model`
+
+### Task 1: Export the phone model
+
+**Files:** Create `src/voishy_scoring/phone.py`, `tests/test_phone.py`, `docs/decisions/2026-12-29-phone-model.md`. Modify `pyproject.toml` (extra `phone = ["voishy-scoring[phoneme]", "onnx>=1.24", "onnxruntime>=1.32"]`, added to `dev`), `README.md`.
+
+**Interfaces:** Produces `export(rater: Path, out: Path) -> None`, `class Phone(folder: Path, known=None)` with `score(wav, text) -> Scores`, and the command `python -m voishy_scoring.phone RATER OUT`. `rater` is a safetensors file with the metadata `sounds`, `flag_at`, `refuse_below`, made from model A, copy 0, by a script in `lab`. `OUT` receives:
+
+| File | Content |
+|---|---|
+| `voishy-listen-int8.onnx` | `wave [1, n]` to `logits [t, 392]`, `hidden [t, 1024]`; opset 17, MatMul only, 8-bit per channel |
+| `voishy-rate.onnx` | `heard [n, 1024]`, `sounds [n]` int64, `doubt [n, 3]`, `words [w, n]` (1 where a sound belongs to a word) to `sound [n]`, `word [w]`, `total` |
+| `voishy-words.txt` | First pronunciation of each CMUdict word, sorted: `weather W EH1 DH ER0` |
+| `voishy-phone.json` | `version`, `flag_at`, `refuse_below`, `sounds`: name (`AH0`, `ER0`, or without stress) to `{"token", "index"}` |
+| `voishy-check.json` | One artificial sound and five alignment cases with the expected results, see Step 1 |
+
+- [ ] **Step 1: Failing tests** in `tests/test_phone.py`, with a tiny listening network and a random rating network:
+  - `test_rating_equals_the_original`: for word lengths `[1]`, `[2, 3, 4]`, `[5] * 30`, the ONNX answers differ at most 1e-5 from `RatingNetwork`.
+  - `test_words_file_equals_the_lexicon`: 126,052 lines, sorted, and for 200 fixed words equal to `Lexicon().sounds(word)[0]`.
+  - `test_every_sound_has_a_place`: each sound of the words file is found in `sounds`, with the order of `IPA`.
+  - `test_phone_scores_like_phoneme`: `Phone` and `Phoneme` with the same tiny networks in 32-bit differ at most 1e-3; a refusal in one is a refusal in the other.
+  - `test_check_file_is_repeatable`: two exports give the same `voishy-check.json`. Its sound is `0.2 * (sin(2π·220t) + sin(2π·660t) + sin(2π·1400t)) * (0.5 + 0.5 * sin(2π·3t))` for 4 seconds, scored for "I think the weather is nice today" without refusal. The alignment cases include the same sound twice in a row and one with too few rows (`null`).
+- [ ] **Step 2:** `pytest tests/test_phone.py`. Expected: FAIL, no module `phone`.
+- [ ] **Step 3: Implement.** Two traps: write the attention of `RatingNetwork.context` out as matrix products, because the exporter fixes the length of `nn.TransformerEncoder`; and call `.eval()` on the wrapper, because the exporter otherwise turns dropout on afterwards. The least value of a word is `(each[None] + (1 - words[..., None]) * 1e9).amin(1)`.
+- [ ] **Step 4:** Full suite, ruff, pyright. Expected: all pass.
+- [ ] **Step 5:** Write the decision: the phone uses model A, why, what it fails, that no exam was run, and that the server keeps the first beta.
+- [ ] **Step 6:** Commit `feat(scoring): export the model for the phone`.
+
+### Task 2: Measure and publish
+
+**Interfaces:** Produces the pre-release `model-v0.2.0-beta` with the five files and the rater.
+
+- [ ] **Step 1:** Export from the real rater. Expected: 356 MB and 5.3 MB.
+- [ ] **Step 2:** Run checks 1, 2, 6, 7, 9, 10, 15 with `Phone` on the training-half speakers of fold 0, whom copy 0 never heard, next to the same copy in 32-bit. Run it in parts at the same time, in the background. The trial of 2026-12-29 gave 0.945 and 0.946 for check 9, and 0.114 and 0.113 for check 10. Expected: about the same, and none more than 0.02 worse. **If one is, stop and report.**
+- [ ] **Step 3:** Write the table to `docs/results/2026-12-29-phone-model.md`, with the phone measurements of the spec. Commit `docs(scoring): report the phone model`.
+- [ ] **Step 4:** Ask to push and to open the pull request. After the merge, ask to publish the pre-release, with the credits of the first beta and the CMUdict licence in its text.
+
+---
+
+## Pull request 2, `chore/v-24-clean-start`
+
+### Task 3: A new project that builds and starts
+
+**Files:** Delete everything of 2023 except `.gitignore` and the icon drawing as a model. Create `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradle.properties`, the wrapper, `app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, `app/src/online/AndroidManifest.xml`, `app/src/debug/res/xml/network.xml`, `VoishyApplication.kt`, `MainActivity.kt`, `ui/theme/Theme.kt`, `res/font/rubik.ttf` with its licence, the vector icon, `dev.ps1`, `README.md`, `docs/legacy.md`, `.claude/settings.json` (as in `cloud_computing`), `.github/workflows/ci.yml`. Test `ui/theme/ThemeTest.kt`, `ManifestTest.kt`.
+
+Kotlin files live in `app/src/<main|offline|online>/java/com/capstonebangkit/voishy/`, tests in `app/src/<test|testOffline|testOnline>/`.
+
+**Interfaces:** Produces `VoishyTheme(content)`, `Voishy.colors: Colors(background, ink, soft, mark, onInk)` and `Voishy.type(big, title, body, small)`. Gradle tasks `fetchWords` and `fetchModel`: download files of a release to `build/model/`, check SHA-256 from `gradle/model.properties`, and add them to the offline assets. `BuildConfig.SERVER` (online): from `local.properties`, default `http://localhost:8000/` in debug and empty in release.
+
+- [ ] **Step 1: Failing tests.** `ThemeTest`: contrast of `ink` on `background` and `onInk` on `ink` is at least 4.5, `soft` on `background` at least 3, in both modes. `ManifestTest`: the merged offline manifest has no `android.permission.INTERNET`, and `allowBackup` is false in both.
+- [ ] **Step 2:** `./gradlew testOfflineDebugUnitTest testOnlineDebugUnitTest`. Expected: FAIL to compile.
+- [ ] **Step 3: Implement.** AGP 9 has Kotlin built in: do not apply `org.jetbrains.kotlin.android`; choose Kotlin 2.5.0 through the Kotlin Gradle plugin on the build classpath. If Hilt 2.61 refuses it, use 2.4.21 and write that down. `androidResources { noCompress += "onnx" }`. `fetchModel` runs only for offline `assemble`, `install` and `bundle`; `fetchWords` also for offline unit tests.
+- [ ] **Step 4:** Tests again. Expected: PASS. `./gradlew assembleOnlineDebug lintOnlineDebug lintOfflineDebug`. Expected: no errors.
+- [ ] **Step 5:** `dev.ps1 <offline|online> [-NoMirror]`: checks that one phone is connected and says what to do if not, `gradlew install<Flavor>Debug`, starts the activity, for online also `adb reverse tcp:8000 tcp:8000`, and opens scrcpy. Try online on the phone. Expected: the app name in Rubik on sky blue, dark in dark mode.
+- [ ] **Step 6:** `ci.yml`: pull requests and `master`; JDK 21; both unit test tasks, both lints, `assembleOnlineDebug`, `compileOfflineDebugKotlin`; gitleaks with `--log-opts="d299246..HEAD"`. Release APKs are not built here.
+- [ ] **Step 7:** Commit `chore(app): start again with a new build`. Ask to push. CI must be green.
+
+---
+
+## Pull requests 3 and 4, static screens, `feat/v-26-static-practice` and `feat/v-29-static-library`
+
+### Task 4: Practice screens with sample states
+
+**Files:** Create `scoring/Attempt.kt`, `text/Sentences.kt`, `ui/parts/{SentenceText,MainButton,Notice}.kt`, `ui/onboarding/OnboardingScreen.kt`, `ui/practice/{HomeScreen,RecordScreen,ResultScreen}.kt`, `ui/Navigation.kt`, `app/src/debug/.../Samples.kt`, strings in both languages. Tests beside each.
+
+**Interfaces:** Produces:
+
+```kotlin
+data class SentenceRef(val article: Int, val number: Int)
+data class SoundScore(val sound: String, val score: Double)
+/** start and end count UTF-16 units of the text. */
+data class WordScore(val text: String, val start: Int, val end: Int, val score: Double,
+                     val needsPractice: Boolean, val sounds: List<SoundScore>)
+enum class Trouble { NO_SERVER, NO_CONNECTION, BUSY, LIMIT, BLOCKED, GONE, MODEL, GENERAL }
+sealed interface Attempt {
+    data class Scored(val score: Double, val words: List<WordScore>) : Attempt
+    data object Unclear : Attempt
+    data object TooLong : Attempt
+    data class UnknownWords(val words: List<String>) : Attempt
+    data class Failed(val why: Trouble) : Attempt
+}
+
+data class FoundWord(val text: String, val start: Int, val end: Int)   // text in lower case
+fun findWords(text: String): List<FoundWord>
+fun cutIntoSentences(review: String): List<String>                     // at most 20 words each
+
+@Composable fun SentenceText(text: String, read: Int?, marked: List<IntRange>)  // read: words already filled; null: all
+```
+
+Each screen is `XScreen(state: XState, onEvent: (XEvent) -> Unit)`. `Key` is a sealed, serializable `NavKey` with `Home, Record, Articles, Article(id), Films, Film(slug), Entry(id), Report, About, Onboarding`; the four tabs keep their own history.
+
+- [ ] **Step 1: Failing tests.**
+  - `SentencesTest`: `findWords("Let’s re-do it")` gives `let's, re, do, it` with places 0–5, 6–8, 9–11, 12–14; `findWords("😀 think")[0]` starts at 3; `findWords("  … 😀")` is empty; `cutIntoSentences("Good. Really good!\nYes")` gives 3; 25 words with a comma after word 12 are cut there, without a comma after word 20.
+  - `SentenceTextTest`: a marked word has the state description "perlu dilatih"; at font scale 2 a sentence of 30 words can be scrolled to its end.
+  - `ResultScreenTest`: shows "7,8" and "beta"; with marked words "Latih lagi: think"; without them the exact warning of the spec; each `Attempt` and `Trouble` shows its own text.
+  - `OnboardingScreenTest`: Lewati on each page ends it; "how it works" advises a quiet place; without a server there are three pages; "Suara tetap di ponsel Anda" appears only in the offline build.
+  - `NavigationTest`: back from a tab goes to Latihan; a tab returns to where it was.
+- [ ] **Step 2:** Run. Expected: FAIL to compile.
+- [ ] **Step 3: Implement** the screens as in `docs/specs/app/look.png`. Record fills one word each 0.45 s; with animations off all words are filled.
+- [ ] **Step 4:** Tests and lint. Expected: PASS, no missing translation.
+- [ ] **Step 5:** Commit `feat(app): show the practice screens with samples`. Reviewer if above 400 lines, then ask to push.
+
+### Task 5: Article, film, journal and report screens with sample states
+
+**Files:** Create `ui/articles/{ArticlesScreen,ArticleScreen}.kt`, `ui/films/{FilmsScreen,FilmScreen,EntryScreen,FilmCover,Stars}.kt`, `ui/report/{ReportScreen,AboutScreen}.kt`. Extend `Samples.kt` and the strings. Tests beside each.
+
+**Interfaces:** Produces the states that Tasks 7 and 8 fill, and `Stars(value: Int?, onChange: ((Int?) -> Unit)?)` with 1 to 10 for half to five stars.
+
+- [ ] **Step 1: Failing tests.** `StarsTest`: tap on star 4 gives 8, again 7, again none; TalkBack hears "3,5 dari 5 bintang" and can change it. `EntryScreenTest`: tomorrow cannot be chosen; at 2,000 characters no more can be typed; delete asks first; Bacakan is off without words. `ReportScreenTest`: a week without practice is not shown as 0; an empty report invites to practise. `AboutScreenTest`: says that noise makes the score less reliable; names CMUdict, Rubik, the base model and speechocean762 with their licences.
+- [ ] **Step 2:** Run. Expected: FAIL to compile.
+- [ ] **Step 3: Implement.** `FilmCover` is the title in the big style on `ink`, `mark` or `soft`, chosen by the place in the list. The 12 weeks are bars with a text for TalkBack.
+- [ ] **Step 4:** Tests and lint. Expected: PASS.
+- [ ] **Step 5:** Commit `feat(app): show the library and report screens with samples`. Ask to push.
+- [ ] **Step 6: Stop.** Install on the phone, open scrcpy, send Nabiel screenshots of every screen, light and dark. Go on after his yes. Changes he asks for are made here.
+
+---
+
+## Pull request 5, `feat/v-29-content-and-report`
+
+### Task 6: Articles and films in the app
+
+**Files:** Create `app/src/main/assets/films.json`, `app/src/offline/assets/articles.json`, `data/{VoishyDatabase,Content}.kt`. Test `data/ContentTest.kt`, `testOffline/.../ArticleWordsTest.kt`.
+
+**Interfaces:** Produces the Room database `voishy.db`, version 1, schema exported to `app/schemas/`, tables `Film(slug PK, title, year, director, summary, place)`, `Article(id PK, title, level, place)`, `Sentence(article, number, text)`. `suspend fun Content.refresh()` copies the JSON when its `version` differs from the saved one, in one transaction.
+
+- [ ] **Step 1: Failing tests.** `ContentTest`: 12 films with the titles of the spec; `refresh()` twice changes nothing; a new version replaces content and leaves a journal entry alone. `ArticleWordsTest`: 8 articles, two each of A1, A2, B1 and B2, with 5 to 10 sentences; each sentence has 3 to 16 words and every word is in `voishy-words.txt`.
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3:** Write the texts ourselves, about speaking up in daily life. Look up the Letterboxd average of each film; report any below 3.5 and any that could not be read.
+- [ ] **Step 4:** Implement. Tests PASS. Commit `feat(app): add articles and films`.
+
+### Task 7: Sources, practice and report
+
+**Files:** Create `data/{ArticleSource,ReportSource,Settings}.kt`, `offline/data/{LocalArticles,LocalReport}.kt`, `offline/di/ModeModule.kt`, `online/di/ModeModule.kt` (every answer `NO_SERVER` until Task 12), `ui/articles/ArticlesViewModel.kt`, `ui/report/ReportViewModel.kt`, `ui/onboarding/OnboardingViewModel.kt`. Tests beside each.
+
+**Interfaces:** Produces:
+
+```kotlin
+sealed interface Loaded<out T> { data class Ready<T>(val value: T) : Loaded<T>; data class Not(val why: Trouble) : Loaded<Nothing> }
+interface ArticleSource { suspend fun all(): Loaded<List<ArticleTitle>>; suspend fun one(id: Int): Loaded<ArticleText> }
+interface ReportSource {
+    suspend fun remember(from: SentenceRef?, scored: Attempt.Scored)   // does nothing online: the server did it
+    suspend fun report(): Loaded<Report>
+    suspend fun erase(): Trouble?                                      // null: done
+}
+data class Report(val practices: Int, val finished: Set<Int>, val weeks: List<Week>, val words: List<WeakWord>)
+data class Week(val start: LocalDate, val practices: Int, val score: Double?)
+data class WeakWord(val word: String, val score: Double, val times: Int)
+fun todaysArticle(ids: List<Int>, day: LocalDate): Int                 // ids[epochDay mod size]
+```
+
+Tables `Practice(id, at, score, article?, sentence?)` and `PractisedWord(practice, word, score)`.
+
+- [ ] **Step 1: Failing tests** for `LocalReport`: 12 weeks that start on Monday in the phone's time zone, also over New Year; a week without practice has `score == null`; a word with an average of 5.9 is listed and 6.0 is not; at most 10, lowest first; a typed text counts as practice but not its words; an article is finished when each current sentence was scored; `erase()` empties practices and journal and keeps articles and films.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement and connect the ViewModels. **Step 4:** Expected: PASS.
+- [ ] **Step 5:** Commit `feat(app): keep practices and report them`. Reviewer, then ask to push.
+
+---
+
+## Pull request 6, `feat/v-30-film-journal`
+
+### Task 8: Film journal
+
+**Files:** Create `data/Journal.kt`, `ui/films/{FilmsViewModel,EntryViewModel}.kt`. Tests beside each.
+
+**Interfaces:** Produces table `Entry(id, film, watchedOn, stars?, review, spokenScore?)` and `interface Journal { fun of(film: String): Flow<List<Entry>>; suspend fun save(entry: Entry): Long; suspend fun delete(id: Long); suspend fun spoken(id: Long, review: String, average: Double) }`.
+
+- [ ] **Step 1: Failing tests:** two entries for one film, newest date first; changing the review clears `spokenScore`, changing the stars does not; `spoken` for a review that changed meanwhile saves nothing; the text in the form survives turning the phone; reviews `"   "`, `"😀"`, `"42"` and `"Filmnya bagus sekali"` can be saved, and Bacakan is off for the first two, which have no words.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement. **Step 4:** Expected: PASS.
+- [ ] **Step 5:** Commit `feat(app): keep a film journal`. Reviewer, then ask to push.
+
+---
+
+## Pull request 7, `feat/v-28-record`
+
+### Task 9: From text and numbers to sounds
+
+**Files:** Create `offline/scoring/{Dictionary,Alignment,PhoneModel}.kt`. Test `testOffline/.../{DictionaryTest,AlignmentTest}.kt` with `align-cases.json` copied from `voishy-check.json`.
+
+**Interfaces:** Produces `class Dictionary(lines: Sequence<String>) { fun sounds(word: String): List<String>? }`, `class Aligned(val spans: List<IntRange>, val doubt: Array<FloatArray>)`, `fun align(logProbs: Array<FloatArray>, targets: IntArray, blank: Int = 0): Aligned?`, and `PhoneModel`, which reads `voishy-phone.json`.
+
+- [ ] **Step 1: Failing tests:** the five cases give the same spans, and doubt within 1e-4; `null` with too few rows; "weather" gives `W EH1 DH ER0`; "Let’s" is found; "blorpt" gives `null`.
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3:** Implement the best CTC path over `2n + 1` states (blank, sound, blank, …) with log values, as `torchaudio.functional.forced_align` does. Doubt per sound: mean of its log value in the span; mean of that minus the best non-blank log value; span length times 0.02.
+- [ ] **Step 4:** Expected: PASS. Commit `feat(scoring): find the sounds in a recording`.
+
+### Task 10: Recording
+
+**Files:** Create `recording/Recorder.kt`, `ui/practice/PracticeViewModel.kt`, `scoring/Scorer.kt`. Test `ui/practice/PracticeViewModelTest.kt`.
+
+**Interfaces:** Produces:
+
+```kotlin
+interface Recorder { fun record(): Flow<Piece> }            // releases the microphone when collection ends
+data class Piece(val samples: ShortArray, val loudness: Float)
+class MicrophoneBusy : Exception()
+interface Scorer {
+    val state: StateFlow<ScorerState>                       // LOADING, READY, FAILED
+    suspend fun prepare()
+    suspend fun unknownWords(text: String): List<String>    // empty if only the server knows
+    suspend fun score(samples: ShortArray, text: String, from: SentenceRef?): Attempt
+}
+```
+
+- [ ] **Step 1: Failing tests** with a fake recorder and scorer: stops by itself at 14 s with `TooLong` and without a call to the scorer; less than 0.5 s gives `Unclear` without a call to the scorer; leaving the screen ends the recording; an answer that comes after leaving or after "Kalimat berikutnya" is dropped and not remembered; turning the phone keeps the recording; `MicrophoneBusy` shows its text; only `Scored` calls `remember`; the average of a review is saved only when every sentence was scored or skipped in this visit, with the last score of each; with all sentences skipped nothing is saved; the reviews "42" and "Filmnya bagus sekali" name their unknown words before the microphone opens.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement with `AudioRecord` and source `VOICE_RECOGNITION`. The session, its samples and the running score live in the ViewModel. Until Tasks 11 and 12 the builds bind a scorer that answers `Failed(MODEL)` and `Failed(NO_SERVER)`. **Step 4:** Expected: PASS.
+- [ ] **Step 5:** Commit `feat(app): record a sentence`. Reviewer, then ask to push.
+
+---
+
+## Pull request 8, `feat/v-47-offline-scoring`
+
+### Task 11: Score on the phone
+
+**Files:** Create `offline/scoring/OnnxScorer.kt`; modify the offline `ModeModule.kt`. Test `testOffline/.../OnnxScorerTest.kt`, `androidTestOffline/.../PhoneScoreTest.kt`.
+
+**Interfaces:** Produces `OnnxScorer : Scorer`, a singleton behind one `Mutex`.
+
+- [ ] **Step 1: Failing tests.** Unit, with fake networks: word scores are stretched so that `flag_at` becomes 6 and 10 stays 10; below `refuse_below` gives `Unclear`; an exception or `OutOfMemoryError` while loading gives `FAILED` and `Failed(MODEL)`, and `prepare()` can be called again; two calls run one after the other. On the phone: the artificial sound of `voishy-check.json` gives the total within 0.3 and each word within 0.6 of the file (the processors round differently).
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3: Implement.** Map the asset with `openFd` and `FileChannel.map`, and give the buffer to `OrtEnvironment.createSession(ByteBuffer, options)`, so that the file is not copied to storage. If that peaks above 1.5 GB, copy the file once, open it by path, and ask for 400 MB of free space first. 4 threads, `setCPUArenaAllocator(false)`. Doubt columns are multiplied by 0.1, 0.1 and 1. Load after the first screen is shown; close on `onTrimMemory` in the background when nothing runs.
+- [ ] **Step 4:** Unit tests, then `./gradlew connectedOfflineDebugAndroidTest`. Expected: PASS.
+- [ ] **Step 5: Measure on the phone** with a release-like build: 5 s in at most 10 s, peak (`VmHWM`) at most 1.5 GB, APK at most 400 MB. Then Nabiel reads three sentences, one of them wrong on purpose, and the results are written into the pull request. No recording is kept.
+- [ ] **Step 6:** Commit `feat(scoring): score on the phone`. Reviewer, then ask to push.
+
+---
+
+## Pull request 9, `feat/v-27-online-build`
+
+### Task 12: Talk to the server
+
+**Files:** Create `online/server/{ServerApi,Account,ServerScorer,ServerArticles,ServerReport,Wav}.kt`; modify the online `ModeModule.kt`. Test `testOnline/.../{AccountTest,ServerScorerTest,WavTest}.kt` with MockWebServer.
+
+**Interfaces:** Consumes `cloud_computing/openapi.json` and `docs/android.md`, sections 2, 5 and 6. Produces the online versions of `Scorer`, `ArticleSource` and `ReportSource`.
+
+- [ ] **Step 1: Failing tests:** an empty `BuildConfig.SERVER` gives `NO_SERVER` without a request; two first requests at once register once; `device_unknown` registers again and repeats once; `invalid_request` at registration switches to a random UUID; `server_busy` repeats after `Retry-After`, at most twice, then `BUSY`; `unknown_words`, `recording_unclear`, `too_many_requests`, `device_blocked`, `not_found`, a 503 without JSON and no connection each give their `Attempt` or `Trouble`; a review is sent without `article` and `sentence`; the WAV header is right for 2 samples; `erase()` with an account but no connection deletes nothing on the phone; without an account it deletes the phone's data and sends nothing; the key never appears in a log line.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement, read timeout 60 s. **Step 4:** Expected: PASS.
+- [ ] **Step 5:** Start the fake server (`compose.fake.yaml`), add two published articles through `manage.py shell`, and use the online build on the phone: register, read an article, see every third word marked, see the report, delete the account. Then stop the containers that this step started.
+- [ ] **Step 6:** Commit `feat(app): use the server in the online build`. Ask to push.
+- [ ] **Step 7:** Small pull request in `cloud_computing`: `docs/android.md` points to this app in place of its uncompiled example.
+
+---
+
+## Pull request 10, `chore/v-33-release`
+
+### Task 13: Signed release builds
+
+**Files:** Create `.github/workflows/release.yml`, `docs/release.md`, `app/proguard-rules.pro`; modify `app/build.gradle.kts`, `README.md`.
+
+- [ ] **Step 1:** Release builds are shrunk by R8, keep `ai.onnxruntime.**`, and are signed only if the four values `VOISHY_KEYSTORE`, `VOISHY_KEYSTORE_PASSWORD`, `VOISHY_KEY`, `VOISHY_KEY_PASSWORD` are present.
+- [ ] **Step 2:** `release.yml` on tags `v*`: all tests, both `assemble<Flavor>Release`, `apksigner verify`, SHA-256 sums, and a **draft** pre-release. It fails if the offline APK is above 400 MB or has the `INTERNET` permission.
+- [ ] **Step 3:** `docs/release.md`: Nabiel makes the key with `keytool`, keeps a copy outside the laptop, and enters the four secrets on GitHub himself. Losing the key means that nobody can update the app.
+- [ ] **Step 4:** Install both release builds on the phone, signed with a throwaway key, and go through every screen once, also in flight mode for offline. Expected: no crash, and "Server belum tersedia" in the online build.
+- [ ] **Step 5:** README: what it is, screenshots, how the score is made, what the beta cannot do, how to build, licences.
+- [ ] **Step 6:** Commit `chore(app): build signed releases`. Ask to push.
+
+### Task 14: First release
+
+- [ ] **Step 1:** Nabiel makes the key and the secrets, and pushes the tag `bangkit-2023`.
+- [ ] **Step 2:** Ask, then push the tag `v2.0.0-beta1`. Expected: a draft with two APKs.
+- [ ] **Step 3:** Install the offline APK from the draft on the phone and score one sentence in flight mode.
+- [ ] **Step 4:** Nabiel publishes the draft. Update `HANDOVER.md` and the backlog.
