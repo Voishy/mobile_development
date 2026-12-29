@@ -31,11 +31,16 @@ import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.Scorer
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.scoring.WordScore
+import java.util.concurrent.Executors
+import kotlin.coroutines.CoroutineContext
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -43,7 +48,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
@@ -147,20 +151,41 @@ class PracticeViewModelTest {
 
     private fun score(value: Double) = Attempt.Scored(value, emptyList())
 
+    /**
+     * One thread, as on the phone: the tests and the model run on it, and what returns from
+     * another thread waits for its turn. With an unconfined one the two run next to each other.
+     */
+    private val thread = Executors.newSingleThreadExecutor()
+    private val main = object : CoroutineDispatcher() {
+        private lateinit var it: Thread
+
+        init {
+            thread.submit { it = Thread.currentThread() }.get()
+        }
+
+        override fun isDispatchNeeded(context: CoroutineContext) = Thread.currentThread() != it
+        override fun dispatch(context: CoroutineContext, block: Runnable) = thread.execute(block)
+    }
+
     @Before
-    fun before() = Dispatchers.setMain(UnconfinedTestDispatcher())
+    fun before() = Dispatchers.setMain(main)
+
+    /** Each step of a test waits for its turn, as a tap does. */
+    private fun onMain(test: suspend CoroutineScope.() -> Unit): Unit =
+        runBlocking(thread.asCoroutineDispatcher(), test)
 
     @After
     fun after() {
         // What a model still writes must not meet a closed database.
         runBlocking { models.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() } }
         Dispatchers.resetMain()
+        thread.shutdown()
         database.close()
     }
 
     private val models = mutableListOf<PracticeViewModel>()
 
-    private fun model(vararg place: Pair<String, Any>) = PracticeViewModel(
+    private suspend fun model(vararg place: Pair<String, Any>) = PracticeViewModel(
         articles,
         journal,
         report,
@@ -173,15 +198,12 @@ class PracticeViewModelTest {
         SavedStateHandle(mapOf(*place))
     ).also {
         models += it
-        // The meanings are read on another thread. A test that does not wait for them goes on
-        // there, and then runs next to its own model. The phone has one main thread.
-        runBlocking {
-            it.viewModelScope.coroutineContext.job.children.forEach { job -> job.join() }
-        }
+        // Loaded, as when the screen comes into view.
+        it.viewModelScope.coroutineContext.job.children.forEach { job -> job.join() }
     }
 
     @Test
-    fun `a sentence that did not load is tried again and then recorded`() = runBlocking {
+    fun `a sentence that did not load is tried again and then recorded`() = onMain {
         trouble = Trouble.NO_CONNECTION
         val model = article(1)
         model.start()
@@ -194,7 +216,7 @@ class PracticeViewModelTest {
         assertEquals(1, opened)
     }
 
-    private fun article(number: Int = 0, of: Int = 3) =
+    private suspend fun article(number: Int = 0, of: Int = 3) =
         model("article" to 7, "number" to number, "of" to of)
 
     private val PracticeViewModel.now get() = (state.value as Loaded.Ready).value
@@ -230,7 +252,7 @@ class PracticeViewModelTest {
         withTimeout(10_000) { while (!what()) delay(10) }
 
     @Test
-    fun `reads, scores and remembers a sentence, then goes on`() = runBlocking {
+    fun `reads, scores and remembers a sentence, then goes on`() = onMain {
         val model = article()
         model.start()
         assertEquals(score(7.0), model.read(1.5))
@@ -248,7 +270,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `ends after the last sentence of the session`() = runBlocking {
+    fun `ends after the last sentence of the session`() = onMain {
         val model = article(number = 1, of = 2)
         model.start()
         model.read()
@@ -265,7 +287,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `stops by itself after 14 seconds, without a score`() = runBlocking {
+    fun `stops by itself after 14 seconds, without a score`() = onMain {
         val model = article()
         model.start()
         model.recording()
@@ -279,7 +301,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `less than half a second is unclear, without a score`() = runBlocking {
+    fun `less than half a second is unclear, without a score`() = onMain {
         val model = article()
         model.start()
         assertEquals(Attempt.Unclear, model.read(0.45))
@@ -287,7 +309,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `only a score is remembered`() = runBlocking {
+    fun `only a score is remembered`() = onMain {
         for (attempt in listOf(Attempt.Unclear, Attempt.Failed(Trouble.MODEL))) {
             answers["One."] = attempt
             val model = article()
@@ -299,7 +321,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `leaving ends the recording and gives the score up`() = runBlocking {
+    fun `leaving ends the recording and gives the score up`() = onMain {
         val model = article()
         model.start()
         model.recording()
@@ -322,7 +344,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `the background ends a recording but not a score`() = runBlocking {
+    fun `the background ends a recording but not a score`() = onMain {
         val model = article()
         model.start()
         model.recording()
@@ -345,7 +367,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `turning the phone keeps the recording`() = runBlocking {
+    fun `turning the phone keeps the recording`() = onMain {
         val model = article()
         model.start()
         model.recording()
@@ -359,7 +381,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `says that another app has the microphone, and tries again`() = runBlocking {
+    fun `says that another app has the microphone, and tries again`() = onMain {
         busy = true
         val model = article()
         model.start()
@@ -370,7 +392,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `quick taps count once`() = runBlocking {
+    fun `quick taps count once`() = onMain {
         val model = article()
         model.start()
         model.recording()
@@ -386,7 +408,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `plays the word, or all of the recording`() = runBlocking {
+    fun `plays the word, or all of the recording`() = onMain {
         val word = WordScore("one", 0, 3, 5.0, true, emptyList())
         answers["One."] = Attempt.Scored(5.0, listOf(word.copy(samples = 100..299), word))
         val model = article()
@@ -402,7 +424,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `a sentence that is not there is gone, and the first one needs no article`() = runBlocking {
+    fun `a sentence that is not there is gone, and the first one needs no article`() = onMain {
         for (model in listOf(article(number = 9), model("article" to 8, "number" to 0))) {
             assertEquals(
                 Loaded.Not(Trouble.GONE),
@@ -418,7 +440,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `only an article is shown as a text`() = runBlocking {
+    fun `only an article is shown as a text`() = onMain {
         kind = Kind.THEME
         settings.saveRegion(Region.AUS)
         assertEquals(Region.US, review("One.").apply { recording() }.now.region)
@@ -438,7 +460,7 @@ class PracticeViewModelTest {
     private suspend fun entry() = journal.of("arrival").first()
 
     @Test
-    fun `a complete reading of a review keeps the average of the last scores`() = runBlocking {
+    fun `a complete reading of a review keeps the average of the last scores`() = onMain {
         unknown += "Bagus sekali."
         val model = review("One. Bagus sekali. Two.")
         answers["One."] = score(4.0)
@@ -462,7 +484,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `a sentence with unknown words can be the last one`() = runBlocking {
+    fun `a sentence with unknown words can be the last one`() = onMain {
         unknown += "Bagus."
         val model = review("One. Bagus.")
         model.read()
@@ -474,7 +496,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `a review starts again after Android has closed the app`() = runBlocking {
+    fun `a review starts again after Android has closed the app`() = onMain {
         review("One. Two.").leave()
         val model = model("entry" to entry().id, "number" to 1)
         model.start()
@@ -483,7 +505,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `an incomplete reading keeps nothing`() = runBlocking {
+    fun `an incomplete reading keeps nothing`() = onMain {
         answers["One."] = Attempt.Unclear
         val model = review("One. Two.")
         model.read()
