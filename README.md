@@ -2,7 +2,7 @@
 
 Voishy helps people who are shy to speak English. You read one sentence aloud and see which words to practise. It was first built at Bangkit 2023 (team CH2-PS580) and is now refactored step by step.
 
-**Work in progress.** Articles, films and the report come from a database on the phone. Nothing is recorded or scored yet: a result shows a sample and is not kept. The [article server of 2023 is gone](docs/legacy.md). The goal is two builds of the same code:
+**Work in progress.** Articles, films and the report come from a database on the phone. A sentence is recorded, but nothing scores it yet. The [article server of 2023 is gone](docs/legacy.md). The goal is two builds of the same code:
 
 | Build | Where the score will be made |
 |---|---|

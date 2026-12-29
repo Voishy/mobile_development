@@ -11,8 +11,9 @@ sealed class Screen(val route: String) {
             "record/${sentence.article}/${sentence.number}/$of"
     }
 
-    data object Result : Screen("result/{article}/{number}/{of}") {
-        fun of(sentence: SentenceRef, of: Int) = "result/${sentence.article}/${sentence.number}/$of"
+    /** Reads the review of an entry aloud. */
+    data object Review : Screen("review/{entry}") {
+        fun of(entry: Long) = "review/$entry"
     }
 
     data object Articles : Screen("articles")

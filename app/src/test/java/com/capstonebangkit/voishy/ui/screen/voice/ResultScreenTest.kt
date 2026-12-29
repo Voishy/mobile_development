@@ -40,28 +40,24 @@ class ResultScreenTest {
     private val scored =
         Attempt.Scored(7.8, listOf(WordScore("I", 0, 1, 8.0, false, emptyList()), think, so))
 
-    private fun show(
-        attempt: Attempt,
-        ownText: Boolean = false,
-        sentence: String = "I think so",
-        canPlay: Boolean = true
-    ) = compose.setContent {
-        VoishyTheme {
-            ResultScreen(
-                ResultState(
-                    sentence,
-                    attempt,
-                    ownText,
-                    meanings = mapOf("think" to "berpikir"),
-                    canPlay = canPlay
-                ),
-                onAgain = { again++ },
-                onNext = { next++ },
-                onExample = { asked += it },
-                onYourVoice = { asked += "$it" }
-            )
+    private fun show(attempt: Attempt, ownText: Boolean = false, sentence: String = "I think so") =
+        compose.setContent {
+            VoishyTheme {
+                ResultScreen(
+                    ResultState(
+                        sentence,
+                        attempt,
+                        ownText,
+                        meanings = mapOf("think" to "berpikir")
+                    ),
+                    onAgain = { again++ },
+                    onNext = { next++ },
+                    onExample = { asked += it },
+                    onYourVoice = { asked += "$it" },
+                    onChange = { asked += "change" }
+                )
+            }
         }
-    }
 
     /** Opens the word, as TalkBack does with a link. */
     private fun choose(word: String) = compose.onNodeWithText("I think so")
@@ -99,10 +95,9 @@ class ResultScreenTest {
 
     @Test
     fun `a marked word without sounds names none`() {
-        show(Attempt.Scored(5.0, listOf(think.copy(sounds = emptyList()))), canPlay = false)
+        show(Attempt.Scored(5.0, listOf(think.copy(sounds = emptyList()))))
         sees("berpikir")
         compose.onNodeWithText("Bunyi", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Suara Anda").assertDoesNotExist()
     }
 
     @Test
@@ -154,6 +149,17 @@ class ResultScreenTest {
     fun `names unknown words`() {
         show(Attempt.UnknownWords(listOf("blorpt", "42")))
         sees("Belum bisa menilai: blorpt, 42")
+        compose.onNodeWithText("Ulangi").assertDoesNotExist()
+        compose.onNodeWithText("Ubah catatan").assertDoesNotExist()
+        compose.onNodeWithText("Lewati kalimat").performClick()
+        assertEquals(1, next)
+    }
+
+    @Test
+    fun `an own text with unknown words can be changed`() {
+        show(Attempt.UnknownWords(listOf("bagus")), ownText = true)
+        compose.onNodeWithText("Ubah catatan").performClick()
+        assertEquals(listOf("change"), asked)
     }
 
     @Test

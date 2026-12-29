@@ -21,6 +21,7 @@
     <string name="result">Hasil (beta)</string>
     <string name="again">Ulangi</string>
     <string name="next_sentence">Berikutnya</string>
+    <string name="skip_sentence">Lewati kalimat</string>
     <string name="sounds">Bunyi: %1$s</string>
     <string name="weak_sound">Bunyi yang mungkin perlu dilatih: %1$s</string>
     <string name="your_voice">Suara Anda</string>

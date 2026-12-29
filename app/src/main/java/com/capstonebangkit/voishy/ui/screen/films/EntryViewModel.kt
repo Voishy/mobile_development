@@ -27,7 +27,7 @@ class EntryViewModel @Inject constructor(
     place: SavedStateHandle
 ) : ViewModel() {
     private val slug: String = checkNotNull(place["slug"])
-    private val id: Long = checkNotNull(place["id"])
+    val id: Long = checkNotNull(place["id"])
     private val _state = MutableStateFlow<Loaded<EntryState>?>(null)
     val state: StateFlow<Loaded<EntryState>?> = _state
 

@@ -30,13 +30,13 @@ import com.capstonebangkit.voishy.scoring.WordScore
 import com.capstonebangkit.voishy.text.soundName
 import com.capstonebangkit.voishy.ui.theme.Voishy
 
-/** What is known about one word. Without [onYourVoice] there is no recording to hear. */
+/** What is known about one word. */
 @Composable
 fun WordCard(
     word: WordScore,
     meaning: String?,
     onExample: () -> Unit,
-    onYourVoice: (() -> Unit)?,
+    onYourVoice: () -> Unit,
     modifier: Modifier = Modifier
 ) = Column(
     modifier.fillMaxWidth().background(Voishy.colors.mist, RoundedCornerShape(18.dp))
@@ -78,9 +78,7 @@ fun WordCard(
         CardButton(stringResource(R.string.example), R.drawable.ic_listen, place, onExample)
     }
     val voice = @Composable { place: Modifier ->
-        onYourVoice?.let {
-            CardButton(stringResource(R.string.your_voice), R.drawable.ic_voice, place, it)
-        }
+        CardButton(stringResource(R.string.your_voice), R.drawable.ic_voice, place, onYourVoice)
     }
     if (largeText()) {
         example(Modifier.fillMaxWidth())
