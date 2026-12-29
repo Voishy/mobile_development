@@ -32,9 +32,11 @@ import com.capstonebangkit.voishy.data.LocalReport
 import com.capstonebangkit.voishy.data.Now
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
+import com.capstonebangkit.voishy.recording.RATE
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.WordScore
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -60,6 +62,9 @@ class VoishyAppTest {
 
     private val recordings = mutableSetOf<AudioRecord>()
 
+    /** Samples that the microphone has given so far. */
+    private val heard = AtomicInteger()
+
     /** A quiet room, in real time. */
     @Before
     fun open() {
@@ -67,6 +72,7 @@ class VoishyAppTest {
         val quiet = object : ShadowAudioRecord.AudioRecordSource {
             override fun readInShortArray(to: ShortArray, at: Int, size: Int, waits: Boolean): Int {
                 Thread.sleep(50)
+                heard.addAndGet(size)
                 return size
             }
         }
@@ -80,7 +86,9 @@ class VoishyAppTest {
     /** Reads for longer than half a second. There is no model yet that could score it. */
     private fun read() {
         compose.waitUntilAtLeastOneExists(hasText("Selesai") and isEnabled(), 10_000)
-        Thread.sleep(700)
+        // A slow laptop gives less sound in the same time, so the sound is counted.
+        val before = heard.get()
+        compose.waitUntil(10_000) { heard.get() - before >= RATE * 7 / 10 }
         compose.onNodeWithText("Selesai").performClick()
         see("Model penilai tidak bisa dimuat.")
     }
@@ -401,7 +409,13 @@ class VoishyAppTest {
         records()
         assertEquals(1, recordings.size)
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
-        Thread.sleep(200)
+        // The microphone is released on another thread.
+        val end = System.currentTimeMillis() + 10_000
+        while (recordings.single().state != AudioRecord.STATE_UNINITIALIZED &&
+            System.currentTimeMillis() < end
+        ) {
+            Thread.sleep(20)
+        }
         assertEquals(AudioRecord.STATE_UNINITIALIZED, recordings.single().state)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         records()
