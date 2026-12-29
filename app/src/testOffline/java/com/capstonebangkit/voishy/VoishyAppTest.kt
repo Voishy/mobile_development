@@ -368,6 +368,8 @@ class VoishyAppTest {
         see("Simpan")
         compose.onNode(hasSetTextAction()).performTextInput("Filmnya bagus. I liked it.")
         compose.onNodeWithText("Simpan").performScrollTo().performClick()
+        // The text field still shows the review until the film screen is back.
+        see("Tambah catatan")
         see("Filmnya bagus.")
         compose.onNodeWithText("Filmnya bagus.", substring = true).performClick()
         see("Bacakan")
