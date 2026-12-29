@@ -15,12 +15,18 @@ import com.capstonebangkit.voishy.ui.theme.Voishy
 
 /** One hill above the water for each of [heights], from 0 to 1. The [marked] ones are yellow. */
 @Composable
-fun Hills(heights: List<Float>, modifier: Modifier = Modifier, marked: Set<Int> = emptySet()) {
+fun Hills(heights: List<Float>, modifier: Modifier = Modifier, marked: Set<Int> = emptySet()) =
+    Hills(modifier, marked) { heights }
+
+/** The same for [heights] that change often: only the drawing is made again. */
+@Composable
+fun Hills(modifier: Modifier, marked: Set<Int> = emptySet(), heights: () -> List<Float>) {
     val colors = Voishy.colors
     Canvas(modifier.clipToBounds()) {
+        val now = heights()
         val shore = size.height - 16.dp.toPx()
-        val step = size.width / heights.size.coerceAtLeast(1)
-        heights.forEachIndexed { index, height ->
+        val step = size.width / now.size.coerceAtLeast(1)
+        now.forEachIndexed { index, height ->
             drawPath(
                 hill(step * (index + .5f), step * .95f, shore, shore * height.coerceIn(0f, 1f)),
                 when {

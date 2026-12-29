@@ -37,6 +37,7 @@
     <string name="trouble_limit">Batas latihan sudah tercapai. Coba lagi nanti.</string>
     <string name="trouble_blocked">Ponsel ini diblokir.</string>
     <string name="trouble_gone">Ini sudah tidak tersedia.</string>
+    <string name="trouble_microphone">Mikrofon sedang dipakai aplikasi lain atau dimatikan.</string>
     <string name="trouble_model">Model penilai tidak bisa dimuat.</string>
     <string name="trouble_general">Ada yang tidak beres. Coba lagi.</string>
     <string name="welcome">Berani bicara bahasa Inggris</string>
@@ -49,7 +50,7 @@
     <string name="voice_stays">Suara tetap di ponsel Anda.</string>
     <string name="voice_is_sent">Suara dikirim ke server untuk dinilai, lalu tidak disimpan.</string>
     <string name="microphone">Voishy perlu mikrofon</string>
-    <string name="microphone_why">Voishy hanya merekam setelah Anda menekan Rekam.</string>
+    <string name="microphone_why">Voishy hanya merekam saat layar latihan terbuka.</string>
     <string name="allow_microphone">Izinkan mikrofon</string>
     <string name="first_try">Coba satu kalimat</string>
     <string name="report">Rapor</string>

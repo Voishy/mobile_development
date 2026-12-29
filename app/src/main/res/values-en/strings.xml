@@ -36,6 +36,7 @@
     <string name="trouble_limit">You reached the limit. Try again later.</string>
     <string name="trouble_blocked">This phone is blocked.</string>
     <string name="trouble_gone">This is no longer available.</string>
+    <string name="trouble_microphone">The microphone is off, or another app is using it.</string>
     <string name="trouble_model">The scoring model cannot be loaded.</string>
     <string name="trouble_general">Something went wrong. Try again.</string>
     <string name="welcome">Dare to speak English</string>
@@ -48,7 +49,7 @@
     <string name="voice_stays">Your voice stays on your phone.</string>
     <string name="voice_is_sent">Your voice is sent to the server for the score and is not kept.</string>
     <string name="microphone">Voishy needs the microphone</string>
-    <string name="microphone_why">Voishy records only after you tap Record.</string>
+    <string name="microphone_why">Voishy only records while the practice screen is open.</string>
     <string name="allow_microphone">Allow the microphone</string>
     <string name="first_try">Try one sentence</string>
     <string name="report">Report</string>
