@@ -75,16 +75,16 @@ class HomeViewModelTest {
     @Test
     fun `at most three weak words with a sentence are shown`() = runBlocking {
         content.ready()
-        val words = listOf("zebra", "coffee", "doctor", "manager", "elevator")
+        val words = listOf("zebra", "coffee", "dentist", "manager", "elevator")
         report.remember(
-            SentenceRef(1, 0),
+            SentenceRef(11, 0),
             Attempt.Scored(
                 3.0,
                 words.mapIndexed { at, it -> WordScore(it, 0, 1, 1.0 + at, true, emptyList()) }
             )
         )
         val again = home().again
-        assertEquals(listOf("coffee", "doctor", "manager"), again.keys.toList())
+        assertEquals(listOf("coffee", "dentist", "manager"), again.keys.toList())
         for ((word, place) in again) {
             val text = database.content().sentences(place.article)[place.number].text
             assertEquals(text, true, word in text.lowercase())

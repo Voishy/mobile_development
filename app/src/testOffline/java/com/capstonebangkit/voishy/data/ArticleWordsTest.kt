@@ -32,40 +32,78 @@ class ArticleWordsTest {
         it.readText()
     }
 
-    private suspend fun sentences() =
-        database.content().articles().flatMap { database.content().sentences(it.id) }
+    private class Theme(val sentences: List<String>)
+    private class ThemeFile(val articles: List<Theme>)
 
-    private suspend fun words() =
-        sentences().flatMap { sentence -> findWords(sentence.text).map { it.text } }.toSet()
+    private val themes = Gson().fromJson(file("themes.json"), ThemeFile::class.java)
+        .articles.flatMap { it.sentences }
+
+    private fun words(texts: List<String>) =
+        texts.flatMap { text -> findWords(text).map { it.text } }
+
+    private suspend fun texts(article: Article) =
+        database.content().sentences(article.id).map { it.text }
+
+    private suspend fun allTexts() = database.content().articles().flatMap { texts(it) } + themes
 
     @Test
-    fun `two articles for each level`() = runBlocking {
-        val articles = database.content().articles()
+    fun `two articles for each level, and the museum`() = runBlocking {
+        val lengths = mapOf("A1" to 70..100, "A2" to 100..140, "B1" to 140..200, "B2" to 200..260)
+        val all = database.content().articles()
+        val articles = all.filter { it.kind == Kind.ARTICLE }
         assertEquals(
             listOf("A1", "A1", "A2", "A2", "B1", "B1", "B2", "B2"),
             articles.map { it.level }
         )
         for (article in articles) {
-            assertTrue(article.title, database.content().sentences(article.id).size in 5..10)
+            val length = words(texts(article)).size
+            assertTrue("${article.title}: $length", length in lengths.getValue(article.level))
+        }
+        for (article in all) {
+            val paragraphs = database.content().sentences(article.id).map { it.paragraph }
+            assertTrue(article.title, paragraphs.toSet().size >= 2)
+        }
+        val museum = all.single { it.kind == Kind.MUSEUM }
+        assertEquals(SPEECH, texts(museum).joinToString(" "))
+    }
+
+    @Test
+    fun `hard words are in their article and are explained`() = runBlocking {
+        for (article in database.content().articles()) {
+            val hard = database.content().hard(article.id)
+            assertTrue(article.title, hard.size in 5..10)
+            val missing = hard.map { it.word } - words(texts(article)).toSet()
+            assertEquals(article.title, emptyList<String>(), missing)
+            assertTrue(article.title, hard.none { it.meaning.isBlank() || it.note.isBlank() })
         }
     }
 
     @Test
     fun `each sentence can be read in time`() = runBlocking {
-        val bad = sentences().filter { findWords(it.text).size !in 3..16 }
-        assertEquals(emptyList<Sentence>(), bad)
+        val bad = allTexts().filter { findWords(it).size !in 3..20 }
+        assertEquals(emptyList<String>(), bad)
     }
 
     @Test
     fun `the model knows every word`() = runBlocking {
         val known = file("voishy-words.txt").lineSequence().map { it.substringBefore(' ') }.toSet()
-        assertEquals(emptySet<String>(), words() - known)
+        assertEquals(emptySet<String>(), words(allTexts()).toSet() - known)
     }
 
     @Test
-    fun `every word has a meaning and no meaning is left over`() = runBlocking {
+    fun `every word of the themes has a meaning and no meaning is left over`() {
         val type = object : TypeToken<Map<String, String>>() {}
         val meanings = Gson().fromJson(file("meanings.json"), type)
-        assertEquals(words(), meanings.filterValues { it.isNotBlank() }.keys)
+        assertEquals(words(themes).toSet(), meanings.filterValues { it.isNotBlank() }.keys)
     }
 }
+
+/** The text that every user of the app of 2023 read. */
+private const val SPEECH =
+    "Ladies and gentlemen, welcome. Today, we embark on a journey unlike any other, " +
+        "exploring innovations, fostering creativity, and celebrating diversity. " +
+        "Together, our collaboration shapes futures, inspires dreams, and achieves the " +
+        "extraordinary. Thank you for uniting in this momentous occasion, where " +
+        "possibilities become realities and visions transform into achievements. Let's " +
+        "forge ahead with optimism, determination, and unparalleled zeal. Embrace this " +
+        "adventure wholeheartedly. Onward to success!"

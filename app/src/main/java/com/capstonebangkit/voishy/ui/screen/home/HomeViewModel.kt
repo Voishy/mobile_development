@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.capstonebangkit.voishy.data.ArticleSource
 import com.capstonebangkit.voishy.data.Content
 import com.capstonebangkit.voishy.data.Days
+import com.capstonebangkit.voishy.data.Kind
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Now
 import com.capstonebangkit.voishy.data.ReportSource
@@ -50,7 +51,7 @@ class HomeViewModel @Inject constructor(
         val article = when (val all = articles.all()) {
             is Loaded.Not -> return home.copy(trouble = all.why)
 
-            is Loaded.Ready -> all.value.ofDay(today)
+            is Loaded.Ready -> all.value.filter { it.kind == Kind.ARTICLE }.ofDay(today)
                 ?: return home.copy(trouble = Trouble.GENERAL)
         }
         return when (val text = articles.one(article.id)) {

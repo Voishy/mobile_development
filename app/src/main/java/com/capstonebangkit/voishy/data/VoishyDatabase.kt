@@ -21,12 +21,25 @@ data class Film(
     val place: Int
 )
 
-@Entity
-data class Article(@PrimaryKey val id: Int, val title: String, val level: String, val place: Int)
+/** The museum shows the speech of the app of 2023. */
+enum class Kind { ARTICLE, MUSEUM }
 
-/** The first [number] of an article is 0. */
+@Entity
+data class Article(
+    @PrimaryKey val id: Int,
+    val title: String,
+    val level: String,
+    val place: Int,
+    val kind: Kind = Kind.ARTICLE
+)
+
+/** The first [number] of an article is 0, and it counts through all paragraphs. */
 @Entity(primaryKeys = ["article", "number"])
-data class Sentence(val article: Int, val number: Int, val text: String)
+data class Sentence(val article: Int, val number: Int, val text: String, val paragraph: Int = 0)
+
+/** The [word] is in lower case. [meaning] and [note] are Indonesian. */
+@Entity(primaryKeys = ["article", "word"])
+data class HardWord(val article: Int, val word: String, val meaning: String, val note: String)
 
 val Film.credits get() = "$year, $director"
 
@@ -45,6 +58,9 @@ abstract class ContentDao {
     @Query("SELECT * FROM Sentence WHERE article = :article ORDER BY number")
     abstract suspend fun sentences(article: Int): List<Sentence>
 
+    @Query("SELECT * FROM HardWord WHERE article = :article ORDER BY word")
+    abstract suspend fun hard(article: Int): List<HardWord>
+
     @Query("SELECT version FROM CopiedFile WHERE name = :file")
     abstract suspend fun version(file: String): Int?
 
@@ -59,12 +75,15 @@ abstract class ContentDao {
     open suspend fun replaceArticles(
         copied: CopiedFile,
         articles: List<Article>,
-        sentences: List<Sentence>
+        sentences: List<Sentence>,
+        hard: List<HardWord>
     ) {
+        deleteHard()
         deleteSentences()
         deleteArticles()
         addArticles(articles)
         addSentences(sentences)
+        addHard(hard)
         save(copied)
     }
 
@@ -77,6 +96,9 @@ abstract class ContentDao {
     @Query("DELETE FROM Sentence")
     protected abstract suspend fun deleteSentences()
 
+    @Query("DELETE FROM HardWord")
+    protected abstract suspend fun deleteHard()
+
     @Insert
     protected abstract suspend fun addFilms(films: List<Film>)
 
@@ -85,6 +107,9 @@ abstract class ContentDao {
 
     @Insert
     protected abstract suspend fun addSentences(sentences: List<Sentence>)
+
+    @Insert
+    protected abstract suspend fun addHard(hard: List<HardWord>)
 
     @Upsert
     protected abstract suspend fun save(copied: CopiedFile)
@@ -95,6 +120,7 @@ abstract class ContentDao {
         Film::class,
         Article::class,
         Sentence::class,
+        HardWord::class,
         CopiedFile::class,
         Practice::class,
         PractisedWord::class,

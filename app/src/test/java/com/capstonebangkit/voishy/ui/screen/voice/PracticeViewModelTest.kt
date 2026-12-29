@@ -10,6 +10,7 @@ import com.capstonebangkit.voishy.data.ArticleSource
 import com.capstonebangkit.voishy.data.ArticleText
 import com.capstonebangkit.voishy.data.Days
 import com.capstonebangkit.voishy.data.Entry
+import com.capstonebangkit.voishy.data.HardWord
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Meanings
 import com.capstonebangkit.voishy.data.Now
@@ -67,7 +68,8 @@ class PracticeViewModelTest {
         override suspend fun all() = Loaded.Ready(emptyList<Article>())
         override suspend fun one(id: Int): Loaded<ArticleText> = if (id == 7) {
             val texts = listOf("One.", "Two.", "Three.").map { ReadSentence(it, null) }
-            Loaded.Ready(ArticleText("A", "A1", texts, 0))
+            val hard = listOf(HardWord(7, "answer", "menjawab", "Di sini kata kerja."))
+            Loaded.Ready(ArticleText("A", "A1", texts, 0, hard = hard))
         } else {
             Loaded.Not(Trouble.GONE)
         }
@@ -216,6 +218,8 @@ class PracticeViewModelTest {
         assertTrue(model.next())
         model.recording()
         assertEquals("Two." to 1, model.now.sentence to model.now.number)
+        // The other file says "jawaban".
+        assertEquals("menjawab", model.now.meanings["answer"])
         assertEquals(emptyList<Float>(), model.loudness.value)
     }
 

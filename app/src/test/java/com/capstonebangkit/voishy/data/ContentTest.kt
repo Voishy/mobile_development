@@ -97,7 +97,8 @@ class ContentTest {
             prefix = """{"version": $version, "articles": [""",
             postfix = "]}"
         ) { (id, sentence) ->
-            """{"id": $id, "title": "T$id", "level": "A1", "sentences": ["$sentence"]}"""
+            """{"id": $id, "title": "T$id", "level": "A1", "paragraphs": [["$sentence"]],
+                "hard": [{"word": "w$id", "meaning": "m", "note": "n"}]}"""
         }
     }
 
@@ -105,6 +106,8 @@ class ContentTest {
         assertEquals(listOf(Article(id, "T$id", "A1", 0)), database.content().articles())
         val sentences = (1..3).flatMap { database.content().sentences(it) }
         assertEquals(listOf(Sentence(id, 0, sentence)), sentences)
+        val hard = (1..3).flatMap { database.content().hard(it) }
+        assertEquals(listOf(HardWord(id, "w$id", "m", "n")), hard)
     }
 
     @Test
@@ -120,5 +123,18 @@ class ContentTest {
         articles(2, 2 to "Two.")
         content.refresh()
         assertOnly(2, "Two.")
+    }
+
+    @Test
+    fun `sentences are counted through all paragraphs`() = runBlocking {
+        files["articles.json"] = """{"version": 1, "articles": [{"id": 1, "title": "T",
+            "level": "", "kind": "MUSEUM", "paragraphs": [["A.", "B."], ["C.", "D."]],
+            "hard": []}]}"""
+        content.refresh()
+        assertEquals(Kind.MUSEUM, database.content().articles().single().kind)
+        assertEquals(
+            listOf(0 to 0, 1 to 0, 2 to 1, 3 to 1),
+            database.content().sentences(1).map { it.number to it.paragraph }
+        )
     }
 }

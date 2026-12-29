@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "a4f5c1ba0394b41fda142e0e2a2fee95",
+    "identityHash": "addd5399b8239dd28351e074111aa3ef",
     "entities": [
       {
         "tableName": "Film",
@@ -54,7 +54,7 @@
       },
       {
         "tableName": "Article",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `title` TEXT NOT NULL, `level` TEXT NOT NULL, `place` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `title` TEXT NOT NULL, `level` TEXT NOT NULL, `place` INTEGER NOT NULL, `kind` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -79,6 +79,12 @@
             "columnName": "place",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -90,7 +96,7 @@
       },
       {
         "tableName": "Sentence",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`article` INTEGER NOT NULL, `number` INTEGER NOT NULL, `text` TEXT NOT NULL, PRIMARY KEY(`article`, `number`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`article` INTEGER NOT NULL, `number` INTEGER NOT NULL, `text` TEXT NOT NULL, `paragraph` INTEGER NOT NULL, PRIMARY KEY(`article`, `number`))",
         "fields": [
           {
             "fieldPath": "article",
@@ -109,6 +115,12 @@
             "columnName": "text",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "paragraph",
+            "columnName": "paragraph",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -116,6 +128,43 @@
           "columnNames": [
             "article",
             "number"
+          ]
+        }
+      },
+      {
+        "tableName": "HardWord",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`article` INTEGER NOT NULL, `word` TEXT NOT NULL, `meaning` TEXT NOT NULL, `note` TEXT NOT NULL, PRIMARY KEY(`article`, `word`))",
+        "fields": [
+          {
+            "fieldPath": "article",
+            "columnName": "article",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "word",
+            "columnName": "word",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "meaning",
+            "columnName": "meaning",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "article",
+            "word"
           ]
         }
       },
@@ -292,7 +341,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a4f5c1ba0394b41fda142e0e2a2fee95')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'addd5399b8239dd28351e074111aa3ef')"
     ]
   }
 }

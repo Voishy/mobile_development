@@ -75,8 +75,8 @@ class ViewModelsTest {
 
     private suspend fun finishFirstArticle() {
         content.ready()
-        repeat(database.content().sentences(1).size) {
-            report.remember(SentenceRef(1, it), Attempt.Scored(7.0, emptyList()))
+        repeat(database.content().sentences(11).size) {
+            report.remember(SentenceRef(11, it), Attempt.Scored(7.0, emptyList()))
         }
     }
 
@@ -87,12 +87,12 @@ class ViewModelsTest {
             load()
             state.value()
         }
-        assertEquals(listOf(1), list.articles.filter { it.finished }.map { it.id })
+        assertEquals(listOf(11), list.articles.filter { it.finished }.map { it.id })
         val state = ReportViewModel(articles, report).run {
             load()
             state.value()
         }
-        assertEquals(listOf("Asking for help"), state.finished)
+        assertEquals(listOf("Lost in a new city"), state.finished)
     }
 
     @Test

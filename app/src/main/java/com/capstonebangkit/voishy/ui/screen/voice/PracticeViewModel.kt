@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.capstonebangkit.voishy.data.ArticleSource
 import com.capstonebangkit.voishy.data.Days
+import com.capstonebangkit.voishy.data.HardWord
 import com.capstonebangkit.voishy.data.Journal
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Meanings
@@ -77,6 +78,7 @@ class PracticeViewModel @Inject constructor(
         set(value) = place.set("number", value)
 
     private var texts = emptyList<String>()
+    private var hard = emptyList<HardWord>()
     private var review = ""
 
     private val _state = MutableStateFlow<Loaded<PracticeState>?>(null)
@@ -117,7 +119,7 @@ class PracticeViewModel @Inject constructor(
                         // An article can have become shorter.
                         minOf(place["of"] ?: texts.size, texts.size),
                         ownText = entry != null,
-                        meanings.all()
+                        meanings.all(hard)
                     )
                 )
             }
@@ -135,7 +137,11 @@ class PracticeViewModel @Inject constructor(
 
         else -> when (val text = articles.one(checkNotNull(article))) {
             is Loaded.Not -> text
-            is Loaded.Ready -> Loaded.Ready(text.value.sentences.map { it.text })
+
+            is Loaded.Ready -> {
+                hard = text.value.hard
+                Loaded.Ready(text.value.sentences.map { it.text })
+            }
         }
     }
 
