@@ -4,7 +4,11 @@
     <string name="language">id</string>
     <string name="tab_practice">Latihan</string>
     <string name="home_title">Mau latihan apa?</string>
-    <string name="home_sentence">Kalimat hari ini</string>
+    <string name="american">Inggris Amerika</string>
+    <string name="british">Inggris Britania</string>
+    <string name="australian">Inggris Australia</string>
+    <string name="american_score">Skor beta memakai pengucapan Amerika.</string>
+    <string name="another_sentence">Kalimat lain</string>
     <string name="example">Contoh</string>
     <string name="no_voice">Ponsel ini belum punya suara bahasa Inggris yang bisa dipakai tanpa internet. Pasang dulu di pengaturan suara.</string>
     <string name="open_settings">Buka pengaturan</string>

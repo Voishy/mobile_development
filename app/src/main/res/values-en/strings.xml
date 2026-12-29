@@ -3,7 +3,11 @@
     <string name="language">en</string>
     <string name="tab_practice">Practice</string>
     <string name="home_title">What do you want to practise?</string>
-    <string name="home_sentence">Sentence of today</string>
+    <string name="american">American English</string>
+    <string name="british">British English</string>
+    <string name="australian">Australian English</string>
+    <string name="american_score">The beta score uses American pronunciation.</string>
+    <string name="another_sentence">Another sentence</string>
     <string name="example">Example</string>
     <string name="no_voice">This phone has no English voice yet that works without internet. Install one in the voice settings first.</string>
     <string name="open_settings">Open settings</string>

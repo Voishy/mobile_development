@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 
 private const val FILMS = "films.json"
 private const val ARTICLES = "articles.json"
+private const val THEMES = "themes.json"
 
 private class FilmFile(val version: Int, val films: List<Film>)
 
@@ -26,7 +27,11 @@ private class ArticleFile(val version: Int, val articles: List<Texts>) {
     )
 }
 
-/** Copies the films and articles of the APK into the database. [read] gives null without a file. */
+private class ThemeFile(val version: Int, val themes: List<Theme>) {
+    class Theme(val id: Int, val title: String, val region: Region?, val sentences: List<String>)
+}
+
+/** Copies the films, articles and themes of the APK into the database. [read] gives null without a file. */
 class Content(database: VoishyDatabase, private val read: (file: String) -> String?) {
     /** The online build has no articles in the APK. */
     constructor(database: VoishyDatabase, context: Context) : this(database, { file ->
@@ -78,6 +83,7 @@ class Content(database: VoishyDatabase, private val read: (file: String) -> Stri
             if (file.version != dao.version(ARTICLES)) {
                 dao.replaceArticles(
                     CopiedFile(ARTICLES, file.version),
+                    themes = false,
                     file.articles.mapIndexed { place, it ->
                         Article(it.id, it.title, it.level, place, it.kind ?: Kind.ARTICLE)
                     },
@@ -91,6 +97,21 @@ class Content(database: VoishyDatabase, private val read: (file: String) -> Stri
                     file.articles.flatMap { article ->
                         article.hard.map { it.copy(article = article.id) }
                     }
+                )
+            }
+        }
+        read(THEMES)?.let { Gson().fromJson(it, ThemeFile::class.java) }?.let { file ->
+            if (file.version != dao.version(THEMES)) {
+                dao.replaceArticles(
+                    CopiedFile(THEMES, file.version),
+                    themes = true,
+                    file.themes.mapIndexed { place, it ->
+                        Article(it.id, it.title, "", place, Kind.THEME, it.region)
+                    },
+                    file.themes.flatMap { theme ->
+                        theme.sentences.mapIndexed { number, it -> Sentence(theme.id, number, it) }
+                    },
+                    emptyList()
                 )
             }
         }

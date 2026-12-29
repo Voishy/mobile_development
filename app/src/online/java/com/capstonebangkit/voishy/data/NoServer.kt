@@ -13,6 +13,7 @@ class NoServer @Inject constructor(private val database: VoishyDatabase) :
     private val nothing = Loaded.Not(Trouble.NO_SERVER)
 
     override suspend fun all() = nothing
+    override suspend fun themes(region: Region) = all()
     override suspend fun one(id: Int) = nothing
     override suspend fun remember(from: SentenceRef?, scored: Attempt.Scored) = Unit
     override suspend fun report() = nothing

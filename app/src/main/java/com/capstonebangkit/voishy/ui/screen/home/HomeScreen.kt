@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,12 +25,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.R
@@ -37,6 +43,7 @@ import com.capstonebangkit.voishy.components.Landscape
 import com.capstonebangkit.voishy.components.ListRow
 import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
+import com.capstonebangkit.voishy.components.QuietButton
 import com.capstonebangkit.voishy.components.SecondButton
 import com.capstonebangkit.voishy.components.SentenceText
 import com.capstonebangkit.voishy.components.Window
@@ -46,6 +53,7 @@ import com.capstonebangkit.voishy.components.language
 import com.capstonebangkit.voishy.components.largeText
 import com.capstonebangkit.voishy.components.twoColumns
 import com.capstonebangkit.voishy.components.window
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.theme.Voishy
@@ -53,12 +61,13 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 
 /**
- * Without a [sentence], [trouble] says why. [week] has the practices of seven days, [today] last.
- * [again] are the weakest words, each with a sentence. A session starts at [first] and has so
- * many [sentences].
+ * Without a [sentence], [trouble] says why. [first] is its place in the [theme], which has so many
+ * [sentences]. [week] has the practices of seven days, [today] last. [again] are the weakest
+ * words, each with a sentence. Without a [region] there is no choice of one.
  */
 data class HomeState(
     val sentence: String?,
+    val theme: String?,
     val article: String?,
     val film: String?,
     val week: List<Int>,
@@ -66,7 +75,8 @@ data class HomeState(
     val trouble: Trouble? = null,
     val today: LocalDate = LocalDate.now(),
     val first: SentenceRef? = null,
-    val sentences: Int = 1
+    val sentences: Int = 1,
+    val region: Region? = null
 )
 
 @Composable
@@ -74,11 +84,19 @@ fun HomeScreen(
     state: HomeState,
     onRecord: () -> Unit,
     onExample: () -> Unit,
+    onAnother: () -> Unit,
+    onRegion: (Region) -> Unit,
     onAgain: (SentenceRef) -> Unit,
     onArticle: () -> Unit,
     onFilm: () -> Unit
 ) {
-    val buttons = @Composable { if (state.sentence != null) Buttons(onExample, onRecord) }
+    val buttons = @Composable {
+        if (state.sentence != null) {
+            Buttons(onExample, onRecord)
+            QuietButton(stringResource(R.string.another_sentence), onAnother)
+        }
+    }
+    val regions = @Composable { state.region?.let { Regions(it, onRegion) } }
     val practice = @Composable {
         Week(state.week, state.today)
         Again(state.again, onAgain)
@@ -91,6 +109,7 @@ fun HomeScreen(
             centred = false
         ) {
             Sentence(state)
+            regions()
             practice()
         }
 
@@ -99,6 +118,7 @@ fun HomeScreen(
                 Page(centred = false, scene = { Scene(260) }) {
                     Sentence(state)
                     buttons()
+                    regions()
                 }
             }
             Box(Modifier.weight(1f)) {
@@ -118,6 +138,7 @@ fun HomeScreen(
         else -> Page(centred = false, scene = { Scene(150) }) {
             Sentence(state)
             buttons()
+            regions()
             practice()
         }
     }
@@ -140,13 +161,14 @@ private fun Scene(ground: Int) = Box {
 private fun Sentence(state: HomeState) {
     if (state.sentence != null) {
         Text(
-            stringResource(R.string.home_sentence),
+            english(state.theme.orEmpty()),
             color = Voishy.colors.soft,
             style = Voishy.type.small
         )
         SentenceText(
             state.sentence,
-            Modifier.padding(top = 4.dp, bottom = 16.dp),
+            Modifier.padding(top = 4.dp, bottom = 16.dp)
+                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             style = if (window() == Window.WIDE) Voishy.type.huge else Voishy.type.big
         )
     }
@@ -177,6 +199,44 @@ private fun Buttons(onExample: () -> Unit, onRecord: () -> Unit) {
             )
         }
     }
+}
+
+/** Whose English the sentences are. */
+@Composable
+private fun Regions(chosen: Region, onRegion: (Region) -> Unit) {
+    val names = mapOf(
+        Region.US to stringResource(R.string.american),
+        Region.UK to stringResource(R.string.british),
+        Region.AUS to stringResource(R.string.australian)
+    )
+    Row(
+        Modifier.padding(top = 8.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        for ((region, name) in names) {
+            val selected = region == chosen
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                    .background(if (selected) Voishy.colors.mist else Color.Transparent)
+                    .selectable(selected, role = Role.RadioButton) { onRegion(region) }
+                    .heightIn(min = 48.dp)
+                    .semantics { contentDescription = name },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    region.name,
+                    color = if (selected) Voishy.colors.ink else Voishy.colors.soft,
+                    style = if (selected) Voishy.type.strong else Voishy.type.body
+                )
+            }
+        }
+    }
+    Text(
+        stringResource(R.string.american_score),
+        Modifier.padding(top = 4.dp),
+        color = Voishy.colors.soft,
+        style = Voishy.type.small
+    )
 }
 
 @Composable

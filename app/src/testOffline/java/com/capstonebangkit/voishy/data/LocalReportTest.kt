@@ -22,7 +22,15 @@ class LocalReportTest {
         Room.inMemoryDatabaseBuilder(context, VoishyDatabase::class.java).build()
     private var now = ZonedDateTime.parse("2027-01-06T10:00:00+07:00[Asia/Jakarta]")
     private var file = articles(1, "Fresh bread.", "Good morning.")
-    private val content = Content(database) { if (it == "articles.json") file else null }
+    private val themes = """{"version": 1, "themes": [{"id": 107, "title": "Bus", "region": "AUS",
+        "sentences": ["Good evening, driver."]}]}"""
+    private val content = Content(database) {
+        when (it) {
+            "articles.json" -> file
+            "themes.json" -> themes
+            else -> null
+        }
+    }
     private val articles = LocalArticles(database, content)
     private val source = LocalReport(database, Now { now })
 
@@ -34,14 +42,18 @@ class LocalReportTest {
     @After
     fun close() = database.close()
 
-    private suspend fun practise(number: Int?, score: Double, vararg words: Pair<String, Double>) =
-        source.remember(
-            number?.let { SentenceRef(7, it) },
-            Attempt.Scored(
-                score,
-                words.map { WordScore(it.first, 0, 1, it.second, false, emptyList()) }
-            )
+    private suspend fun practise(
+        number: Int?,
+        score: Double,
+        vararg words: Pair<String, Double>,
+        article: Int = 7
+    ) = source.remember(
+        number?.let { SentenceRef(article, it) },
+        Attempt.Scored(
+            score,
+            words.map { WordScore(it.first, 0, 1, it.second, false, emptyList()) }
         )
+    )
 
     private suspend fun report() = (source.report() as Loaded.Ready).value
 
@@ -124,6 +136,33 @@ class LocalReportTest {
         assertEquals(Loaded.Not(Trouble.GONE), articles.one(7))
         file = good
         assertEquals("One", (articles.all() as Loaded.Ready).value.single().title)
+    }
+
+    @Test
+    fun `a theme is practised but is not an article`() = runBlocking {
+        assertEquals(listOf(7), (articles.all() as Loaded.Ready).value.map { it.id })
+        val theme = (articles.themes(Region.AUS) as Loaded.Ready).value.single()
+        assertEquals(107, theme.id)
+        assertEquals(Loaded.Not(Trouble.GENERAL), articles.themes(Region.UK))
+        practise(0, 5.0, article = 107)
+        val text = (articles.one(107) as Loaded.Ready).value
+        assertEquals(Kind.THEME, text.kind)
+        assertEquals(listOf(ReadSentence("Good evening, driver.", 5.0)), text.sentences)
+        assertEquals(1, report().practices)
+        assertEquals(emptySet<Int>(), report().finished)
+    }
+
+    @Test
+    fun `a weak word is practised in a theme of any region first`() = runBlocking {
+        val found = articles.sentencesWith(listOf("good", "driver", "bread"))
+        assertEquals(
+            listOf(
+                "good" to SentenceRef(107, 0),
+                "driver" to SentenceRef(107, 0),
+                "bread" to SentenceRef(7, 0)
+            ),
+            found.toList()
+        )
     }
 
     @Test

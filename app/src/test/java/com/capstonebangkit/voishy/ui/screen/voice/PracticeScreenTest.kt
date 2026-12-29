@@ -19,9 +19,11 @@ import com.capstonebangkit.voishy.data.Days
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Meanings
 import com.capstonebangkit.voishy.data.Now
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.ReportSource
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
+import com.capstonebangkit.voishy.di.DataModule
 import com.capstonebangkit.voishy.recording.Piece
 import com.capstonebangkit.voishy.recording.Player
 import com.capstonebangkit.voishy.recording.RATE
@@ -86,6 +88,7 @@ class PracticeScreenTest {
     }
     private val articles = object : ArticleSource {
         override suspend fun all() = Loaded.Ready(emptyList<Article>())
+        override suspend fun themes(region: Region) = all()
         override suspend fun one(id: Int) = Loaded.Not(Trouble.GONE)
     }
     private val report = object : ReportSource {
@@ -106,11 +109,15 @@ class PracticeScreenTest {
             scorer,
             recorder,
             player,
+            DataModule.settings(context),
             SavedStateHandle(mapOf("article" to 0, "number" to 0, "of" to 1))
         )
         compose.setContent {
             VoishyTheme {
-                PracticeScreen(model, { heard += "example $it" }, { heard += "example off" }, {})
+                PracticeScreen(model, { text, region -> heard += "example $text $region" }, {
+                    heard +=
+                        "example off"
+                }, {})
             }
         }
         fun tap(text: String, wanted: List<String>) {
@@ -127,7 +134,7 @@ class PracticeScreenTest {
         // The model writes this last. The database must not be closed before.
         compose.waitUntil(10_000) { runBlocking { database.practice().days().isNotEmpty() } }
         compose.onNodeWithText("Contoh").performScrollTo()
-        tap("Contoh", listOf("own voice off", "example nice"))
+        tap("Contoh", listOf("own voice off", "example nice US"))
         tap("Suara Anda", listOf("example off", "own voice 800"))
         tap("Ulangi", listOf("example off", "own voice off", "microphone"))
     }

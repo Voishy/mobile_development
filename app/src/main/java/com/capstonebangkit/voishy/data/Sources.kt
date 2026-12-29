@@ -28,7 +28,13 @@ data class ArticleText(
 )
 
 interface ArticleSource {
+    /** The articles and the museum. */
     suspend fun all(): Loaded<List<Article>>
+
+    /** The everyday sentences of this region and of all. */
+    suspend fun themes(region: Region): Loaded<List<Article>>
+
+    /** Of any kind. */
     suspend fun one(id: Int): Loaded<ArticleText>
 }
 
@@ -53,10 +59,15 @@ class Now(private val read: () -> ZonedDateTime) {
 fun <T> List<T>.ofDay(day: LocalDate): T? =
     if (isEmpty()) null else this[Math.floorMod(day.toEpochDay(), size)]
 
-/** The first sentence with each of the [words]. A word that no article has is left out. */
+/**
+ * The first sentence with each of the [words], from the themes of all regions and then the
+ * articles. A word that none has is left out.
+ */
 suspend fun ArticleSource.sentencesWith(words: List<String>): Map<String, SentenceRef> {
+    if (words.isEmpty()) return emptyMap()
     val found = mutableMapOf<String, SentenceRef>()
-    for (article in (all() as? Loaded.Ready)?.value.orEmpty()) {
+    val lists = Region.entries.map { themes(it) } + all()
+    for (article in lists.flatMap { (it as? Loaded.Ready)?.value.orEmpty() }.distinct()) {
         if (found.size == words.toSet().size) break
         val text = (one(article.id) as? Loaded.Ready)?.value ?: continue
         text.sentences.forEachIndexed { number, sentence ->

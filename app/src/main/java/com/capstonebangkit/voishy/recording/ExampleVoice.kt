@@ -6,6 +6,7 @@ import android.speech.tts.TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED
 import android.speech.tts.Voice
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.capstonebangkit.voishy.data.Region
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -20,10 +21,14 @@ class ExampleVoice @Inject constructor(@param:ApplicationContext private val con
     ViewModel() {
     /** Starts with the first example. */
     private var engine: TextToSpeech? = null
+
     private var ready = false
 
+    /** Whose voice the engine has. Null if it has none of the region that was asked for. */
+    private var spoken: Region? = null
+
     /** Said as soon as the engine is ready. */
-    private var waiting: String? = null
+    private var waiting: Pair<String, Region>? = null
 
     private val _missing = MutableStateFlow(false)
 
@@ -31,14 +36,17 @@ class ExampleVoice @Inject constructor(@param:ApplicationContext private val con
     val missing: StateFlow<Boolean> = _missing
 
     /** Stops the example before it. */
-    fun say(text: String) {
-        if (ready) {
-            engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, text)
+    fun say(text: String, region: Region = Region.US) {
+        val engine = engine
+        if (ready && engine != null) {
+            // Without another voice it keeps the one it has.
+            if (region != spoken) engine.use(region)
+            engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, text)
             return
         }
-        waiting = text
+        waiting = text to region
         if (engine == null) {
-            engine = TextToSpeech(context) { status ->
+            this.engine = TextToSpeech(context) { status ->
                 // The answer can come before the constructor is done. This waits for it.
                 viewModelScope.launch(Dispatchers.Main) { started(status) }
             }
@@ -55,10 +63,18 @@ class ExampleVoice @Inject constructor(@param:ApplicationContext private val con
         _missing.value = false
     }
 
+    /** False if there is no English voice. */
+    private fun TextToSpeech.use(region: Region): Boolean {
+        val voice = choose(voices.orEmpty(), region) ?: return false
+        if (setVoice(voice) != TextToSpeech.SUCCESS) return false
+        spoken = region.takeIf { voice.locale.country in it.codes }
+        return true
+    }
+
     private fun started(status: Int) {
         val engine = engine ?: return
-        val voice = if (status == TextToSpeech.SUCCESS) choose(engine.voices.orEmpty()) else null
-        if (voice == null || engine.setVoice(voice) != TextToSpeech.SUCCESS) {
+        val region = waiting?.second ?: Region.US
+        if (status != TextToSpeech.SUCCESS || !engine.use(region)) {
             _missing.value = waiting != null
             waiting = null
             // The next tap looks again: the user may have installed a voice.
@@ -67,7 +83,7 @@ class ExampleVoice @Inject constructor(@param:ApplicationContext private val con
             return
         }
         ready = true
-        waiting?.let(::say)
+        waiting?.let { (text) -> say(text, region) }
         waiting = null
     }
 
@@ -76,12 +92,27 @@ class ExampleVoice @Inject constructor(@param:ApplicationContext private val con
     }
 }
 
-/** The best English voice that is on the phone and needs no network, American before others. */
-internal fun choose(voices: Collection<Voice>): Voice? = voices.filter {
-    // Older engines use codes of three letters.
+/** Older engines use codes of three letters. */
+private val Region.codes
+    get() = when (this) {
+        Region.US -> setOf("US", "USA")
+        Region.UK -> setOf("GB", "GBR")
+        Region.AUS -> setOf("AU", "AUS")
+    }
+
+/**
+ * The best English voice that is on the phone and needs no network. One of the [region] before
+ * an American one, and that before others.
+ */
+internal fun choose(voices: Collection<Voice>, region: Region): Voice? = voices.filter {
     it.locale.language in setOf("en", "eng") &&
         !it.isNetworkConnectionRequired &&
         KEY_FEATURE_NOT_INSTALLED !in it.features
 }.minWithOrNull(
-    compareBy({ it.locale.country !in setOf("US", "USA") }, { -it.quality }, { it.name })
+    compareBy(
+        { it.locale.country !in region.codes },
+        { it.locale.country !in Region.US.codes },
+        { -it.quality },
+        { it.name }
+    )
 )

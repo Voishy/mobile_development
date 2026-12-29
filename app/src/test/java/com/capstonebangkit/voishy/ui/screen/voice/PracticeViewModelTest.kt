@@ -11,14 +11,17 @@ import com.capstonebangkit.voishy.data.ArticleText
 import com.capstonebangkit.voishy.data.Days
 import com.capstonebangkit.voishy.data.Entry
 import com.capstonebangkit.voishy.data.HardWord
+import com.capstonebangkit.voishy.data.Kind
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Meanings
 import com.capstonebangkit.voishy.data.Now
 import com.capstonebangkit.voishy.data.ReadSentence
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.Report
 import com.capstonebangkit.voishy.data.ReportSource
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
+import com.capstonebangkit.voishy.di.DataModule
 import com.capstonebangkit.voishy.recording.MicrophoneBusy
 import com.capstonebangkit.voishy.recording.Piece
 import com.capstonebangkit.voishy.recording.Player
@@ -64,12 +67,15 @@ class PracticeViewModelTest {
     private val journal = database.journal()
     private val days = Days(database, Now())
 
+    private val settings = DataModule.settings(context)
+    private var kind = Kind.ARTICLE
     private val articles = object : ArticleSource {
         override suspend fun all() = Loaded.Ready(emptyList<Article>())
+        override suspend fun themes(region: Region) = all()
         override suspend fun one(id: Int): Loaded<ArticleText> = if (id == 7) {
             val texts = listOf("One.", "Two.", "Three.").map { ReadSentence(it, null) }
             val hard = listOf(HardWord(7, "answer", "menjawab", "Di sini kata kerja."))
-            Loaded.Ready(ArticleText("A", "A1", texts, 0, hard = hard))
+            Loaded.Ready(ArticleText("A", "A1", texts, 0, kind, hard))
         } else {
             Loaded.Not(Trouble.GONE)
         }
@@ -161,6 +167,7 @@ class PracticeViewModelTest {
         scorer,
         recorder,
         player,
+        settings,
         SavedStateHandle(mapOf(*place))
     ).also {
         models += it
@@ -392,6 +399,19 @@ class PracticeViewModelTest {
         assertEquals("Nice to meet you.", first.now.sentence)
         until { remembered.isNotEmpty() }
         assertEquals(listOf(null), remembered.toList())
+    }
+
+    @Test
+    fun `only an article is shown as a text`() = runBlocking {
+        kind = Kind.THEME
+        settings.saveRegion(Region.AUS)
+        assertEquals(Region.US, review("One.").apply { recording() }.now.region)
+        val model = article(number = 1)
+        model.start()
+        model.recording()
+        assertEquals("Two.", model.now.sentence)
+        assertEquals(Region.AUS, model.now.region)
+        assertEquals(emptyList<ReadSentence>(), model.now.passage)
     }
 
     private suspend fun review(text: String): PracticeViewModel {

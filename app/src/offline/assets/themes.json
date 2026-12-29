@@ -1,10 +1,9 @@
 {
-  "version": 1,
-  "articles": [
+  "version": 2,
+  "themes": [
     {
-      "id": 1,
+      "id": 101,
       "title": "Asking for help",
-      "level": "A1",
       "sentences": [
         "Excuse me, can you help me?",
         "I cannot find the bus stop.",
@@ -15,9 +14,8 @@
       ]
     },
     {
-      "id": 2,
+      "id": 102,
       "title": "At the coffee shop",
-      "level": "A1",
       "sentences": [
         "Good morning, I would like a cup of coffee.",
         "Can I have it with milk, please?",
@@ -28,11 +26,10 @@
       ]
     },
     {
-      "id": 3,
+      "id": 103,
       "title": "Small talk",
-      "level": "A2",
       "sentences": [
-        "I met my neighbor in the elevator this morning.",
+        "I met a woman from my office on the stairs this morning.",
         "Usually I look at my phone and say nothing.",
         "Today I said that the weather was nice.",
         "She smiled and asked about my weekend.",
@@ -41,9 +38,8 @@
       ]
     },
     {
-      "id": 4,
+      "id": 104,
       "title": "The phone call",
-      "level": "A2",
       "sentences": [
         "I was afraid of phone calls.",
         "My hands were cold, and my voice was very quiet.",
@@ -54,9 +50,8 @@
       ]
     },
     {
-      "id": 5,
+      "id": 105,
       "title": "Speaking up in class",
-      "level": "B1",
       "sentences": [
         "My teacher asked a question, but nobody answered.",
         "I knew the answer, but my heart was beating fast.",
@@ -68,9 +63,8 @@
       ]
     },
     {
-      "id": 6,
+      "id": 106,
       "title": "Saying no to a friend",
-      "level": "B1",
       "sentences": [
         "My friend often borrows money and forgets to return it.",
         "Last week he asked me again.",
@@ -82,11 +76,10 @@
       ]
     },
     {
-      "id": 7,
+      "id": 107,
       "title": "The first job interview",
-      "level": "B2",
       "sentences": [
-        "The night before my interview, I practiced in front of a mirror.",
+        "The night before my interview, I talked to myself in front of a mirror.",
         "I described my strengths until the words felt natural.",
         "The next morning, the manager asked about my biggest weakness.",
         "I admitted that speaking in public used to frighten me.",
@@ -96,18 +89,89 @@
       ]
     },
     {
-      "id": 8,
+      "id": 108,
       "title": "Disagreeing in a meeting",
-      "level": "B2",
       "sentences": [
         "Everyone in the meeting seemed to agree with the plan.",
         "I had noticed a problem, although I was the youngest person there.",
         "Staying silent would have been comfortable, but not honest.",
         "I said that I understood the idea and had one concern.",
-        "Then I showed them the numbers and suggested another schedule.",
+        "Then I showed them the numbers and suggested another day.",
         "My colleagues discussed it for almost an hour.",
         "In the end, we changed the plan together.",
         "Disagreement can be respectful when you listen first."
+      ]
+    },
+    {
+      "id": 109,
+      "title": "Finding your way",
+      "region": "US",
+      "sentences": [
+        "Excuse me, which subway goes downtown?",
+        "Take the elevator to the second floor.",
+        "Walk two blocks and turn left at the gas station.",
+        "Stay on the sidewalk, because the traffic is fast.",
+        "The restroom is next to the parking lot."
+      ]
+    },
+    {
+      "id": 110,
+      "title": "Ordering food",
+      "region": "US",
+      "sentences": [
+        "Can I get a burger with fries, please?",
+        "I would like a soda without ice.",
+        "Is that for here or to go?",
+        "We ordered takeout and ate on the couch.",
+        "Could we have the check, please?"
+      ]
+    },
+    {
+      "id": 111,
+      "title": "Finding your way",
+      "region": "UK",
+      "sentences": [
+        "Excuse me, where is the nearest tube station?",
+        "Take the lift to the first floor.",
+        "Go straight on at the roundabout and turn left at the petrol station.",
+        "Stay on the pavement, because the road is busy.",
+        "The toilets are next to the car park."
+      ]
+    },
+    {
+      "id": 112,
+      "title": "Ordering food",
+      "region": "UK",
+      "sentences": [
+        "Could I have fish and chips, please?",
+        "I would like a jacket potato with beans.",
+        "Is that to eat in or take away?",
+        "We ordered a takeaway and ate on the sofa.",
+        "Could we have the bill, please?"
+      ]
+    },
+    {
+      "id": 113,
+      "title": "Finding your way",
+      "region": "AUS",
+      "sentences": [
+        "Excuse me, which tram goes to the uni?",
+        "Take the lift to the first floor.",
+        "Turn left at the servo and walk for five minutes.",
+        "Stay on the footpath, because the road is busy.",
+        "The toilets are behind the milk bar."
+      ]
+    },
+    {
+      "id": 114,
+      "title": "Ordering food",
+      "region": "AUS",
+      "sentences": [
+        "Could I have a flat white, please?",
+        "I would like a soft drink without ice.",
+        "Is that to have here or take away?",
+        "Grab some snags for the barbecue.",
+        "Let's sit outside and share some hot chips."
       ]
     }
   ]

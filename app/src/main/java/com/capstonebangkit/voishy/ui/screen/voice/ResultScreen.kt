@@ -32,6 +32,7 @@ import com.capstonebangkit.voishy.components.WordCard
 import com.capstonebangkit.voishy.components.largeText
 import com.capstonebangkit.voishy.components.score
 import com.capstonebangkit.voishy.components.twoColumns
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.text.findWords
 import com.capstonebangkit.voishy.ui.theme.Voishy
@@ -44,7 +45,8 @@ data class ResultState(
     val sentence: String,
     val attempt: Attempt,
     val ownText: Boolean = false,
-    val meanings: Map<String, String> = emptyMap()
+    val meanings: Map<String, String> = emptyMap(),
+    val region: Region = Region.US
 )
 
 @Composable
@@ -130,6 +132,15 @@ fun ResultScreen(
             },
             Modifier.padding(top = 12.dp)
         )
+        // The example can have another voice than the score expects.
+        if (scored != null && state.region != Region.US) {
+            Text(
+                stringResource(R.string.american_score),
+                Modifier.padding(top = 4.dp),
+                color = Voishy.colors.soft,
+                style = Voishy.type.small
+            )
+        }
         words.getOrNull(chosen)?.let { word ->
             WordCard(
                 word,

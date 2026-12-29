@@ -32,11 +32,8 @@ class ArticleWordsTest {
         it.readText()
     }
 
-    private class Theme(val sentences: List<String>)
-    private class ThemeFile(val articles: List<Theme>)
-
-    private val themes = Gson().fromJson(file("themes.json"), ThemeFile::class.java)
-        .articles.flatMap { it.sentences }
+    private suspend fun themes() =
+        Region.entries.flatMap { database.content().themes(it) }.distinct()
 
     private fun words(texts: List<String>) =
         texts.flatMap { text -> findWords(text).map { it.text } }
@@ -44,7 +41,8 @@ class ArticleWordsTest {
     private suspend fun texts(article: Article) =
         database.content().sentences(article.id).map { it.text }
 
-    private suspend fun allTexts() = database.content().articles().flatMap { texts(it) } + themes
+    private suspend fun allTexts() = database.content().articles().flatMap { texts(it) } +
+        themes().flatMap { texts(it) }
 
     @Test
     fun `two articles for each level, and the museum`() = runBlocking {
@@ -65,6 +63,20 @@ class ArticleWordsTest {
         }
         val museum = all.single { it.kind == Kind.MUSEUM }
         assertEquals(SPEECH, texts(museum).joinToString(" "))
+    }
+
+    @Test
+    fun `each region has five sentences on the same two situations`() = runBlocking {
+        val own = themes().filter { it.region != null }.groupBy { it.region }
+        assertEquals(Region.entries.toSet(), own.keys)
+        // The regions say these in another way, or write them in another way.
+        val regional = setOf("elevator", "neighbor", "practiced", "schedule", "tomato", "bath")
+        val shared = themes().filter { it.region == null }.flatMap { words(texts(it)) }
+        assertEquals(emptySet<String>(), shared.toSet() intersect regional)
+        for ((region, themes) in own) {
+            assertEquals(listOf("Finding your way", "Ordering food"), themes.map { it.title })
+            for (theme in themes) assertEquals("$region", 5, texts(theme).size)
+        }
     }
 
     @Test
@@ -91,10 +103,11 @@ class ArticleWordsTest {
     }
 
     @Test
-    fun `every word of the themes has a meaning and no meaning is left over`() {
+    fun `every word of the themes has a meaning and no meaning is left over`() = runBlocking {
         val type = object : TypeToken<Map<String, String>>() {}
         val meanings = Gson().fromJson(file("meanings.json"), type)
-        assertEquals(words(themes).toSet(), meanings.filterValues { it.isNotBlank() }.keys)
+        val words = words(themes().flatMap { texts(it) })
+        assertEquals(words.toSet(), meanings.filterValues { it.isNotBlank() }.keys)
     }
 }
 
