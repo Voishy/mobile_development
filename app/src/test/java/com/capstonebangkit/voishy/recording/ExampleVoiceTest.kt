@@ -126,6 +126,24 @@ class ExampleVoiceTest {
     }
 
     @Test
+    fun `says once that the phone has no voice of the region`() {
+        ShadowTextToSpeech.addVoice(voice("american"))
+        example.say("Take the elevator.")
+        start()
+        assertNull(example.other.value)
+        example.say("Take the lift.", Region.UK)
+        assertEquals(Region.UK, example.other.value)
+        // It is still read aloud.
+        assertEquals("Take the lift.", engine.lastSpokenText)
+        example.close()
+        assertNull(example.other.value)
+        example.say("Take the lift.", Region.UK)
+        assertNull(example.other.value)
+        example.say("Good on you.", Region.AUS)
+        assertEquals(Region.AUS, example.other.value)
+    }
+
+    @Test
     fun `says the last text that was asked for, and only that one`() {
         ShadowTextToSpeech.addVoice(voice("american"))
         example.say("Good morning.")

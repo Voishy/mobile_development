@@ -35,6 +35,12 @@ class ExampleVoice @Inject constructor(@param:ApplicationContext private val con
     /** True after [say], if the phone has no voice for it. */
     val missing: StateFlow<Boolean> = _missing
 
+    private val _other = MutableStateFlow<Region?>(null)
+    private val told = mutableSetOf<Region>()
+
+    /** A region that the phone has no voice for, so that another one reads. Once for each. */
+    val other: StateFlow<Region?> = _other
+
     /** Stops the example before it. */
     fun say(text: String, region: Region = Region.US) {
         val engine = engine
@@ -58,9 +64,10 @@ class ExampleVoice @Inject constructor(@param:ApplicationContext private val con
         engine?.stop()
     }
 
-    /** Closes the message that no voice was found. */
+    /** Closes the message about the voices. */
     fun close() {
         _missing.value = false
+        _other.value = null
     }
 
     /** False if there is no English voice. */
@@ -68,6 +75,8 @@ class ExampleVoice @Inject constructor(@param:ApplicationContext private val con
         val voice = choose(voices.orEmpty(), region) ?: return false
         if (setVoice(voice) != TextToSpeech.SUCCESS) return false
         spoken = region.takeIf { voice.locale.country in it.codes }
+        // Without this the user thinks that the American voice is the British one.
+        if (spoken == null && region != Region.US && told.add(region)) _other.value = region
         return true
     }
 

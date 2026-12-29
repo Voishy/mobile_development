@@ -105,7 +105,16 @@ fun VoishyApp(
 
     // The example belongs to its screen.
     LaunchedEffect(route) { example.stop() }
-    if (example.missing.collectAsStateWithLifecycle().value) NoVoice(example::close)
+    val missing = example.missing.collectAsStateWithLifecycle().value
+    val other = example.other.collectAsStateWithLifecycle().value
+    if (missing) {
+        NoVoice(stringResource(R.string.no_voice), example::close)
+    } else if (other != null) {
+        val name = stringResource(
+            if (other == Region.UK) R.string.british else R.string.australian
+        )
+        NoVoice(stringResource(R.string.other_voice, name), example::close)
+    }
 
     Surface(
         Modifier.fillMaxSize(),
@@ -283,10 +292,10 @@ private fun NavGraphBuilder.films(navController: NavHostController) {
 
 /** Android's page for voices has no public name, so it can be missing. */
 @Composable
-private fun NoVoice(onClose: () -> Unit) {
+private fun NoVoice(message: String, onClose: () -> Unit) {
     val context = LocalContext.current
     Ask(
-        stringResource(R.string.no_voice),
+        message,
         stringResource(R.string.open_settings),
         onYes = {
             onClose()
