@@ -21,10 +21,15 @@ import com.capstonebangkit.voishy.di.DataModule
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesViewModel
+import com.capstonebangkit.voishy.ui.screen.films.Draft
+import com.capstonebangkit.voishy.ui.screen.films.EntryViewModel
+import com.capstonebangkit.voishy.ui.screen.films.FilmViewModel
 import com.capstonebangkit.voishy.ui.screen.films.FilmsViewModel
 import com.capstonebangkit.voishy.ui.screen.onboarding.OnboardingViewModel
 import com.capstonebangkit.voishy.ui.screen.report.ReportViewModel
 import com.capstonebangkit.voishy.ui.screen.voice.PracticeViewModel
+import java.time.LocalDate
+import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -130,6 +135,41 @@ class ViewModelsTest {
         )
         assertEquals(Loaded.Not(Trouble.GONE), practice(1, 99).state.value())
         assertEquals(Loaded.Not(Trouble.GONE), practice(99, 0).state.value())
+    }
+
+    private fun entry(film: String, id: Long) = EntryViewModel(
+        content,
+        database.journal(),
+        Now { ZonedDateTime.parse("2027-01-01T00:10:00+07:00[Asia/Jakarta]") },
+        SavedStateHandle(mapOf("slug" to film, "id" to id))
+    ).apply { load() }
+
+    @Test
+    fun `a new entry starts today and is kept when the user leaves at once`() = runBlocking {
+        val model = entry("arrival", 0)
+        val state = (model.state.value() as Loaded.Ready).value
+        assertEquals(Draft(LocalDate.of(2027, 1, 1), null, ""), state.entry)
+        assertEquals(false, state.saved)
+        model.save(state.entry.copy(stars = 7, review = "Good.")) {}
+        model.viewModelScope.cancel()
+        withTimeout(10_000) { while (database.journal().of("arrival").isEmpty()) delay(10) }
+        val kept = database.journal().of("arrival").single()
+        val again = (entry("arrival", kept.id).state.value() as Loaded.Ready).value
+        assertEquals(Draft(LocalDate.of(2027, 1, 1), 7, "Good."), again.entry)
+        assertEquals(true, again.saved)
+    }
+
+    @Test
+    fun `a film or entry that is not there is gone`() = runBlocking {
+        assertEquals(Loaded.Not(Trouble.GONE), entry("arrival", 99).state.value())
+        assertEquals(Loaded.Not(Trouble.GONE), entry("nothing", 0).state.value())
+        val film = FilmViewModel(
+            content,
+            database.journal(),
+            SavedStateHandle(mapOf("slug" to "nothing"))
+        )
+        film.load()
+        assertEquals(Loaded.Not(Trouble.GONE), film.state.value())
     }
 
     @Test

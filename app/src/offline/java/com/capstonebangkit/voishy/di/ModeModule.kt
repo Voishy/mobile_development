@@ -4,6 +4,8 @@ import com.capstonebangkit.voishy.data.ArticleSource
 import com.capstonebangkit.voishy.data.LocalArticles
 import com.capstonebangkit.voishy.data.LocalReport
 import com.capstonebangkit.voishy.data.ReportSource
+import com.capstonebangkit.voishy.scoring.PhoneScorer
+import com.capstonebangkit.voishy.scoring.Scorer
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -17,4 +19,7 @@ interface ModeModule {
 
     @Binds
     fun report(report: LocalReport): ReportSource
+
+    @Binds
+    fun scorer(scorer: PhoneScorer): Scorer
 }

@@ -265,9 +265,9 @@ Tables `Practice(id, at, score, article?, sentence?)`, where `sentence` is the t
 
 ### Task 8: Film journal
 
-**Files:** Create `data/Journal.kt`, `ui/screen/films/{FilmsViewModel,EntryViewModel}.kt`. Tests beside each.
+**Files:** Create `data/Journal.kt`, `ui/screen/films/{FilmViewModel,EntryViewModel}.kt`. Tests beside each.
 
-**Interfaces:** Produces table `Entry(id, film, watchedOn, stars?, review, spokenScore?)` and `interface Journal { fun of(film: String): Flow<List<Entry>>; suspend fun save(entry: Entry): Long; suspend fun delete(id: Long); suspend fun spoken(id: Long, review: String, average: Double) }`.
+**Interfaces:** Produces table `Entry(id, film, watchedOn, stars?, review, spokenScore?)` and the DAO `Journal { suspend fun of(film: String): List<Entry>; suspend fun one(id: Long): Entry?; suspend fun save(entry: Entry); suspend fun delete(id: Long); suspend fun spoken(id: Long, review: String, average: Double) }`. The screens read again when the user comes back, as all others do.
 
 - [ ] **From Task 7:** `erase()` in both builds also empties the journal. `FilmsViewModel` exists already. A new table in version 1 of the database: uninstall the app from the phone before installing. After the first release, only migrations.
 - [ ] **Step 1: Failing tests:** two entries for one film, newest date first; a new version of the content leaves entries alone; changing the review clears `spokenScore`, changing the stars does not; `spoken` for a review that changed meanwhile saves nothing; the text in the form survives turning the phone; reviews `"   "`, `"😀"`, `"42"` and `"Filmnya bagus sekali"` can be saved, and Bacakan is off for the first two, which have no words.
@@ -282,10 +282,10 @@ Tables `Practice(id, at, score, article?, sentence?)`, where `sentence` is the t
 
 **Files:** Create `recording/ExampleVoice.kt`; change `AndroidManifest.xml` (`<queries>` with `android.intent.action.TTS_SERVICE`) and the ViewModels of home and result. Test `ExampleVoiceTest.kt`.
 
-**Interfaces:** Produces `interface ExampleVoice { val state: StateFlow<VoiceState>; fun say(text: String); fun stop() }` with `VoiceState { LOADING, READY, MISSING }`.
+**Interfaces:** Produces the ViewModel `ExampleVoice { val missing: StateFlow<Boolean>; fun say(text: String); fun stop(); fun close() }`, one for all screens. The engine starts with the first example. `VoishyApp` stops it when the screen changes.
 
 - [ ] **Step 1: Failing tests.** Of several English voices only one that needs no network and has no `KEY_FEATURE_NOT_INSTALLED` is chosen, US before others; none gives `MISSING`; `say` stops the running example; opening Record stops it, so that the microphone does not hear it; the engine is shut down with the app.
-- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement with `TextToSpeech`. **Step 4:** Expected: PASS. On the vivo: heard in flight mode.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement with `TextToSpeech`. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Commit `feat(app): read an example aloud`.
 
 ---
@@ -294,9 +294,9 @@ Tables `Practice(id, at, score, article?, sentence?)`, where `sentence` is the t
 
 ### Task 9: From text and numbers to sounds
 
-**Files:** Create `offline/scoring/{Dictionary,Alignment,PhoneModel}.kt`. Test `testOffline/.../{DictionaryTest,AlignmentTest}.kt` with `align-cases.json` copied from `voishy-check.json`.
+**Files:** Create `offline/scoring/{Dictionary,Aligned,PhoneModel}.kt`. Test `testOffline/.../{DictionaryTest,AlignmentTest}.kt` with a copy of `voishy-check.json` in `testOffline/resources`.
 
-**Interfaces:** Produces `class Dictionary(lines: Sequence<String>) { fun sounds(word: String): List<String>? }`, `class Aligned(val spans: List<IntRange>, val doubt: Array<FloatArray>)`, `fun align(logProbs: Array<FloatArray>, targets: IntArray, blank: Int = 0): Aligned?`, and `PhoneModel`, which reads `voishy-phone.json`.
+**Interfaces:** Produces `class Dictionary(lines: Sequence<String>) { fun sounds(word: String): List<String>? }`, `class Aligned(val spans: List<IntRange>, val doubt: List<FloatArray>)`, `fun align(logProbs: Array<FloatArray>, targets: IntArray): Aligned?`, and `PhoneModel`, which reads `voishy-phone.json` and gives `flagAt`, `refuseBelow` and the `SoundPlace` of each sound.
 
 - [ ] **Step 1: Failing tests:** the five cases give the same spans, and doubt within 1e-4; `null` with too few rows; "weather" gives `W EH1 DH ER0`; the sentence of `voishy-check.json` gives exactly its `sounds` (exact name first, then without the digit); "Let’s" is found; "blorpt" gives `null`.
 - [ ] **Step 2:** Run. Expected: FAIL.
@@ -321,6 +321,7 @@ interface Scorer {
 }
 ```
 
+- [ ] **From Task 8:** Bacakan does nothing yet (`onRead` in `VoishyApp.kt`). It opens a session over `cutIntoSentences(review)` and ends with `Journal.spoken`, with the review that was read.
 - [ ] **From Task 7:** after `Scored` call both `ReportSource.remember` and `Days.count`. `PracticeViewModel` has the sentence already. Recording and result need one shared ViewModel for the samples. `Samples` goes.
 - [ ] **Loudness:** it changes many times a second. Take it out of `RecordState`, pass it as `loudness: () -> List<Float>` and read it only where the hills are drawn, so that the page is not built again for each value.
 - [ ] **For Suara Anda:** the samples stay in the ViewModel until the user leaves the result. A word is played from its place in the recording, so `WordScore` gets `from` and `to` in samples: offline from the alignment (Task 11). The server does not send them, so online the whole recording is played. Tests: leaving empties the samples; recording again stops the playback.
@@ -342,7 +343,7 @@ interface Scorer {
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3: Implement.** Map the asset with `openFd` and `FileChannel.map`, and give the buffer to `OrtEnvironment.createSession(ByteBuffer, options)`, so that the file is not copied to storage. If that peaks above 1.5 GB, copy the file once, open it by path, and ask for 400 MB of free space first. 4 threads, `setCPUArenaAllocator(false)`. The offline debug APK had 376 MB before ONNX Runtime, so set `packaging.jniLibs.useLegacyPackaging = true` to compress its library. Doubt columns are multiplied by 0.1, 0.1 and 1. Load after the first screen is shown; close on `onTrimMemory` in the background when nothing runs.
 - [ ] **Step 4:** Unit tests, then `./gradlew connectedOfflineDebugAndroidTest`. Expected: PASS.
-- [ ] **Step 5: Measure on the phone** with a release-like build: 5 s in at most 10 s, peak (`VmHWM`) at most 1.5 GB, APK at most 400 MB. Then Nabiel reads three sentences, one of them wrong on purpose, and the results are written into the pull request. No recording is kept.
+- [ ] **Step 5: Measure on the phone** (moved to Task 13A) with a release-like build: 5 s in at most 10 s, peak (`VmHWM`) at most 1.5 GB, APK at most 400 MB. Then Nabiel reads three sentences, one of them wrong on purpose, and the results are written into the pull request. No recording is kept.
 - [ ] **Step 6:** Commit `feat(scoring): score on the phone`. Reviewer, then ask to push.
 
 ---
@@ -359,7 +360,7 @@ interface Scorer {
 - [ ] **From the review of Task 5:** `ArticlesScreen` and `ReportScreen` need a button to try again (`onRetry`), and the question before "Hapus semua data saya" must name the account on the server.
 - [ ] **Step 1: Failing tests:** an empty `BuildConfig.SERVER` gives `NO_SERVER` without a request; two first requests at once register once; `device_unknown` registers again and repeats once; `invalid_request` at registration switches to a random UUID; `server_busy` repeats after `Retry-After`, at most twice, then `BUSY`; `unknown_words`, `recording_unclear`, `too_many_requests`, `device_blocked`, `not_found`, a 503 without JSON and no connection each give their `Attempt` or `Trouble`; a review is sent without `article` and `sentence`; the WAV header is right for 2 samples; `erase()` with an account but no connection deletes nothing on the phone; without an account it deletes the phone's data and sends nothing; the key never appears in a log line.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement, read timeout 60 s. **Step 4:** Expected: PASS.
-- [ ] **Step 5:** Start the fake server (`compose.fake.yaml`), add two published articles through `manage.py shell`, and use the online build on the phone: register, read an article, see every third word marked, see the report, delete the account. Then stop the containers that this step started.
+- [ ] **Step 5:** Start the fake server (`compose.fake.yaml`), add two published articles through `manage.py shell`, and use the online build on the phone (moved to Task 13A): register, read an article, see every third word marked, see the report, delete the account. Then stop the containers that this step started.
 - [ ] **Step 6:** Commit `feat(app): use the server in the online build`. Ask to push.
 - [ ] **Step 7:** Small pull request in `cloud_computing`: `docs/android.md` points to this app in place of its uncompiled example.
 
@@ -375,9 +376,20 @@ interface Scorer {
 - [ ] **Step 1:** Release builds are shrunk by R8, keep `ai.onnxruntime.**`, and are signed only if the four values `VOISHY_KEYSTORE`, `VOISHY_KEYSTORE_PASSWORD`, `VOISHY_KEY`, `VOISHY_KEY_PASSWORD` are present.
 - [ ] **Step 2:** `.claude/settings.json` stops Claude from writing workflows, so Claude puts the text in the pull request and Nabiel adds the file. `release.yml` on tags `v*`: all tests, both `assemble<Flavor>Release`, `apksigner verify`, SHA-256 sums, and a **draft** pre-release. It fails if the offline APK is above 400 MB or has the `INTERNET` permission.
 - [ ] **Step 3:** `docs/release.md`: Nabiel makes the key with `keytool`, keeps a copy outside the laptop, and enters the four secrets on GitHub himself. Losing the key means that nobody can update the app.
-- [ ] **Step 4:** Install both release builds on the phone, signed with a throwaway key, and go through every screen once, also in flight mode for offline. Expected: no crash, and "Server belum tersedia" in the online build.
+- [ ] **Step 4:** (Moved to Task 13A.) Install both release builds on the phone, signed with a throwaway key, and go through every screen once, also in flight mode for offline. Expected: no crash, and "Server belum tersedia" in the online build.
 - [ ] **Step 5:** Check that no unused file, string or library of 2023 is left. README: what it is, before and after, screenshots, how the score is made, what the beta cannot do, how to build, licences.
 - [ ] **Step 6:** Commit `chore(app): build signed releases`. Ask to push.
+
+### Task 13A: Everything on the phone
+
+Nabiel decided on 2026-12-29 that all checks on the phone come together at the end, before the first release. Uninstall the old app first. Findings are fixed before Task 14.
+
+- [ ] **Task 7 and 8:** films, articles, report and journal with real use; turn the phone; close the app from the background and open it again; TalkBack; large text.
+- [ ] **Task 8A:** an example is heard in flight mode; without an English voice "Buka pengaturan" opens the right page.
+- [ ] **Task 10:** record, cancel, stop at 14 seconds, another app that uses the microphone; the example is quiet before the microphone opens.
+- [ ] **Task 11, Step 5:** speed, memory, size, and three sentences read by Nabiel.
+- [ ] **Task 12, Step 5:** the online build with the fake server on the laptop.
+- [ ] **Task 13, Step 4:** both release builds, every screen once.
 
 ### Task 14: First release
 

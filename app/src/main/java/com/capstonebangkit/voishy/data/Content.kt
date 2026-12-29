@@ -55,6 +55,8 @@ class Content(database: VoishyDatabase, private val read: (file: String) -> Stri
         return dao.films()
     }
 
+    suspend fun film(slug: String): Film? = films().firstOrNull { it.slug == slug }
+
     /** Does nothing if the version of a file is the one that was copied last. */
     suspend fun refresh(): Unit = withContext(Dispatchers.IO) {
         read(FILMS)?.let { Gson().fromJson(it, FilmFile::class.java) }?.let { file ->

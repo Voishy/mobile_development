@@ -2,11 +2,14 @@ package com.capstonebangkit.voishy
 
 import android.Manifest.permission.RECORD_AUDIO
 import android.content.Context
+import android.speech.tts.TextToSpeech
+import android.speech.tts.Voice
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -15,6 +18,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -24,7 +29,10 @@ import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.WordScore
+import java.util.Locale
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -33,6 +41,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowTextToSpeech
 
 /** The first sentence of "Asking for help". */
 private const val LINE = "Excuse me, can you help me?"
@@ -208,7 +217,7 @@ class VoishyAppTest {
         compose.onNodeWithText("Tambah catatan").performClick()
         compose.mainClock.autoAdvance = true
         compose.onNodeWithText("Simpan").performScrollTo().performClick()
-        compose.onNodeWithText("Simpan").assertDoesNotExist()
+        compose.waitUntilDoesNotExist(hasText("Simpan"), 10_000)
         compose.onNodeWithText("Mau tonton apa?").assertIsDisplayed()
     }
 
@@ -226,6 +235,40 @@ class VoishyAppTest {
     }
 
     @Test
+    fun `an entry is written, changed and deleted`() {
+        fun tap(text: String) = compose.onNodeWithText(text).performClick()
+        fun tapInForm(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+        skip()
+        tab("Film").performClick()
+        see("Arrival")
+        tap("Arrival")
+        see("Tambah catatan")
+        tap("Tambah catatan")
+        see("Simpan")
+        compose.onNode(hasSetTextAction()).performTextInput("I liked it.")
+        compose.activityRule.scenario.recreate()
+        see("I liked it.")
+        tapInForm("Simpan")
+        see("Tambah catatan")
+        see("I liked it.")
+        tap("I liked it.")
+        see("Bacakan")
+        tap("Ubah catatan")
+        compose.onNode(hasSetTextAction()).performTextReplacement("I loved it.")
+        tapInForm("Simpan")
+        see("Tambah catatan")
+        see("I loved it.")
+        compose.onNodeWithText("I liked it.").assertDoesNotExist()
+        tap("I loved it.")
+        see("Bacakan")
+        tap("Ubah catatan")
+        tapInForm("Hapus catatan")
+        compose.onNodeWithText("Hapus").performClick()
+        see("Tambah catatan")
+        compose.waitUntilDoesNotExist(hasText("I loved it."), 10_000)
+    }
+
+    @Test
     fun `a sentence is read, scored and followed by the next`() {
         skip()
         compose.onNodeWithText("Rekam").performClick()
@@ -237,6 +280,42 @@ class VoishyAppTest {
         back()
         see("Mau latihan apa?")
         compose.onNodeWithText("Mau latihan apa?").assertIsDisplayed()
+    }
+
+    /** The phone answers that its engine is there. */
+    private fun startEngine() = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).also {
+        compose.runOnUiThread { it.onInitListener.onInit(TextToSpeech.SUCCESS) }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `an example is heard until the microphone opens`() {
+        ShadowTextToSpeech.addVoice(Voice("us", Locale.US, 300, 300, false, emptySet()))
+        skip()
+        compose.onNodeWithText("Contoh").performClick()
+        val engine = startEngine()
+        compose.onNodeWithText(engine.lastSpokenText).assertIsDisplayed()
+        assertFalse(engine.isStopped)
+        compose.onNodeWithText("Rekam").performClick()
+        see("Selesai")
+        assertTrue(engine.isStopped)
+        compose.onNodeWithText("Selesai").performClick()
+        see("Latih lagi: ")
+        compose.onNodeWithText("Contoh").performScrollTo().performClick()
+        see("Latih lagi: ${engine.lastSpokenText}")
+    }
+
+    @Test
+    fun `without an English voice the settings can be opened`() {
+        skip()
+        compose.onNodeWithText("Contoh").performClick()
+        startEngine()
+        compose.onNodeWithText("Buka pengaturan").performClick()
+        compose.onNodeWithText("Buka pengaturan").assertDoesNotExist()
+        assertEquals(
+            "com.android.settings.TTS_SETTINGS",
+            shadowOf(compose.activity).nextStartedActivity.action
+        )
     }
 
     @Test
