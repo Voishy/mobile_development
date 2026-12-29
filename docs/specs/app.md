@@ -96,7 +96,7 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 
 **Recording.** The sentence is large. Its words fill with colour at a steady pace, as a guide. **This is not live scoring**, and the text says so once, in the onboarding. The user stops. At 14 seconds it stops by itself, **and that recording is not scored**, because words that were cut off would count as badly said. If the phone has animations turned off, the text is one colour. While the score is made, the screen says so. Who leaves gives the score up: it is not shown or counted. The loudness of the voice grows as hills above water.
 
-**Result.** The score with one decimal and "beta", the sentence with the words that need practice marked by a light background and an underline, and "Latih lagi: …". No percentages. If no word is marked, the screen says "Tidak ada kata yang ditandai. Model beta ini bisa melewatkan kesalahan." Buttons: Ulangi, Kalimat berikutnya. Each word is a hill as high as its score, and a marked word is a yellow hill. TalkBack skips the hills, because the text says the same. The **word card** shows the first marked word, and a tap on another word shows that one: its score, its meaning, its sounds, **Contoh** for the word and **Suara Anda**, which plays the user's own recording of the word. In a marked word the lowest sound is named: "Bunyi yang mungkin perlu dilatih: th". Other sounds are not called right. The recording stays in memory until the user leaves the result, and is never stored. On the model's own check the sounds agree with experts at 0.66 (limit 0.45), so "mungkin" stays.
+**Result.** The score with one decimal and "beta", the sentence with the words that need practice marked by a light background and an underline, and "Latih lagi: …". No percentages. If no word is marked, the screen says "Tidak ada kata yang ditandai. Model beta ini bisa melewatkan kesalahan." Buttons: Ulangi, Berikutnya. Each word is a hill as high as its score, and a marked word is a yellow hill. TalkBack skips the hills, because the text says the same. The **word card** shows the first marked word, and a tap on another word shows that one: its score, its meaning, its sounds, **Contoh** for the word and **Suara Anda**, which plays the user's own recording of the word. In a marked word the lowest sound is named: "Bunyi yang mungkin perlu dilatih: th". Other sounds are not called right. The recording stays in memory until the user leaves the result, and is never stored. On the model's own check the sounds agree with experts at 0.66 (limit 0.45), so "mungkin" stays.
 
 **Meanings** are ours: one short Indonesian meaning for each word of our articles, in a file in the APK. A word without one, as in reviews and in articles of the server, shows none. A phone in English shows none.
 
@@ -111,7 +111,7 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 - A review in another language can be saved. Its words are then unknown, so it cannot be scored.
 - The journal is stored on the phone in both builds.
 
-**Rapor.** The last 12 weeks with the number of practices and the average, finished articles, and at most ten words with an average below 6. Words count only from articles. The offline build calculates this on the phone, the online build asks the server.
+**Rapor.** The last 12 weeks with the number of practices and the average, finished articles, and at most ten words with an average below 6. Words count only from articles. The offline build calculates this on the phone, the online build asks the server. Each week is a hill as high as its average, and each weak word has a button to practise it.
 
 **Tentang.** Opened from Rapor: what the beta can and cannot do, privacy, licences, and "Hapus semua data saya". That deletes practices and the journal, and in the online build also the account on the server. If there is an account and the server cannot be reached, nothing is deleted and the app says so. Without an account, as in the published online APK, the data on the phone is deleted.
 
@@ -159,7 +159,7 @@ The pictures show the idea. Where they and the text differ, the text counts.
 |---|---|
 | Narrower than 600 dp | One column, four tabs with icon and text at the bottom |
 | Lower than 480 dp (phone on its side) | Two columns: the sentence on the left, hills and buttons on the right. Tabs at the side |
-| From 600 dp | Tabs at the side. Lists have two or three covers in a row |
+| From 600 dp | Tabs at the side. Lists have two or three covers in a row. On a phone articles have one and films two, with large text one |
 | From 840 dp | Home has a second column with week, words, article and film |
 
 Record and Result never show the tabs. Text lines are at most 640 dp wide. Large text of the phone wins over two columns: at 200% a phone on its side scrolls.

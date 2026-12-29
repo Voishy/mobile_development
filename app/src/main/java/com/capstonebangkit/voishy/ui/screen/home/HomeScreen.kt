@@ -101,8 +101,10 @@ fun HomeScreen(
                 Page(centred = false) {
                     practice()
                     Spacer(Modifier.height(24.dp))
-                    state.article?.let { ListRow(stringResource(R.string.article), it, onArticle) }
-                    ListRow(stringResource(R.string.film), state.film, onFilm)
+                    state.article?.let {
+                        ListRow(stringResource(R.string.article), english(it), onArticle)
+                    }
+                    ListRow(stringResource(R.string.film), english(state.film), onFilm)
                 }
             }
         }

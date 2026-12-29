@@ -2,6 +2,7 @@ package com.capstonebangkit.voishy.ui.screen.voice
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
@@ -160,5 +161,22 @@ class ResultScreenTest {
         assertEquals(Trouble.entries.size, Trouble.entries.map { it.text }.toSet().size)
         show(Attempt.Failed(Trouble.NO_SERVER))
         sees("Server belum tersedia.")
+    }
+
+    @Test
+    @Config(qualifiers = "in-rID-w740dp-h360dp-land")
+    fun `on its side the score, the sentence and the buttons are in view`() {
+        show(scored)
+        sees("7,8")
+        sees("I think so")
+        sees("Ulangi")
+        sees("Berikutnya")
+        compose.onNodeWithText("Suara Anda").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `the sounds of a word can be heard without a judgement`() {
+        show(scored)
+        compose.onNodeWithContentDescription("Bunyi: th, i").assertExists()
     }
 }

@@ -210,20 +210,20 @@ Nabiel judged the first look from pictures and chose a new one. The screens of T
 
 **Interfaces:** Produces `@Composable fun Cover(title: String, place: Int, modifier: Modifier)`.
 
-- [ ] **Step 1: Failing tests.** A list has one, two and three covers in a row at 360, 600 and 1040 dp; a title of 40 letters at 200% is not cut; the 12 weeks keep one text each for TalkBack; the button beside a weak word is announced with that word.
+- [ ] **Step 1: Failing tests.** Articles have one, two and three covers in a row at 360, 600 and 1040 dp, films two on a phone; a title of 40 letters at 200% is not cut; the 12 weeks keep one text each for TalkBack; the button beside a weak word is announced with that word.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Draw as in 5A. Commit `feat(app): give films and articles their covers`.
 - [ ] **Step 6: Stop.** Install on the phone, open scrcpy, send Nabiel screenshots of every screen, light and dark. Go on after his yes. Changes he asks for are made here.
 
 ---
 
-## Pull request 5, `feat/v-29-content-and-report`
+## Pull request 5, `feat/v-29-content` (Task 6), then `feat/v-29-sources-and-report` (Task 7)
 
 ### Task 6: Articles and films in the app
 
 **Files:** Create `app/src/main/assets/films.json`, `app/src/offline/assets/articles.json`, `data/{VoishyDatabase,Content}.kt`; from the kept branch the model download (`FetchModel`, `gradle/model.properties`) with the CMUdict licence. The TMDB code stays until Task 7. Test `data/ContentTest.kt`, `testOffline/.../ArticleWordsTest.kt`.
 
-**Interfaces:** Produces the Room database `voishy.db`, version 1, schema exported to `app/schemas/`, tables `Film(slug PK, title, year, director, summary, place)`, `Article(id PK, title, level, place)`, `Sentence(article, number, text)`. `suspend fun Content.refresh()` copies the JSON when its `version` differs from the saved one, in one transaction.
+**Interfaces:** Produces the Room database `voishy.db`, version 1, schema exported to `app/schemas/`, tables `Film(slug PK, title, year, director, summary, place)`, `Article(id PK, title, level, place)`, `Sentence(article, number, text)`. `suspend fun Content.refresh()` copies a JSON file when its `version` differs from the saved one, in one transaction with that version, which is in the table `CopiedFile(name PK, version)`. Later tasks add tables to version 1 until the first release.
 
 - [ ] **For the word card:** `app/src/main/assets/meanings.json`, one short Indonesian meaning for every word of the eight articles, written by us and checked by Nabiel. The test fails if a word has none.
 - [ ] **Step 1: Failing tests.** `ContentTest`: 12 films with the titles of the spec; `refresh()` twice changes nothing; a new version replaces content. `ArticleWordsTest`: 8 articles, two each of A1, A2, B1 and B2, with 5 to 10 sentences; each sentence has 3 to 16 words and every word is in `voishy-words.txt`.
@@ -253,6 +253,7 @@ fun todaysArticle(ids: List<Int>, day: LocalDate): Int                 // ids[ep
 
 Tables `Practice(id, at, score, article?, sentence?)` and `PractisedWord(practice, word, score)`.
 
+- [ ] **Content first:** screens wait for the first `Content.refresh()`, so that they never show an empty list. An error there must not close the app.
 - [ ] **For the home screen:** table `Day(date PK, practices)`, written in both builds after each `Scored`, keeps seven days and is emptied by `erase()`. `Latih lagi` joins the weakest words of the report with the first sentence of an article that has the word. Tests: midnight in the phone's time zone; a word without a sentence is left out.
 - [ ] **Step 1: Failing tests** for `LocalReport`: 12 weeks that start on Monday in the phone's time zone, also over New Year; a week without practice has `score == null`; a word with an average of 5.9 is listed and 6.0 is not; at most 10, lowest first; a typed text counts as practice but not its words; an article is finished when each current sentence was scored; `erase()` empties practices and journal and keeps articles and films.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement and connect the ViewModels. **Step 4:** Expected: PASS.
@@ -319,6 +320,7 @@ interface Scorer {
 }
 ```
 
+- [ ] **Loudness:** it changes many times a second. Take it out of `RecordState`, pass it as `loudness: () -> List<Float>` and read it only where the hills are drawn, so that the page is not built again for each value.
 - [ ] **For Suara Anda:** the samples stay in the ViewModel until the user leaves the result. A word is played from its place in the recording, so `WordScore` gets `from` and `to` in samples: offline from the alignment (Task 11). The server does not send them, so online the whole recording is played. Tests: leaving empties the samples; recording again stops the playback.
 - [ ] **Step 1: Failing tests** with a fake recorder and scorer: stops by itself at 14 s with `TooLong` and without a call to the scorer; less than 0.5 s gives `Unclear` without a call to the scorer; leaving the screen ends the recording; an answer that comes after leaving or after "Kalimat berikutnya" is dropped and not remembered; turning the phone keeps the recording; `MicrophoneBusy` shows its text; only `Scored` calls `remember`; the average of a review is saved only when every sentence was scored or skipped in this visit, with the last score of each; with all sentences skipped nothing is saved; the reviews "42" and "Filmnya bagus sekali" name their unknown words before the microphone opens.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement with `AudioRecord` and source `VOICE_RECOGNITION`. The session, its samples and the running score live in the ViewModel. Until Tasks 11 and 12 the builds bind a scorer that answers `Failed(MODEL)` and `Failed(NO_SERVER)`. **Step 4:** Expected: PASS.
@@ -366,6 +368,7 @@ interface Scorer {
 
 **Files:** Create `.github/workflows/release.yml`, `docs/release.md`, `app/proguard-rules.pro`; modify `app/build.gradle.kts`, `README.md`.
 
+- [ ] **Licence of the model:** the APK also has the text of Apache 2.0, which the model needs.
 - [ ] **Step 1:** Release builds are shrunk by R8, keep `ai.onnxruntime.**`, and are signed only if the four values `VOISHY_KEYSTORE`, `VOISHY_KEYSTORE_PASSWORD`, `VOISHY_KEY`, `VOISHY_KEY_PASSWORD` are present.
 - [ ] **Step 2:** `.claude/settings.json` stops Claude from writing workflows, so Claude puts the text in the pull request and Nabiel adds the file. `release.yml` on tags `v*`: all tests, both `assemble<Flavor>Release`, `apksigner verify`, SHA-256 sums, and a **draft** pre-release. It fails if the offline APK is above 400 MB or has the `INTERNET` permission.
 - [ ] **Step 3:** `docs/release.md`: Nabiel makes the key with `keytool`, keeps a copy outside the laptop, and enters the four secrets on GitHub himself. Losing the key means that nobody can update the app.

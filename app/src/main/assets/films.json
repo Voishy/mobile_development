@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "films": [
+    {
+      "slug": "my-fair-lady",
+      "title": "My Fair Lady",
+      "year": 1964,
+      "director": "George Cukor",
+      "summary": "A flower seller wants to speak like a lady. A proud teacher makes a bet that he can change the way she speaks in six months."
+    },
+    {
+      "slug": "the-kings-speech",
+      "title": "The King's Speech",
+      "year": 2010,
+      "director": "Tom Hooper",
+      "summary": "A shy prince must speak to a whole country, but his words do not come out easily. An unusual teacher becomes his friend."
+    },
+    {
+      "slug": "singin-in-the-rain",
+      "title": "Singin' in the Rain",
+      "year": 1952,
+      "director": "Stanley Donen, Gene Kelly",
+      "summary": "Silent films are ending, and the stars must learn to talk. One famous actress has a voice that nobody expected."
+    },
+    {
+      "slug": "arrival",
+      "title": "Arrival",
+      "year": 2016,
+      "director": "Denis Villeneuve",
+      "summary": "Strange visitors come to Earth, and nobody understands them. A language expert tries to learn how they speak."
+    },
+    {
+      "slug": "dead-poets-society",
+      "title": "Dead Poets Society",
+      "year": 1989,
+      "director": "Peter Weir",
+      "summary": "A new teacher comes to a strict school. He uses poems to help his students think for themselves."
+    },
+    {
+      "slug": "12-angry-men",
+      "title": "12 Angry Men",
+      "year": 1957,
+      "director": "Sidney Lumet",
+      "summary": "Twelve men must decide if a young man is guilty. Only one of them is not sure, and he dares to say so."
+    },
+    {
+      "slug": "before-sunrise",
+      "title": "Before Sunrise",
+      "year": 1995,
+      "director": "Richard Linklater",
+      "summary": "Two strangers meet on a train and walk through Vienna for one night. They talk about life, love and everything in between."
+    },
+    {
+      "slug": "the-social-network",
+      "title": "The Social Network",
+      "year": 2010,
+      "director": "David Fincher",
+      "summary": "A student builds a website that connects millions of people. At the same time, he loses his closest friend."
+    },
+    {
+      "slug": "good-will-hunting",
+      "title": "Good Will Hunting",
+      "year": 1997,
+      "director": "Gus Van Sant",
+      "summary": "A young cleaner is a genius with numbers, but he hides his feelings. A patient listener helps him to open up."
+    },
+    {
+      "slug": "the-shawshank-redemption",
+      "title": "The Shawshank Redemption",
+      "year": 1994,
+      "director": "Frank Darabont",
+      "summary": "A quiet man goes to prison for a crime that he did not commit. He makes a good friend there and never gives up hope."
+    },
+    {
+      "slug": "the-truman-show",
+      "title": "The Truman Show",
+      "year": 1998,
+      "director": "Peter Weir",
+      "summary": "Truman has a happy life in a small town. One day he starts to see that everyone around him is acting."
+    },
+    {
+      "slug": "paddington-2",
+      "title": "Paddington 2",
+      "year": 2017,
+      "director": "Paul King",
+      "summary": "A polite little bear wants to buy a special book for his aunt. When a thief takes it, his kindness helps him."
+    }
+  ]
+}

@@ -42,9 +42,9 @@ object Samples {
     }
 
     val articles = listOf(
-        ArticleTitle(1, "Asking for help", "A1", finished = true),
-        ArticleTitle(2, "A small talk", "A2", finished = false),
-        ArticleTitle(3, "Speaking up in class", "B1", finished = false)
+        ArticleTitle(1, "Asking for help", "A1", finished = true, place = 0),
+        ArticleTitle(2, "Small talk", "A2", finished = false, place = 1),
+        ArticleTitle(3, "Speaking up in class", "B1", finished = false, place = 2)
     )
     val article = ArticleState(
         "Asking for help",
@@ -53,13 +53,14 @@ object Samples {
             ReadSentence("Can you help me, please?", 7.8),
             ReadSentence("I cannot find the station.", 5.4),
             ReadSentence("Is it far from here?", null)
-        )
+        ),
+        place = 0
     )
 
     val films = listOf(
-        Film("the-kings-speech", "The King's Speech", 2010, "Tom Hooper"),
-        Film("arrival", "Arrival", 2016, "Denis Villeneuve"),
-        Film("paddington-2", "Paddington 2", 2017, "Paul King")
+        Film("the-kings-speech", "The King's Speech", 2010, "Tom Hooper", 0),
+        Film("arrival", "Arrival", 2016, "Denis Villeneuve", 1),
+        Film("paddington-2", "Paddington 2", 2017, "Paul King", 2)
     )
 
     fun film(slug: String?) = FilmState(

@@ -1,5 +1,6 @@
 package com.capstonebangkit.voishy.ui.screen.voice
 
+import android.animation.ValueAnimator
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -91,7 +92,8 @@ private const val HILLS = 12
 
 @Composable
 private fun Loudness(values: List<Float>) {
-    val shown = values.takeLast(HILLS)
+    // Without animations nothing moves.
+    val shown = if (ValueAnimator.areAnimatorsEnabled()) values.takeLast(HILLS) else emptyList()
     Hills(
         List(HILLS) { (shown.getOrNull(it) ?: 0f).coerceAtLeast(.04f) },
         Modifier.fillMaxWidth().height(150.dp)

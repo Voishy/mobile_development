@@ -18,7 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.R
@@ -41,7 +45,7 @@ fun WordCard(
 ) {
     // Only a marked word names a sound. Nothing is said about the others.
     val weak = if (word.needsPractice) word.sounds.minByOrNull { it.score } else null
-    Row {
+    Row(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
         FlowRow(Modifier.weight(1f), Arrangement.spacedBy(10.dp)) {
             Text(english(word.text), style = Voishy.type.strong)
             meaning?.let { Text(it, color = Voishy.colors.soft) }
@@ -49,9 +53,10 @@ fun WordCard(
         Text(score(word.score), style = Voishy.type.strong)
     }
     weak?.let { soundName(it.sound) }?.let { Text(stringResource(R.string.weak_sound, it)) }
+    val names = word.sounds.mapNotNull { soundName(it.sound) }.joinToString()
+    val spoken = stringResource(R.string.sounds, names)
     FlowRow(
-        // The letters alone say nothing to TalkBack. The line above does.
-        Modifier.clearAndSetSemantics {},
+        Modifier.clearAndSetSemantics { if (names.isNotEmpty()) contentDescription = spoken },
         Arrangement.spacedBy(6.dp),
         Arrangement.spacedBy(6.dp)
     ) {

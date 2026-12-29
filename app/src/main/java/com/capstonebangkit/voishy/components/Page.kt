@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -42,6 +45,7 @@ private val Edge = 24.dp
  * The [header] on top, the content in the middle, [below] under it and the buttons of [footer] always in view.
  * [scene] and [side] are pictures over the whole width: [scene] at the very top, [side] above the
  * footer. On a phone on its side, [side] and [footer] are in a second column.
+ * Text is at most [widest] wide.
  */
 @Composable
 fun Page(
@@ -51,6 +55,7 @@ fun Page(
     below: @Composable ColumnScope.() -> Unit = {},
     centred: Boolean = true,
     scene: (@Composable () -> Unit)? = null,
+    widest: Dp = 640.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val inside = if (scene == null) {
@@ -62,18 +67,27 @@ fun Page(
         val columns = twoColumns() && (side != null || footer != null)
         Column(Modifier.weight(1.3f), horizontalAlignment = Alignment.CenterHorizontally) {
             BoxWithConstraints(Modifier.weight(1f)) {
+                val scroll = rememberScrollState()
                 Column(
-                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    Modifier.fillMaxWidth().verticalScroll(scroll)
                         .heightIn(min = maxHeight),
                     verticalArrangement =
                         if (centred) Arrangement.SpaceBetween else Arrangement.Top,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     scene?.invoke()
-                    Part(Modifier.padding(top = 16.dp), content = header)
-                    Part(Modifier.padding(vertical = 20.dp), content = content)
+                    Part(Modifier.padding(top = 16.dp), widest = widest, content = header)
+                    Part(Modifier.padding(vertical = 20.dp), widest = widest, content = content)
                     Part(content = below)
                     if (!columns) side?.invoke()
+                }
+                if (scene != null) {
+                    // Scrolled content does not run under the clock.
+                    val snow = Voishy.colors.snow
+                    Spacer(
+                        Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.safeDrawing)
+                            .drawBehind { if (scroll.value > 0) drawRect(snow) }
+                    )
                 }
             }
             if (!columns && footer != null) Footer(footer)
@@ -92,16 +106,17 @@ fun Page(
 fun Part(
     modifier: Modifier = Modifier,
     space: Dp = 0.dp,
+    widest: Dp = 640.dp,
     content: @Composable ColumnScope.() -> Unit
 ) = Column(
-    modifier.widthIn(max = 640.dp + Edge * 2).fillMaxWidth().padding(horizontal = Edge),
+    modifier.widthIn(max = widest + Edge * 2).fillMaxWidth().padding(horizontal = Edge),
     Arrangement.spacedBy(space),
     content = content
 )
 
 @Composable
 private fun Footer(content: @Composable ColumnScope.() -> Unit) =
-    Part(Modifier.padding(vertical = 16.dp), 8.dp, content)
+    Part(Modifier.padding(vertical = 16.dp), 8.dp, content = content)
 
 internal val ButtonShape = RoundedCornerShape(16.dp)
 private val ButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)

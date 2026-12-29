@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.ui.theme.Colors
 import com.capstonebangkit.voishy.ui.theme.Voishy
+import kotlin.math.min
 
 private val FAR = listOf(.50f, .72f, .58f, .84f, .60f, .74f, .52f)
 private val MIDDLE = listOf(.42f, .50f, .76f, .47f, .42f, .64f, .84f)
@@ -28,7 +29,8 @@ fun Landscape(ground: Dp, modifier: Modifier = Modifier) {
     val colors = Voishy.colors
     Canvas(modifier) {
         drawRect(colors.sky)
-        val high = ground.toPx()
+        // Room for the sun, also in a low window.
+        val high = min(ground.toPx(), size.height / 1.2f)
         val shore = size.height - high * .22f
         val top = size.height - high
         drawCircle(colors.sun, high * .17f, Offset(size.width * .82f, top - high * .02f))
