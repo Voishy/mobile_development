@@ -28,7 +28,8 @@ class LocalReportTest {
 
     private fun articles(version: Int, vararg sentences: String) =
         """{"version": $version, "articles": [{"id": 7, "title": "One", "level": "A1",
-            "sentences": [${sentences.joinToString { "\"$it\"" }}]}]}"""
+            "paragraphs": [${sentences.joinToString { "[\"$it\"]" }}],
+            "hard": [{"word": "fresh", "meaning": "segar", "note": "Baru."}]}]}"""
 
     @After
     fun close() = database.close()
@@ -92,9 +93,10 @@ class LocalReportTest {
         assertEquals(emptySet<Int>(), report().finished)
         val text = (articles.one(7) as Loaded.Ready).value
         assertEquals(
-            listOf(ReadSentence("Fresh bread.", 8.0), ReadSentence("Good morning.", null)),
+            listOf(ReadSentence("Fresh bread.", 8.0), ReadSentence("Good morning.", null, 1)),
             text.sentences
         )
+        assertEquals(listOf(HardWord(7, "fresh", "segar", "Baru.")), text.hard)
         practise(1, 5.0)
         assertEquals(setOf(7), report().finished)
         file = articles(2, "Good morning.", "Something new.")

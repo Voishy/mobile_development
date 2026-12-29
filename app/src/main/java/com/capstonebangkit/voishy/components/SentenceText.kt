@@ -112,7 +112,7 @@ fun SentenceText(
 }
 
 /** One box for each line that the letters are on. */
-private fun TextLayoutResult.boxes(letters: IntRange): List<Rect> =
+internal fun TextLayoutResult.boxes(letters: IntRange): List<Rect> =
     letters.groupBy(::getLineForOffset).values.map {
         val first = getBoundingBox(it.first())
         val last = getBoundingBox(it.last())

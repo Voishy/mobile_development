@@ -63,8 +63,8 @@ abstract class PracticeDao {
 
     @Query(
         "SELECT text, (SELECT score FROM Practice WHERE Practice.article = Sentence.article " +
-            "AND Practice.sentence = Sentence.text ORDER BY id DESC LIMIT 1) AS score " +
-            "FROM Sentence WHERE article = :article ORDER BY number"
+            "AND Practice.sentence = Sentence.text ORDER BY id DESC LIMIT 1) AS score, " +
+            "paragraph FROM Sentence WHERE article = :article ORDER BY number"
     )
     abstract suspend fun lastScores(article: Int): List<ReadSentence>
 

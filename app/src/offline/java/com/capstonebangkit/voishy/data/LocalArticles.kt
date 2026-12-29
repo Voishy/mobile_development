@@ -27,7 +27,9 @@ class LocalArticles @Inject constructor(
                 article.title,
                 article.level,
                 database.practice().lastScores(id),
-                article.place
+                article.place,
+                article.kind,
+                database.content().hard(id)
             )
         )
     }

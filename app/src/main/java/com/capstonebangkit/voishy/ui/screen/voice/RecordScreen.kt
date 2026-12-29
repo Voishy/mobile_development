@@ -19,24 +19,28 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.R
 import com.capstonebangkit.voishy.components.Hills
 import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
+import com.capstonebangkit.voishy.components.Passage
 import com.capstonebangkit.voishy.components.QuietButton
 import com.capstonebangkit.voishy.components.SentenceText
+import com.capstonebangkit.voishy.data.ReadSentence
 import com.capstonebangkit.voishy.text.findWords
 import com.capstonebangkit.voishy.ui.theme.Voishy
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 
-/** [number] starts at 1. */
+/** [number] starts at 1. A sentence of an article is shown in its [passage]. */
 data class RecordState(
     val sentence: String,
     val number: Int,
     val of: Int,
-    val step: Step = Step.Recording
+    val step: Step = Step.Recording,
+    val passage: List<ReadSentence> = emptyList()
 )
 
 /** [loudness] gives values from 0 to 1, the newest last. It is read only to draw them. */
@@ -69,6 +73,8 @@ fun RecordScreen(
             }
         },
         footer = {
+            // Below a long text nobody would see it.
+            if (state.passage.isNotEmpty()) Loudness(loudness, 48.dp)
             if (state.step == Step.Scoring) {
                 Text(
                     stringResource(R.string.scoring),
@@ -84,8 +90,14 @@ fun RecordScreen(
             }
             QuietButton(stringResource(R.string.cancel), onCancel)
         },
-        side = { Loudness(loudness) }
-    ) { SentenceText(state.sentence, read = read, style = Voishy.type.huge) }
+        side = if (state.passage.isEmpty()) ({ Loudness(loudness, 150.dp) }) else null
+    ) {
+        if (state.passage.isEmpty()) {
+            SentenceText(state.sentence, read = read, style = Voishy.type.huge)
+        } else {
+            Passage(state.passage, emptyList(), active = state.number - 1)
+        }
+    }
 }
 
 /** Shows a steady pace for reading. It does not listen. */
@@ -100,10 +112,10 @@ internal suspend fun guide(words: Int, from: Int = 0, onRead: (Int) -> Unit) {
 internal const val HILLS = 12
 
 @Composable
-private fun Loudness(values: () -> List<Float>) {
+private fun Loudness(values: () -> List<Float>, height: Dp) {
     // Without animations nothing moves.
     val moves = ValueAnimator.areAnimatorsEnabled()
-    Hills(Modifier.fillMaxWidth().height(150.dp)) {
+    Hills(Modifier.fillMaxWidth().height(height)) {
         val shown = if (moves) values().takeLast(HILLS) else emptyList()
         List(HILLS) { (shown.getOrNull(it) ?: 0f).coerceAtLeast(.04f) }
     }

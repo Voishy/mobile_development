@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "articles": [
+    {
+      "id": 1,
+      "title": "Asking for help",
+      "level": "A1",
+      "sentences": [
+        "Excuse me, can you help me?",
+        "I cannot find the bus stop.",
+        "Is it far from here?",
+        "Please speak slowly.",
+        "I am still learning English.",
+        "Thank you for your time."
+      ]
+    },
+    {
+      "id": 2,
+      "title": "At the coffee shop",
+      "level": "A1",
+      "sentences": [
+        "Good morning, I would like a cup of coffee.",
+        "Can I have it with milk, please?",
+        "How much is it?",
+        "Sorry, this is not my order.",
+        "I asked for hot coffee, not cold.",
+        "No problem, I can wait."
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Small talk",
+      "level": "A2",
+      "sentences": [
+        "I met my neighbor in the elevator this morning.",
+        "Usually I look at my phone and say nothing.",
+        "Today I said that the weather was nice.",
+        "She smiled and asked about my weekend.",
+        "We talked for two minutes.",
+        "It was easier than I thought."
+      ]
+    },
+    {
+      "id": 4,
+      "title": "The phone call",
+      "level": "A2",
+      "sentences": [
+        "I was afraid of phone calls.",
+        "My hands were cold, and my voice was very quiet.",
+        "So I wrote three short sentences on paper.",
+        "I read them aloud before I called the doctor.",
+        "The woman on the phone was kind and patient.",
+        "Now I can call without the paper."
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Speaking up in class",
+      "level": "B1",
+      "sentences": [
+        "My teacher asked a question, but nobody answered.",
+        "I knew the answer, but my heart was beating fast.",
+        "What if my English sounded strange?",
+        "I took a slow breath and raised my hand.",
+        "I made one small mistake, and nobody laughed.",
+        "After class, a friend thanked me for explaining it.",
+        "Next time, I will raise my hand sooner."
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Saying no to a friend",
+      "level": "B1",
+      "sentences": [
+        "My friend often borrows money and forgets to return it.",
+        "Last week he asked me again.",
+        "I wanted to help him, but I also felt tired.",
+        "I told him that I could not lend him more money this month.",
+        "He was quiet for a moment, and then he nodded.",
+        "We are still friends, and I feel much lighter.",
+        "A clear answer can be a kind answer."
+      ]
+    },
+    {
+      "id": 7,
+      "title": "The first job interview",
+      "level": "B2",
+      "sentences": [
+        "The night before my interview, I practiced in front of a mirror.",
+        "I described my strengths until the words felt natural.",
+        "The next morning, the manager asked about my biggest weakness.",
+        "I admitted that speaking in public used to frighten me.",
+        "Then I explained how I had trained myself, one conversation at a time.",
+        "She thanked me for being honest instead of perfect.",
+        "Whatever happens next, I am proud of that answer."
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Disagreeing in a meeting",
+      "level": "B2",
+      "sentences": [
+        "Everyone in the meeting seemed to agree with the plan.",
+        "I had noticed a problem, although I was the youngest person there.",
+        "Staying silent would have been comfortable, but not honest.",
+        "I said that I understood the idea and had one concern.",
+        "Then I showed them the numbers and suggested another schedule.",
+        "My colleagues discussed it for almost an hour.",
+        "In the end, we changed the plan together.",
+        "Disagreement can be respectful when you listen first."
+      ]
+    }
+  ]
+}

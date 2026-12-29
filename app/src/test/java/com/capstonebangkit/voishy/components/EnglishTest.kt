@@ -48,7 +48,7 @@ class EnglishTest {
 
     @Test
     fun `the title of an article`() {
-        show { ArticleScreen(ArticleText("Asking for help", "A1", emptyList(), 0)) {} }
+        show { ArticleScreen(ArticleText("Asking for help", "A1", emptyList(), 0), {}) {} }
         isEnglish("Asking for help")
     }
 

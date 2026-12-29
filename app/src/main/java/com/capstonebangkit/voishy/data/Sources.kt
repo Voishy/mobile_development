@@ -16,13 +16,15 @@ sealed interface Loaded<out T> {
 data class SentenceRef(val article: Int, val number: Int)
 
 /** [score] is the last one, null if it is not known. */
-data class ReadSentence(val text: String, val score: Double?)
+data class ReadSentence(val text: String, val score: Double?, val paragraph: Int = 0)
 
 data class ArticleText(
     val title: String,
     val level: String,
     val sentences: List<ReadSentence>,
-    val place: Int
+    val place: Int,
+    val kind: Kind = Kind.ARTICLE,
+    val hard: List<HardWord> = emptyList()
 )
 
 interface ArticleSource {

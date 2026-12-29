@@ -1,113 +1,354 @@
 {
-  "version": 1,
+  "version": 2,
   "articles": [
     {
-      "id": 1,
-      "title": "Asking for help",
+      "id": 11,
+      "title": "Lost in a new city",
       "level": "A1",
-      "sentences": [
-        "Excuse me, can you help me?",
-        "I cannot find the bus stop.",
-        "Is it far from here?",
-        "Please speak slowly.",
-        "I am still learning English.",
-        "Thank you for your time."
+      "paragraphs": [
+        [
+          "Dina is in a new city.",
+          "She wants to visit her aunt, but she cannot find the street.",
+          "Her phone is off, and the streets are empty."
+        ],
+        [
+          "A man is waiting at the bus stop.",
+          "Dina feels shy, but she walks to him.",
+          "“Excuse me, can you help me?” she asks.",
+          "He answers very fast, and she does not understand.",
+          "“Please speak slowly,” she says."
+        ],
+        [
+          "The man smiles and points to a blue door.",
+          "Her aunt lives just across the street!",
+          "Dina says thank you, and they both laugh.",
+          "Asking was not so hard."
+        ]
+      ],
+      "hard": [
+        {"word": "aunt", "meaning": "bibi, tante", "note": "Saudara perempuan ayah atau ibu."},
+        {"word": "empty", "meaning": "kosong, sepi", "note": "Lawannya full, artinya penuh."},
+        {"word": "shy", "meaning": "malu, pemalu", "note": "Untuk orang yang gugup di depan orang lain."},
+        {"word": "understand", "meaning": "mengerti", "note": "Bentuk lampaunya understood."},
+        {"word": "points", "meaning": "menunjuk", "note": "Point to a door: menunjuk ke sebuah pintu."},
+        {"word": "across", "meaning": "di seberang", "note": "Across the street: di seberang jalan."}
       ]
     },
     {
-      "id": 2,
-      "title": "At the coffee shop",
+      "id": 12,
+      "title": "The wrong drink",
       "level": "A1",
-      "sentences": [
-        "Good morning, I would like a cup of coffee.",
-        "Can I have it with milk, please?",
-        "How much is it?",
-        "Sorry, this is not my order.",
-        "I asked for hot coffee, not cold.",
-        "No problem, I can wait."
+      "paragraphs": [
+        [
+          "Rudi goes to a small coffee shop every Saturday.",
+          "Today he orders a hot coffee with milk.",
+          "He sits near the window and waits."
+        ],
+        [
+          "The waitress brings a glass of cold tea.",
+          "Rudi looks at it and says nothing.",
+          "He is thirsty, but he does not like cold tea.",
+          "What can he do?"
+        ],
+        [
+          "He takes a slow breath and raises his hand.",
+          "“Sorry, this is not my order,” he says.",
+          "The waitress is not angry.",
+          "She says sorry and brings the right cup.",
+          "The coffee tastes very good today."
+        ]
+      ],
+      "hard": [
+        {"word": "orders", "meaning": "memesan", "note": "Order juga berarti pesanan, seperti dalam my order."},
+        {"word": "waitress", "meaning": "pelayan perempuan", "note": "Untuk laki-laki: waiter."},
+        {"word": "thirsty", "meaning": "haus", "note": "Lapar adalah hungry."},
+        {"word": "breath", "meaning": "napas", "note": "Take a breath: menarik napas."},
+        {"word": "raises", "meaning": "mengangkat", "note": "Raise your hand: angkat tangan Anda."},
+        {"word": "tastes", "meaning": "terasa", "note": "Untuk rasa makanan dan minuman."}
       ]
     },
     {
-      "id": 3,
-      "title": "Small talk",
+      "id": 13,
+      "title": "Rain on Monday",
       "level": "A2",
-      "sentences": [
-        "I met my neighbor in the elevator this morning.",
-        "Usually I look at my phone and say nothing.",
-        "Today I said that the weather was nice.",
-        "She smiled and asked about my weekend.",
-        "We talked for two minutes.",
-        "It was easier than I thought."
+      "paragraphs": [
+        [
+          "Sari worked in a tall building and took the elevator every day.",
+          "She often met the same man there.",
+          "They looked at the floor and never spoke."
+        ],
+        [
+          "One Monday it was raining hard, and they were both wet.",
+          "“What a terrible morning,” the man said.",
+          "Sari wanted to answer, but she was nervous about her English.",
+          "Then she remembered a simple rule: give an answer, and ask one question back.",
+          "“Yes, my shoes are full of water,” she said.",
+          "“Did you walk here too?”"
+        ],
+        [
+          "The man laughed and told her about his broken umbrella.",
+          "The elevator stopped at her floor before the story was finished.",
+          "The next day he waited for her and told her the end.",
+          "Small talk is not really about the weather.",
+          "It is a small door, and somebody has to open it."
+        ]
+      ],
+      "hard": [
+        {"word": "elevator", "meaning": "lift", "note": "Kata Amerika. Orang Inggris menyebutnya lift."},
+        {"word": "terrible", "meaning": "buruk sekali", "note": "Lebih kuat daripada bad."},
+        {"word": "nervous", "meaning": "gugup", "note": "Nervous about something: gugup karena sesuatu."},
+        {"word": "remembered", "meaning": "teringat", "note": "Dari remember, artinya mengingat."},
+        {"word": "rule", "meaning": "aturan", "note": "A simple rule: aturan yang mudah."},
+        {"word": "broken", "meaning": "rusak", "note": "Dari break, artinya merusak atau patah."},
+        {"word": "umbrella", "meaning": "payung", "note": "Dibawa saat hujan."}
       ]
     },
     {
-      "id": 4,
-      "title": "The phone call",
+      "id": 14,
+      "title": "Three lines on paper",
       "level": "A2",
-      "sentences": [
-        "I was afraid of phone calls.",
-        "My hands were cold, and my voice was very quiet.",
-        "So I wrote three short sentences on paper.",
-        "I read them aloud before I called the doctor.",
-        "The woman on the phone was kind and patient.",
-        "Now I can call without the paper."
+      "paragraphs": [
+        [
+          "Amir had a sore tooth, but he did not call the dentist.",
+          "He could speak English with his friends, because he saw their faces.",
+          "On the phone there was only a voice, and that frightened him."
+        ],
+        [
+          "After three days he could not sleep.",
+          "His sister gave him a pen and a piece of paper.",
+          "“Write down what you want to say,” she told him.",
+          "He wrote his name, his problem and a good day for a visit.",
+          "Then he read the lines aloud two times."
+        ],
+        [
+          "His hand was shaking when he called.",
+          "The woman on the phone asked something, and he did not catch it.",
+          "“Could you say that again, please?” he asked.",
+          "She repeated it slowly, and she was not annoyed at all.",
+          "One minute later he had an appointment."
+        ]
+      ],
+      "hard": [
+        {"word": "sore", "meaning": "sakit, nyeri", "note": "A sore tooth: gigi yang sakit."},
+        {"word": "dentist", "meaning": "dokter gigi", "note": "Tooth adalah satu gigi, teeth lebih dari satu."},
+        {"word": "frightened", "meaning": "membuat takut", "note": "It frightened him: hal itu membuatnya takut."},
+        {"word": "aloud", "meaning": "dengan bersuara", "note": "Read aloud: membaca dengan bersuara."},
+        {"word": "shaking", "meaning": "gemetar", "note": "Dari shake, artinya bergetar atau mengguncang."},
+        {"word": "catch", "meaning": "menangkap (mendengar dengan jelas)", "note": "Di sini: mendengar dengan jelas."},
+        {"word": "repeated", "meaning": "mengulangi", "note": "Dari repeat."},
+        {"word": "annoyed", "meaning": "kesal", "note": "Sedikit marah."},
+        {"word": "appointment", "meaning": "janji temu", "note": "Misalnya dengan dokter."}
       ]
     },
     {
-      "id": 5,
-      "title": "Speaking up in class",
+      "id": 15,
+      "title": "The question nobody asked",
       "level": "B1",
-      "sentences": [
-        "My teacher asked a question, but nobody answered.",
-        "I knew the answer, but my heart was beating fast.",
-        "What if my English sounded strange?",
-        "I took a slow breath and raised my hand.",
-        "I made one small mistake, and nobody laughed.",
-        "After class, a friend thanked me for explaining it.",
-        "Next time, I will raise my hand sooner."
+      "paragraphs": [
+        [
+          "In the second week of the course, our teacher explained a difficult chapter.",
+          "When he had finished, he asked if everything was clear.",
+          "Everybody nodded, and so did I.",
+          "The truth was that I had lost the thread after five minutes."
+        ],
+        [
+          "I looked around the room.",
+          "Was I really the only one who was confused?",
+          "My face felt hot, and I practiced the question silently in my head.",
+          "I was not afraid of the answer.",
+          "I was afraid of my accent."
+        ],
+        [
+          "In the end I raised my hand and said that I did not understand the second example.",
+          "I forgot a word and had to start again, but the teacher did not mind.",
+          "He drew a simple picture on the board, and suddenly the whole room began to write."
+        ],
+        [
+          "During the break, three classmates came to me.",
+          "“Thank you for asking,” one of them said.",
+          "“I was completely lost too.”",
+          "Since that day I have tried to remember one thing.",
+          "An embarrassing question is often the one that everybody is waiting for."
+        ]
+      ],
+      "hard": [
+        {"word": "chapter", "meaning": "bab", "note": "Bagian dari sebuah buku."},
+        {"word": "nodded", "meaning": "mengangguk", "note": "Dari nod."},
+        {"word": "thread", "meaning": "alur (pembicaraan)", "note": "Lose the thread: tidak bisa mengikuti lagi."},
+        {"word": "confused", "meaning": "bingung", "note": "Confusing: membingungkan."},
+        {"word": "accent", "meaning": "logat", "note": "Setiap orang punya accent."},
+        {"word": "mind", "meaning": "keberatan", "note": "He did not mind: dia tidak keberatan."},
+        {"word": "classmates", "meaning": "teman sekelas", "note": "Dari class dan mate."},
+        {"word": "completely", "meaning": "sepenuhnya, benar-benar", "note": "Membuat kata berikutnya lebih kuat."},
+        {"word": "embarrassing", "meaning": "memalukan", "note": "Embarrassed: merasa malu."}
       ]
     },
     {
-      "id": 6,
-      "title": "Saying no to a friend",
+      "id": 16,
+      "title": "A kind way to say no",
       "level": "B1",
-      "sentences": [
-        "My friend often borrows money and forgets to return it.",
-        "Last week he asked me again.",
-        "I wanted to help him, but I also felt tired.",
-        "I told him that I could not lend him more money this month.",
-        "He was quiet for a moment, and then he nodded.",
-        "We are still friends, and I feel much lighter.",
-        "A clear answer can be a kind answer."
+      "paragraphs": [
+        [
+          "Maya finds it hard to say no.",
+          "Last month a friend asked her to help him move, for the third time that year.",
+          "She already had plans, but she said yes immediately.",
+          "She carried boxes the whole day and was in a bad mood all evening."
+        ],
+        [
+          "Her friend noticed it and asked what was wrong.",
+          "Maya said that everything was fine, which was not true.",
+          "She had been worried that he would be disappointed.",
+          "Now he was confused, and she was angry with herself."
+        ],
+        [
+          "So she prepared for the next time.",
+          "She chose a short answer: first something kind, then a clear no, and no long excuse.",
+          "Soon he asked her to look after his cat for two weeks.",
+          "“I love your cat, but I cannot do it this month,” she said."
+        ],
+        [
+          "There was a short pause.",
+          "“No problem, I will ask my brother,” he answered.",
+          "Maya had expected an argument, and she got a smile.",
+          "A clear no can protect a friendship better than an unwilling yes."
+        ]
+      ],
+      "hard": [
+        {"word": "immediately", "meaning": "segera, langsung", "note": "Tanpa menunggu."},
+        {"word": "mood", "meaning": "suasana hati", "note": "In a bad mood: sedang kesal."},
+        {"word": "noticed", "meaning": "menyadari", "note": "Dari notice: melihat atau merasakan sesuatu."},
+        {"word": "disappointed", "meaning": "kecewa", "note": "Sedih karena harapan tidak terjadi."},
+        {"word": "excuse", "meaning": "alasan", "note": "Alasan untuk tidak melakukan sesuatu."},
+        {"word": "pause", "meaning": "jeda", "note": "Diam sebentar."},
+        {"word": "argument", "meaning": "pertengkaran", "note": "Dari argue, artinya berdebat."},
+        {"word": "protect", "meaning": "melindungi", "note": "Protect a friendship: menjaga persahabatan."},
+        {"word": "unwilling", "meaning": "enggan", "note": "Un- berarti tidak, willing berarti bersedia."}
       ]
     },
     {
-      "id": 7,
-      "title": "The first job interview",
+      "id": 17,
+      "title": "An honest answer",
       "level": "B2",
-      "sentences": [
-        "The night before my interview, I practiced in front of a mirror.",
-        "I described my strengths until the words felt natural.",
-        "The next morning, the manager asked about my biggest weakness.",
-        "I admitted that speaking in public used to frighten me.",
-        "Then I explained how I had trained myself, one conversation at a time.",
-        "She thanked me for being honest instead of perfect.",
-        "Whatever happens next, I am proud of that answer."
+      "paragraphs": [
+        [
+          "On the evening before her first interview, Lina stood in front of a mirror and talked to herself.",
+          "She had memorized a clever answer to every question that she could imagine."
+        ],
+        [
+          "The interview began well.",
+          "The manager was friendly, and Lina recited her answers almost without a mistake.",
+          "Then he put down his pen and asked about something she had not prepared.",
+          "“Tell me about a time when you failed,” he said.",
+          "For a moment her mind was empty."
+        ],
+        [
+          "She could have invented a harmless story, but she decided to tell the truth.",
+          "In her first year at university, she had refused to give a presentation in English.",
+          "Her group had to speak without her, and they received a lower grade.",
+          "She had apologized to them, and then she had joined a conversation club.",
+          "For the first month she hardly said a word there.",
+          "By the end of the year, she was leading the discussions."
+        ],
+        [
+          "The manager listened without interrupting.",
+          "When she had finished, he admitted that he used to be terrified of public speaking himself.",
+          "They talked about it for ten minutes, and it no longer felt like an interview."
+        ],
+        [
+          "Lina got the job, although another candidate had more experience.",
+          "Nobody expects you to be fearless.",
+          "What people remember is how you describe the things that you have learned."
+        ]
+      ],
+      "hard": [
+        {"word": "memorized", "meaning": "menghafal", "note": "Dari memory, artinya ingatan."},
+        {"word": "recited", "meaning": "mengucapkan hafalan", "note": "Untuk teks yang sudah dihafal."},
+        {"word": "invented", "meaning": "mengarang", "note": "Invent juga berarti menemukan alat baru."},
+        {"word": "harmless", "meaning": "tidak berbahaya", "note": "Harm: kerugian atau cedera. Akhiran -less berarti tanpa."},
+        {"word": "refused", "meaning": "menolak", "note": "Refuse to do something: menolak melakukan sesuatu."},
+        {"word": "apologized", "meaning": "meminta maaf", "note": "Lebih resmi daripada say sorry."},
+        {"word": "hardly", "meaning": "hampir tidak", "note": "Bukan bentuk lain dari hard."},
+        {"word": "interrupting", "meaning": "menyela", "note": "Berbicara saat orang lain belum selesai."},
+        {"word": "terrified", "meaning": "sangat takut", "note": "Lebih kuat daripada afraid."},
+        {"word": "fearless", "meaning": "tanpa rasa takut", "note": "Fear: rasa takut. Akhiran -less berarti tanpa."}
       ]
     },
     {
-      "id": 8,
-      "title": "Disagreeing in a meeting",
+      "id": 18,
+      "title": "One concern",
       "level": "B2",
-      "sentences": [
-        "Everyone in the meeting seemed to agree with the plan.",
-        "I had noticed a problem, although I was the youngest person there.",
-        "Staying silent would have been comfortable, but not honest.",
-        "I said that I understood the idea and had one concern.",
-        "Then I showed them the numbers and suggested another schedule.",
-        "My colleagues discussed it for almost an hour.",
-        "In the end, we changed the plan together.",
-        "Disagreement can be respectful when you listen first."
+      "paragraphs": [
+        [
+          "The plan was already on the screen when Hana sat down, and everyone seemed to like it.",
+          "She was the youngest person in the room and had joined the company only two months before.",
+          "Then she noticed a number that could not be right."
+        ],
+        [
+          "Her heart began to beat faster.",
+          "Keeping quiet would have been comfortable, and perhaps somebody else would mention it.",
+          "But nobody did.",
+          "If the plan failed, the team would lose several weeks of work.",
+          "She waited for a pause and raised her hand."
+        ],
+        [
+          "She did not say that the plan was wrong.",
+          "“I like the idea, and I have one concern,” she began.",
+          "She pointed to the number and asked how it had been calculated.",
+          "Her manager frowned at the screen, opened another file and compared the two.",
+          "It took an uncomfortable minute."
+        ],
+        [
+          "The number was indeed wrong.",
+          "Some of her colleagues argued that the difference was small, while others wanted to start again.",
+          "In the end, they agreed on a later deadline.",
+          "Nobody was angry with her."
+        ],
+        [
+          "On the way out, an older colleague asked Hana how she had dared to speak.",
+          "She thought about it for a while.",
+          "Disagreement is not an attack when you listen first and talk about the problem, not about the person."
+        ]
+      ],
+      "hard": [
+        {"word": "mention", "meaning": "menyebutkan", "note": "Membicarakan sesuatu dengan singkat."},
+        {"word": "concern", "meaning": "kekhawatiran", "note": "Hal yang membuat Anda merasa perlu berhati-hati."},
+        {"word": "calculated", "meaning": "dihitung", "note": "Dari calculate, artinya menghitung."},
+        {"word": "frowned", "meaning": "mengernyitkan dahi", "note": "Tanda heran atau tidak senang."},
+        {"word": "indeed", "meaning": "memang", "note": "Menegaskan bahwa sesuatu benar."},
+        {"word": "colleagues", "meaning": "rekan kerja", "note": "Orang yang bekerja bersama Anda."},
+        {"word": "argued", "meaning": "berpendapat", "note": "Argue juga berarti bertengkar."},
+        {"word": "deadline", "meaning": "tenggat", "note": "Batas waktu suatu pekerjaan."},
+        {"word": "dared", "meaning": "berani", "note": "Dare to do something: berani melakukan sesuatu."},
+        {"word": "disagreement", "meaning": "perbedaan pendapat", "note": "Dari agree (setuju), dengan awalan dis-."}
+      ]
+    },
+    {
+      "id": 19,
+      "title": "The speech of 2023",
+      "level": "",
+      "kind": "MUSEUM",
+      "paragraphs": [
+        [
+          "Ladies and gentlemen, welcome.",
+          "Today, we embark on a journey unlike any other, exploring innovations, fostering creativity, and celebrating diversity.",
+          "Together, our collaboration shapes futures, inspires dreams, and achieves the extraordinary."
+        ],
+        [
+          "Thank you for uniting in this momentous occasion, where possibilities become realities and visions transform into achievements.",
+          "Let's forge ahead with optimism, determination, and unparalleled zeal.",
+          "Embrace this adventure wholeheartedly.",
+          "Onward to success!"
+        ]
+      ],
+      "hard": [
+        {"word": "embark", "meaning": "memulai", "note": "Embark on a journey: memulai perjalanan."},
+        {"word": "fostering", "meaning": "menumbuhkan", "note": "Membantu sesuatu berkembang."},
+        {"word": "diversity", "meaning": "keberagaman", "note": "Banyak orang atau hal yang berbeda."},
+        {"word": "momentous", "meaning": "sangat penting", "note": "Dipakai untuk peristiwa besar."},
+        {"word": "forge", "meaning": "maju terus (forge ahead)", "note": "Forge ahead: maju dengan mantap."},
+        {"word": "unparalleled", "meaning": "tiada banding", "note": "Tidak ada yang menyamai."},
+        {"word": "zeal", "meaning": "semangat besar", "note": "Kata formal, jarang dipakai sehari-hari."},
+        {"word": "wholeheartedly", "meaning": "sepenuh hati", "note": "Dari whole (seluruh) dan heart (hati)."}
       ]
     }
   ]

@@ -70,7 +70,7 @@ class PageTest {
 
     @Test
     fun `the clock can be read above the pattern of an article`() {
-        show { ArticleScreen(ArticleText("One", "A1", emptyList(), 0)) {} }
+        show { ArticleScreen(ArticleText("One", "A1", emptyList(), 0), {}) {} }
         assertEquals(LightColors.snow, pixel(5))
     }
 

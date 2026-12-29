@@ -3,6 +3,7 @@ package com.capstonebangkit.voishy.ui.screen.articles
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.capstonebangkit.voishy.data.ArticleSource
+import com.capstonebangkit.voishy.data.Kind
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.ReportSource
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,7 +29,14 @@ class ArticlesViewModel @Inject constructor(
                     val finished = (report.report() as? Loaded.Ready)?.value?.finished.orEmpty()
                     ArticlesState(
                         all.value.map {
-                            ArticleTitle(it.id, it.title, it.level, it.id in finished, it.place)
+                            ArticleTitle(
+                                it.id,
+                                it.title,
+                                it.level,
+                                it.id in finished,
+                                it.place,
+                                it.kind == Kind.MUSEUM
+                            )
                         }
                     )
                 }

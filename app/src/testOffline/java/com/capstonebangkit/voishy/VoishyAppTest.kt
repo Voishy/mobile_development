@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -51,8 +52,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAudioRecord
 import org.robolectric.shadows.ShadowTextToSpeech
 
-/** The first sentence of "Asking for help". */
-private const val LINE = "Excuse me, can you help me?"
+/** The first sentence of "Lost in a new city". */
+private const val LINE = "Dina is in a new city. She wants"
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -119,7 +120,7 @@ class VoishyAppTest {
         val database =
             Room.databaseBuilder(context, VoishyDatabase::class.java, "voishy.db").build()
         LocalReport(database, Now()).remember(
-            SentenceRef(1, 0),
+            SentenceRef(11, 0),
             Attempt.Scored(3.0, listOf(WordScore("coffee", 0, 6, 3.0, true, emptyList())))
         )
         val sentences = database.content().articles().flatMap {
@@ -171,7 +172,7 @@ class VoishyAppTest {
         skip()
         val sentence = practiseCoffee()
         tab("Artikel").performClick()
-        see("Asking for help")
+        see("Lost in a new city")
         back()
         // The whole text: the sentence of today can have the word too.
         compose.waitUntilAtLeastOneExists(hasText("coffee"), 10_000)
@@ -214,29 +215,36 @@ class VoishyAppTest {
     fun `back from an article goes to the list`() {
         skip()
         compose.onAllNodesWithText("Artikel").onLast().performClick()
-        see("Asking for help")
-        compose.onNodeWithText("Asking for help").performClick()
+        see("Lost in a new city")
+        compose.onNodeWithText("Lost in a new city").performClick()
         see(LINE)
-        compose.onNodeWithText(LINE).assertIsDisplayed()
+        compose.onNodeWithText(LINE, substring = true).performFirstLinkClick()
+        see("bibi, tante")
+        compose.onNodeWithText("Tutup").performClick()
+        compose.waitUntilDoesNotExist(hasText("bibi, tante"), 10_000)
+        see(LINE)
         back()
-        see("Asking for help")
+        see("Lost in a new city")
     }
 
     @Test
     fun `reading a sentence leads back to its article`() {
         skip()
         compose.onAllNodesWithText("Artikel").onLast().performClick()
-        see("Asking for help")
-        compose.onNodeWithText("Asking for help").performClick()
-        see(LINE)
-        compose.onNodeWithText(LINE).performClick()
+        see("Lost in a new city")
+        compose.onNodeWithText("Lost in a new city").performClick()
+        see("Latih per kalimat")
+        compose.onNodeWithText("Latih per kalimat").performClick()
+        compose.onNodeWithText("Rekam").performClick()
         see("Batal")
         compose.onNodeWithText("Batal").performClick()
-        see(LINE)
-        compose.onNodeWithText(LINE).performClick()
+        see("Kalimat 1 dari 12")
+        compose.onNodeWithText("Rekam").performClick()
         read()
         back()
-        see(LINE)
+        see("Kalimat 1 dari 12")
+        back()
+        see("Latih per kalimat")
     }
 
     @Test

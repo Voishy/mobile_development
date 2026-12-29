@@ -16,7 +16,14 @@ private const val ARTICLES = "articles.json"
 private class FilmFile(val version: Int, val films: List<Film>)
 
 private class ArticleFile(val version: Int, val articles: List<Texts>) {
-    class Texts(val id: Int, val title: String, val level: String, val sentences: List<String>)
+    class Texts(
+        val id: Int,
+        val title: String,
+        val level: String,
+        val kind: Kind?,
+        val paragraphs: List<List<String>>,
+        val hard: List<HardWord>
+    )
 }
 
 /** Copies the films and articles of the APK into the database. [read] gives null without a file. */
@@ -72,12 +79,17 @@ class Content(database: VoishyDatabase, private val read: (file: String) -> Stri
                 dao.replaceArticles(
                     CopiedFile(ARTICLES, file.version),
                     file.articles.mapIndexed { place, it ->
-                        Article(it.id, it.title, it.level, place)
+                        Article(it.id, it.title, it.level, place, it.kind ?: Kind.ARTICLE)
                     },
                     file.articles.flatMap { article ->
-                        article.sentences.mapIndexed { number, text ->
-                            Sentence(article.id, number, text)
+                        article.paragraphs.flatMapIndexed { paragraph, texts ->
+                            texts.map { it to paragraph }
+                        }.mapIndexed { number, (text, paragraph) ->
+                            Sentence(article.id, number, text, paragraph)
                         }
+                    },
+                    file.articles.flatMap { article ->
+                        article.hard.map { it.copy(article = article.id) }
                     }
                 )
             }

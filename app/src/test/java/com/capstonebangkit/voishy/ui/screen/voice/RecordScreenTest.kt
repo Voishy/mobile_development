@@ -7,16 +7,26 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import com.capstonebangkit.voishy.data.ReadSentence
+import com.capstonebangkit.voishy.ui.theme.Voishy
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
@@ -74,6 +84,89 @@ class RecordScreenTest {
         assertTrue("$sentence $done", sentence.top >= 0.dp && sentence.bottom <= done.top)
     }
 
+    private fun record(passage: List<ReadSentence>, number: Int) = compose.setContent {
+        val state = RecordState(passage[number - 1].text, number, passage.size, passage = passage)
+        VoishyTheme { RecordScreen(state, { emptyList() }, {}, {}) }
+    }
+
+    @Test
+    fun `a sentence of an article stays in its text`() {
+        record(listOf(ReadSentence("I came.", 7.0), ReadSentence("I saw.", null)), 2)
+        compose.onNodeWithText("I came. I saw.").assertIsDisplayed().assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.StateDescription,
+                "Kalimat terpilih: I saw."
+            )
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "in-rID-w740dp-h360dp-land", fontScale = 2f)
+    fun `the last sentence of a long article is in view`() {
+        record(List(30) { ReadSentence("This is sentence $it.", null, paragraph = it) }, 30)
+        compose.onNodeWithText("This is sentence 29.").assertIsDisplayed()
+        compose.onNodeWithText("This is sentence 0.").assertIsNotDisplayed()
+    }
+
+    /** Where the last sentence of a long paragraph and the button end up. */
+    private fun assertAboveButton() {
+        val last = "Thank you for uniting in this momentous occasion, where possibi" +
+            "lities become realities and visions transform into achievements."
+        record(
+            List(20) {
+                ReadSentence("This is sentence $it.", null)
+            } + ReadSentence(last, null),
+            21
+        )
+        val text = compose.onNodeWithText(last, substring = true)
+        val layouts = mutableListOf<TextLayoutResult>()
+        text.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val shown = layouts.single()
+        val line = shown.getLineForOffset(shown.layoutInput.text.length - 1)
+        val top = text.fetchSemanticsNode().positionInRoot.y
+        val first = shown.getLineForOffset(shown.layoutInput.text.indexOf(last))
+        val button = compose.onNodeWithText("Selesai").fetchSemanticsNode().positionInRoot.y
+        assertTrue(
+            "${top + shown.getLineBottom(line)} $button",
+            top + shown.getLineBottom(line) <= button
+        )
+        assertTrue("${top + shown.getLineTop(first)}", top + shown.getLineTop(first) >= 0)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a sentence deep in a paragraph is above the button`() = assertAboveButton()
+
+    @Test
+    @Config(qualifiers = "in-rID-w740dp-h360dp-land", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a sentence deep in a paragraph is above the button in large text`() = assertAboveButton()
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the sentence has its colour in the text`() {
+        var mark = 0
+        compose.setContent {
+            val state =
+                RecordState(
+                    "I saw.",
+                    2,
+                    2,
+                    passage = listOf("I came.", "I saw.").map {
+                        ReadSentence(it, null)
+                    }
+                )
+            VoishyTheme {
+                mark = Voishy.colors.mark.toArgb()
+                RecordScreen(state, { emptyList() }, {}, {})
+            }
+        }
+        val pixels = compose.onNodeWithText("I came. I saw.").captureToImage().toPixelMap()
+        val row = List(pixels.width) { pixels[it, pixels.height / 4].toArgb() }
+        assertTrue(mark in row)
+        assertTrue(row.indexOf(mark) > 20)
+    }
+
     @Test
     fun `says that the score is being made`() {
         compose.setContent {
@@ -120,12 +213,13 @@ class RecordScreenTest {
     }
 
     /** Draws a silent and a loud voice. True if they look the same. */
-    private fun looksStill(scale: Float): Boolean {
+    private fun looksStill(scale: Float, passage: List<ReadSentence> = emptyList()): Boolean {
         val set = ClassParameter.from(Float::class.java, scale)
         ReflectionHelpers.callStaticMethod<Any>(ValueAnimator::class.java, "setDurationScale", set)
         var loudness by mutableStateOf(List(12) { 0f })
         compose.setContent {
-            VoishyTheme { RecordScreen(RecordState("I", 1, 1), { loudness }, {}, {}) }
+            val state = RecordState("I", 1, 1, passage = passage)
+            VoishyTheme { RecordScreen(state, { loudness }, {}, {}) }
         }
         compose.mainClock.advanceTimeBy(2000)
         fun picture() = compose.onRoot().captureToImage().toPixelMap().buffer
@@ -138,6 +232,11 @@ class RecordScreenTest {
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `the voice draws hills`() = assertFalse(looksStill(scale = 1f))
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a long article does not push the hills away`() =
+        assertFalse(looksStill(1f, List(30) { ReadSentence("I saw.", null, paragraph = it) }))
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)

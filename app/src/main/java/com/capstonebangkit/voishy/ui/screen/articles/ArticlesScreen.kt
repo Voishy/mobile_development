@@ -16,7 +16,8 @@ data class ArticleTitle(
     val title: String,
     val level: String,
     val finished: Boolean,
-    val place: Int
+    val place: Int,
+    val museum: Boolean = false
 )
 
 /** Without [articles], [trouble] says why. */
@@ -30,11 +31,8 @@ fun ArticlesScreen(state: ArticlesState, onOpen: (id: Int) -> Unit) = Page(
 ) {
     state.trouble?.let { Text(stringResource(it.text)) }
     Covers(state.articles, least = 1) { article ->
-        val level = if (article.finished) {
-            stringResource(R.string.finished, article.level)
-        } else {
-            article.level
-        }
-        Cover(article.title, level, article.place) { onOpen(article.id) }
+        val kind = if (article.museum) stringResource(R.string.museum) else article.level
+        val detail = if (article.finished) stringResource(R.string.finished, kind) else kind
+        Cover(article.title, detail, article.place) { onOpen(article.id) }
     }
 }
