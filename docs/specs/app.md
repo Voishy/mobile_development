@@ -8,7 +8,7 @@ The words Recording, Text, Word, Sound, Score, Needs practice, Unclear, Unknown 
 
 Voishy helps people who are shy to speak English. They read one sentence aloud and see which words to practise. The 2023 app only compared text, and its article server is gone.
 
-This rewrite is also portfolio work for "Android and full-stack AI". A recruiter should be able to install one APK and get a real score from a model that runs on the phone, with no server and no internet.
+This refactoring is also portfolio work for "Android and full-stack AI". A recruiter should be able to install one APK and get a real score from a model that runs on the phone, with no server and no internet.
 
 ## Goals
 
@@ -39,6 +39,15 @@ This rewrite is also portfolio work for "Android and full-stack AI". A recruiter
 | **One codebase, two product flavors** | Only the sources of scores, articles and reports differ. The online APK stays small | **Nabiel chose this:** each build is only online or only offline |
 | One APK with a switch | One file to publish, but the online user also downloads some 350 MB | No |
 | Two apps | Every change is made twice | No |
+
+How to get there from the code of 2023:
+
+| | Trade-off | |
+|---|---|---|
+| **Refactor in steps** | The code of 2023 stays on `master` and is replaced part by part, so the history shows what changed. More work, and at the end most of the code is new anyway | **Nabiel chose this** on 2026-12-29 |
+| Start again | Easier to test from the start, but the old code disappears in one step | No. An empty new project was made and is only used as a source of parts |
+
+Each step builds, passes its tests and opens on the phone. The step that replaces a part also deletes its old code. Until the first release the app on `master` may show sample data.
 
 ## The model on the phone
 
@@ -131,8 +140,8 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 
 ## How it is built
 
-- Kotlin, Jetpack Compose, one activity, a ViewModel for each screen, Navigation 3, Hilt, Room, DataStore, coroutines. Online only: Retrofit with OkHttp. Offline only: ONNX Runtime.
-- One Gradle module. Packages by feature. More modules bring nothing at this size.
+- Kotlin, Jetpack Compose, one activity, a ViewModel for each screen, Hilt, Room, coroutines. Kept from 2023: Navigation Compose, DataStore, Gson, the package names and the ViewModels that expose a `StateFlow`. Online only: Retrofit with OkHttp. Offline only: ONNX Runtime.
+- One Gradle module with the packages of 2023: `data`, `components`, `navigation`, `ui/screen/<feature>`, `ui/theme`. More modules bring nothing at this size.
 - `minSdk` 26, only `arm64-v8a`. The id stays `com.capstonebangkit.voishy`. The online build adds `.online`, so both can be installed.
 - **Three seams differ per build:** `Scorer`, `ArticleSource` and `ReportSource`. Everything else is shared.
 - **Static first.** Every screen is a function of a state object. The first version shows fixed sample states and is judged by Nabiel on the phone. Later a ViewModel gives the state, and the screen does not change. So this is real, tested code and not a prototype that is thrown away.
@@ -154,10 +163,10 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 Each part works on its own and is one or more pull requests, so that none has more than about 1,000 new handwritten lines.
 
 1. `machine_learning`: export and publish the phone model.
-2. A clean start: the 2023 code goes, new build, theme, `dev.ps1`, checks on GitHub.
-3. Static screens. **Then Nabiel looks at them on the phone.**
-4. Database, articles, films, journal, report.
-5. Recording and the offline scorer.
+2. The app of 2023 with current build tools, without its TMDB key, and open even without its server. `dev.ps1` and checks on GitHub.
+3. The theme, and the screens changed one by one, with sample data. **Then Nabiel looks at them on the phone.**
+4. Database, articles, films, journal, report. Firebase and TMDB go, and with them the internet permission of the offline build.
+5. Recording and the offline scorer. Android's speech recognition goes.
 6. The online build.
 7. Signed releases and the README.
 
