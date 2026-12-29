@@ -39,7 +39,7 @@ class CoverTest {
 
     private fun articles(): Int {
         val list = names.mapIndexed { at, name -> ArticleTitle(at, name, "A1", false, at) }
-        compose.setContent { VoishyTheme { ArticlesScreen(ArticlesState(list)) {} } }
+        compose.setContent { VoishyTheme { ArticlesScreen(ArticlesState(list), {}) {} } }
         return inARow()
     }
 

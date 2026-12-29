@@ -1,5 +1,11 @@
 package com.capstonebangkit.voishy.ui.screen.report
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,6 +18,7 @@ import com.capstonebangkit.voishy.data.Report
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.WeakWord
 import com.capstonebangkit.voishy.data.Week
+import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -29,6 +36,7 @@ class ReportScreenTest {
         VoishyTheme {
             ReportScreen(
                 ReportState(report, listOf("Asking for help"), mapOf("bread" to sentence)),
+                {},
                 {},
                 { practised = it },
                 {}
@@ -80,7 +88,7 @@ class ReportScreenTest {
     @Test
     fun `about is honest and names its sources`() {
         var erased = 0
-        compose.setContent { VoishyTheme { AboutScreen(offline = true, onErase = { erased++ }) } }
+        compose.setContent { VoishyTheme { AboutScreen(offline = true) { erased++ } } }
         for (text in listOf(
             "tempat ramai",
             "Mellon University, lisensi BSD",
@@ -92,16 +100,64 @@ class ReportScreenTest {
         }
         compose.onNodeWithText("Hapus semua data saya").performScrollTo().performClick()
         assertEquals(0, erased)
+        compose.onNodeWithText("akun ponsel ini di server", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Hapus").performClick()
         assertEquals(1, erased)
     }
 
     @Test
     fun `about says what goes to the server`() {
-        compose.setContent { VoishyTheme { AboutScreen(offline = false, onErase = {}) } }
+        compose.setContent { VoishyTheme { AboutScreen(offline = false) {} } }
         compose.onNodeWithText("teks kesannya dikirim ke server", substring = true)
             .performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("hanya disimpan", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `erasing names the account and says why nothing is gone`() {
+        compose.setContent {
+            VoishyTheme {
+                AboutScreen(offline = false, account = true, trouble = Trouble.NO_CONNECTION) {}
+            }
+        }
+        compose.onNodeWithText("Data belum dihapus. Tidak bisa menghubungi server.")
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Hapus semua data saya").performScrollTo().performClick()
+        compose.onNodeWithText("akun ponsel ini di server", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("akun baru yang kosong", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `while erasing the user waits and cannot leave`() {
+        var left = 0
+        var erasing by mutableStateOf(true)
+        lateinit var back: OnBackPressedDispatcher
+        compose.setContent {
+            back = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
+            BackHandler { left++ }
+            VoishyTheme { AboutScreen(offline = false, account = true, erasing = erasing) {} }
+        }
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithText("Menghapus…").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Hapus semua data saya").assertDoesNotExist()
+        compose.runOnUiThread { back.onBackPressed() }
+        assertEquals(0, left)
+        erasing = false
+        compose.waitForIdle()
+        compose.runOnUiThread { back.onBackPressed() }
+        assertEquals(1, left)
+    }
+
+    @Test
+    fun `without a report the user can try again`() {
+        var tries = 0
+        compose.setContent {
+            VoishyTheme {
+                ReportScreen(ReportState(null, trouble = Trouble.BUSY), { tries++ }, {}, {}, {})
+            }
+        }
+        compose.onNodeWithText("Coba lagi").performClick()
+        assertEquals(1, tries)
     }
 
     @Test

@@ -36,7 +36,7 @@ fun PracticeScreen(
             model.start()
             onStopOrDispose { if (activity?.isChangingConfigurations != true) model.pause() }
         }
-        Show(model.state) { state ->
+        Show(model.state, onRetry = model::load) { state ->
             val step = state.step
             if (step is Step.Done) {
                 ResultScreen(

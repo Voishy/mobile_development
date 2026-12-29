@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.capstonebangkit.voishy.data.Article
+import com.capstonebangkit.voishy.data.ArticleSource
 import com.capstonebangkit.voishy.data.Content
 import com.capstonebangkit.voishy.data.Days
 import com.capstonebangkit.voishy.data.Kind
+import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.LocalArticles
 import com.capstonebangkit.voishy.data.LocalReport
 import com.capstonebangkit.voishy.data.Now
@@ -17,6 +19,7 @@ import com.capstonebangkit.voishy.data.VoishyDatabase
 import com.capstonebangkit.voishy.data.ofDay
 import com.capstonebangkit.voishy.di.DataModule
 import com.capstonebangkit.voishy.scoring.Attempt
+import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.scoring.WordScore
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
@@ -80,6 +83,32 @@ class HomeViewModelTest {
         assertEquals(theme.title, home.theme)
         assertEquals(SentenceRef(theme.id, number), home.first)
         assertEquals(sentences.size, home.sentences)
+    }
+
+    @Test
+    fun `without the list nothing more is asked, and a try can bring it`() = runBlocking {
+        val local = LocalArticles(database, content)
+        var asked = 0
+        var there = false
+        val articles = object : ArticleSource by local {
+            override suspend fun all() =
+                if (there) local.all() else Loaded.Not(Trouble.NO_CONNECTION).also { asked++ }
+
+            override suspend fun themes(region: Region) = local.themes(region).also { asked++ }
+        }
+        val model = HomeViewModel(articles, report, content, Days(database, now), settings, now)
+        suspend fun loaded(): HomeState {
+            model.load()
+            assertEquals(null, model.state.value?.trouble)
+            model.viewModelScope.coroutineContext.job.children.forEach { it.join() }
+            return model.state.value!!
+        }
+        val home = loaded()
+        assertEquals(Trouble.NO_CONNECTION, home.trouble)
+        assertEquals(1, asked)
+        assertEquals(content.films().ofDay(home.today)!!.title, home.film)
+        there = true
+        assertShown(themes().ofDay(today.toLocalDate())!!, 0, loaded())
     }
 
     @Test

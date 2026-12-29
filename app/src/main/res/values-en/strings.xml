@@ -44,6 +44,8 @@
     <string name="trouble_microphone">The microphone is off, or another app is using it.</string>
     <string name="trouble_model">The scoring model cannot be loaded.</string>
     <string name="trouble_general">Something went wrong. Try again.</string>
+    <string name="try_again">Try again</string>
+    <string name="loading">Loading…</string>
     <string name="welcome">Dare to speak English</string>
     <string name="welcome_text">Read one sentence. See which words to practise.</string>
     <string name="go_on">Continue</string>
@@ -98,6 +100,9 @@
     <string name="about">About</string>
     <string name="erase">Delete all my data</string>
     <string name="ask_erase">Delete all practices and film entries? You cannot get them back.</string>
+    <string name="ask_erase_account">Delete all practices and film entries on this phone, and the account of this phone on the server? You cannot get them back. Copies in the backups of the server are gone after 14 days. If you use the app again, the server makes a new, empty account.</string>
+    <string name="erasing">Deleting…</string>
+    <string name="not_erased">Your data is not deleted yet. %1$s</string>
     <string name="about_can">Voishy marks words that may need practice. The scoring is still a beta.</string>
     <string name="about_cannot">This beta can miss mistakes and can mark a word wrongly. In a noisy place its scores are less reliable.</string>
     <string name="about_journal">Film entries are kept only on this phone.</string>

@@ -41,7 +41,9 @@ import com.capstonebangkit.voishy.R
 import com.capstonebangkit.voishy.components.Heading
 import com.capstonebangkit.voishy.components.Landscape
 import com.capstonebangkit.voishy.components.ListRow
+import com.capstonebangkit.voishy.components.Loading
 import com.capstonebangkit.voishy.components.MainButton
+import com.capstonebangkit.voishy.components.Missing
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.QuietButton
 import com.capstonebangkit.voishy.components.SecondButton
@@ -61,7 +63,7 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 
 /**
- * Without a [sentence], [trouble] says why. [first] is its place in the [theme], which has so many
+ * Without a [sentence], [trouble] says why, or it still loads. [first] is its place in the [theme], which has so many
  * [sentences]. [week] has the practices of seven days, [today] last. [again] are the weakest
  * words, each with a sentence. Without a [region] there is no choice of one.
  */
@@ -82,6 +84,7 @@ data class HomeState(
 @Composable
 fun HomeScreen(
     state: HomeState,
+    onRetry: () -> Unit,
     onRecord: () -> Unit,
     onExample: () -> Unit,
     onAnother: () -> Unit,
@@ -108,7 +111,7 @@ fun HomeScreen(
             footer = { buttons() },
             centred = false
         ) {
-            Sentence(state)
+            Sentence(state, onRetry)
             regions()
             practice()
         }
@@ -116,7 +119,7 @@ fun HomeScreen(
         window() == Window.WIDE -> Row {
             Box(Modifier.weight(1.7f)) {
                 Page(centred = false, scene = { Scene(260) }) {
-                    Sentence(state)
+                    Sentence(state, onRetry)
                     buttons()
                     regions()
                 }
@@ -136,7 +139,7 @@ fun HomeScreen(
         }
 
         else -> Page(centred = false, scene = { Scene(150) }) {
-            Sentence(state)
+            Sentence(state, onRetry)
             buttons()
             regions()
             practice()
@@ -158,7 +161,7 @@ private fun Scene(ground: Int) = Box {
 }
 
 @Composable
-private fun Sentence(state: HomeState) {
+private fun Sentence(state: HomeState, onRetry: () -> Unit) {
     if (state.sentence != null) {
         Text(
             english(state.theme.orEmpty()),
@@ -172,7 +175,11 @@ private fun Sentence(state: HomeState) {
             style = if (window() == Window.WIDE) Voishy.type.huge else Voishy.type.big
         )
     }
-    state.trouble?.let { Text(stringResource(it.text)) }
+    if (state.trouble != null) {
+        Missing(state.trouble, onRetry)
+    } else if (state.sentence == null) {
+        Loading()
+    }
 }
 
 @Composable

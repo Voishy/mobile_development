@@ -8,6 +8,7 @@ import com.capstonebangkit.voishy.R
 import com.capstonebangkit.voishy.components.Cover
 import com.capstonebangkit.voishy.components.Covers
 import com.capstonebangkit.voishy.components.Heading
+import com.capstonebangkit.voishy.components.Missing
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.scoring.Trouble
 
@@ -24,12 +25,12 @@ data class ArticleTitle(
 data class ArticlesState(val articles: List<ArticleTitle>, val trouble: Trouble? = null)
 
 @Composable
-fun ArticlesScreen(state: ArticlesState, onOpen: (id: Int) -> Unit) = Page(
+fun ArticlesScreen(state: ArticlesState, onRetry: () -> Unit, onOpen: (id: Int) -> Unit) = Page(
     header = { Heading(stringResource(R.string.articles_title)) },
     centred = false,
     widest = 1000.dp
 ) {
-    state.trouble?.let { Text(stringResource(it.text)) }
+    state.trouble?.let { Missing(it, onRetry) }
     Covers(state.articles, least = 1) { article ->
         val kind = if (article.museum) stringResource(R.string.museum) else article.level
         val detail = if (article.finished) stringResource(R.string.finished, kind) else kind

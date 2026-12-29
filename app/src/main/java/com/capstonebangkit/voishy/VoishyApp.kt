@@ -50,6 +50,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.capstonebangkit.voishy.components.Ask
+import com.capstonebangkit.voishy.components.Loading
+import com.capstonebangkit.voishy.components.Missing
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.Window
 import com.capstonebangkit.voishy.components.window
@@ -139,9 +141,10 @@ private fun Screens(navController: NavHostController, offline: Boolean, example:
         composable(Screen.Home.route) {
             val model = hiltViewModel<HomeViewModel>()
             OnView(model::load)
-            model.state.collectAsStateWithLifecycle().value?.let { state ->
+            Known(model.state) { state ->
                 HomeScreen(
                     state,
+                    onRetry = model::load,
                     onRecord = {
                         state.first?.let {
                             navController.open(Screen.Record.of(it, state.sentences))
@@ -170,9 +173,10 @@ private fun Screens(navController: NavHostController, offline: Boolean, example:
         composable(Screen.Report.route) {
             val model = hiltViewModel<ReportViewModel>()
             OnView(model::load)
-            model.state.collectAsStateWithLifecycle().value?.let { state ->
+            Known(model.state) { state ->
                 ReportScreen(
                     state,
+                    onRetry = model::load,
                     onPractise = { navController.openTab(Screen.Home) },
                     onWord = { navController.open(Screen.Record.of(it)) },
                     onAbout = { navController.open(Screen.About.route) }
@@ -181,9 +185,14 @@ private fun Screens(navController: NavHostController, offline: Boolean, example:
         }
         composable(Screen.About.route) {
             val model = hiltViewModel<ReportViewModel>()
-            AboutScreen(offline, onErase = {
+            AboutScreen(
+                offline,
+                account = BuildConfig.SERVER.isNotEmpty(),
+                model.notErased.collectAsStateWithLifecycle().value,
+                model.erasing.collectAsStateWithLifecycle().value
+            ) {
                 model.erase { navController.popBackStack(Screen.Home.route, inclusive = false) }
-            })
+            }
         }
     }
 
@@ -212,8 +221,10 @@ private fun NavGraphBuilder.articles(navController: NavHostController, example: 
     composable(Screen.Articles.route) {
         val model = hiltViewModel<ArticlesViewModel>()
         OnView(model::load)
-        model.state.collectAsStateWithLifecycle().value?.let { state ->
-            ArticlesScreen(state) { navController.open(Screen.Article.of(it)) }
+        Known(model.state) { state ->
+            ArticlesScreen(state, onRetry = model::load) {
+                navController.open(Screen.Article.of(it))
+            }
         }
     }
     composable(
@@ -222,7 +233,7 @@ private fun NavGraphBuilder.articles(navController: NavHostController, example: 
     ) {
         val model = hiltViewModel<ArticleViewModel>()
         OnView(model::load)
-        Show(model.article) { article ->
+        Show(model.article, onRetry = model::load) { article ->
             ArticleScreen(article, onSay = { example.say(it) }) {
                 val sentence = SentenceRef(model.id, it)
                 navController.open(Screen.Record.of(sentence, article.sentences.size))
@@ -296,12 +307,22 @@ private fun OnView(load: () -> Unit) = LifecycleStartEffect(Unit) {
     onStopOrDispose {}
 }
 
+/** The [screen], when there is something to show. */
+@Composable
+private fun <T : Any> Known(state: StateFlow<T?>, screen: @Composable (T) -> Unit) {
+    val now = state.collectAsStateWithLifecycle().value
+    if (now == null) Page { Loading() } else screen(now)
+}
+
 /** The [screen], or why there is none. */
 @Composable
-internal fun <T> Show(loaded: StateFlow<Loaded<T>?>, screen: @Composable (T) -> Unit) {
-    when (val it = loaded.collectAsStateWithLifecycle().value) {
-        null -> {}
-        is Loaded.Not -> Page { Text(stringResource(it.why.text)) }
+internal fun <T> Show(
+    loaded: StateFlow<Loaded<T>?>,
+    onRetry: (() -> Unit)? = null,
+    screen: @Composable (T) -> Unit
+) = Known(loaded) {
+    when (it) {
+        is Loaded.Not -> Page { Missing(it.why, onRetry) }
         is Loaded.Ready -> screen(it.value)
     }
 }

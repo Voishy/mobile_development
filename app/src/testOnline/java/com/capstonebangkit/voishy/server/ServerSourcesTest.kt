@@ -108,6 +108,12 @@ class ServerSourcesTest {
     }
 
     @Test
+    fun `a server without articles is not an empty screen`() = runBlocking {
+        fake.answer = { json(200, "[]") }
+        assertEquals(Loaded.Not(Trouble.GENERAL), articles.all())
+    }
+
+    @Test
     fun `an error is not kept`() = runBlocking {
         val good = fake.answer
         fake.answer = { problem(503, "server_busy") }

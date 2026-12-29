@@ -41,7 +41,9 @@ class ServerArticles @Inject constructor(
         when (answer) {
             is Answer.Bad -> Loaded.Not(answer.problem.why)
 
-            is Answer.Good -> {
+            is Answer.Good -> if (answer.value.isEmpty()) {
+                Loaded.Not(Trouble.GENERAL)
+            } else {
                 list = answer.value
                 until = now().plusMinutes(1)
                 Loaded.Ready(answer.value)
