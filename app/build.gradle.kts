@@ -45,8 +45,13 @@ android {
         buildConfig = true
         compose = true
     }
-    // Android's Log does nothing in unit tests.
-    testOptions { unitTests { isReturnDefaultValues = true } }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            // Android's Log does nothing in tests without Robolectric.
+            isReturnDefaultValues = true
+        }
+    }
 }
 
 dependencies {
@@ -63,6 +68,11 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
 
+    debugImplementation(libs.compose.test.manifest)
+
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.test)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
 }

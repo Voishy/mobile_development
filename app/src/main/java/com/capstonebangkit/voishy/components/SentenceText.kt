@@ -1,0 +1,81 @@
+package com.capstonebangkit.voishy.components
+
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.unit.dp
+import com.capstonebangkit.voishy.R
+import com.capstonebangkit.voishy.text.findWords
+import com.capstonebangkit.voishy.ui.theme.Voishy
+
+/**
+ * A sentence in large letters. [read] is how many words are filled with colour, null for all.
+ * The words at [marked] need practice: they get a light background and a line below.
+ */
+@Composable
+fun SentenceText(
+    text: String,
+    modifier: Modifier = Modifier,
+    read: Int? = null,
+    marked: List<IntRange> = emptyList()
+) {
+    val colors = Voishy.colors
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val filled = read?.let { findWords(text).getOrNull(it)?.start } ?: text.length
+    val spoken = stringResource(
+        R.string.to_practise,
+        marked.joinToString { text.substring(it) }
+    )
+    BasicText(
+        text = buildAnnotatedString {
+            append(text)
+            addStyle(SpanStyle(color = colors.soft), filled, text.length)
+        },
+        style = Voishy.type.big.copy(color = colors.ink),
+        onTextLayout = { layout = it },
+        modifier = modifier
+            .semantics { if (marked.isNotEmpty()) stateDescription = spoken }
+            .drawBehind {
+                val placed = layout ?: return@drawBehind
+                for (box in marked.flatMap { placed.boxes(it) }) {
+                    val wide = Rect(
+                        box.left - 5.dp.toPx(),
+                        box.top + 2.dp.toPx(),
+                        box.right + 5.dp.toPx(),
+                        box.bottom + 2.dp.toPx()
+                    )
+                    val shape = Path().apply {
+                        addRoundRect(RoundRect(wide, CornerRadius(10.dp.toPx())))
+                    }
+                    drawPath(shape, colors.mark)
+                    clipPath(shape) {
+                        drawRect(colors.ink, wide.bottomLeft.copy(y = wide.bottom - 4.dp.toPx()))
+                    }
+                }
+            }
+    )
+}
+
+/** One box for each line that the letters are on. */
+private fun TextLayoutResult.boxes(letters: IntRange): List<Rect> =
+    letters.filter { it < layoutInput.text.length }.groupBy(::getLineForOffset).values.map {
+        val first = getBoundingBox(it.first())
+        val last = getBoundingBox(it.last())
+        Rect(first.left, first.top, last.right, last.bottom)
+    }

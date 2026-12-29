@@ -22,4 +22,6 @@ You need JDK 21, the Android SDK and, for `dev.ps1`, `adb` and [scrcpy](https://
 
 Films come from TMDB and need your own key: put `tmdb.key=` in `local.properties`. Without it the app shows no films.
 
+The font is [Rubik](docs/licences/Rubik-OFL.txt), under the SIL Open Font License.
+
 Most code in this repo is written with Claude (an AI coding agent) and reviewed by Nabiel Setiawan.
