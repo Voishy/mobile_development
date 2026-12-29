@@ -213,7 +213,8 @@ class PracticeViewModelTest {
         repeat(2) { model.load() }
         model.recording()
         assertEquals("Two.", model.now.sentence)
-        assertEquals(1, opened)
+        // The first retry may have recorded already, if its load ended at once.
+        assertEquals(1, opened - closed)
     }
 
     private suspend fun article(number: Int = 0, of: Int = 3) =

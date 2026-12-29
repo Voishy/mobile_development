@@ -18,11 +18,15 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: gradle
-      - name: Style, tests and lint, with the model
+      - name: Style, tests and lint, as in ci.yml
         run: >
-          ./gradlew ktlint
+          ./gradlew -Pvoishy.model=false --continue
+          ktlint
           testOfflineDebugUnitTest testOnlineDebugUnitTest
           lintOfflineDebug lintOnlineDebug
+      # The screen tests expect no model, so the real model has a step of its own.
+      - name: The model gives the scores of its release
+        run: ./gradlew testOfflineDebugUnitTest --tests '*OnnxNetworksTest'
       - name: Signed builds
         env:
           KEYSTORE_BASE64: ${{ secrets.VOISHY_KEYSTORE_BASE64 }}
