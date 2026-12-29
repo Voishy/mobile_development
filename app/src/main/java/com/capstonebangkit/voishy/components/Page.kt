@@ -42,6 +42,7 @@ private val Edge = 24.dp
  * The [header] on top, the content in the middle, [below] under it and the buttons of [footer] always in view.
  * [scene] and [side] are pictures over the whole width: [scene] at the very top, [side] above the
  * footer. On a phone on its side, [side] and [footer] are in a second column.
+ * Text is at most [widest] wide.
  */
 @Composable
 fun Page(
@@ -51,6 +52,7 @@ fun Page(
     below: @Composable ColumnScope.() -> Unit = {},
     centred: Boolean = true,
     scene: (@Composable () -> Unit)? = null,
+    widest: Dp = 640.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val inside = if (scene == null) {
@@ -70,8 +72,8 @@ fun Page(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     scene?.invoke()
-                    Part(Modifier.padding(top = 16.dp), content = header)
-                    Part(Modifier.padding(vertical = 20.dp), content = content)
+                    Part(Modifier.padding(top = 16.dp), widest = widest, content = header)
+                    Part(Modifier.padding(vertical = 20.dp), widest = widest, content = content)
                     Part(content = below)
                     if (!columns) side?.invoke()
                 }
@@ -92,16 +94,17 @@ fun Page(
 fun Part(
     modifier: Modifier = Modifier,
     space: Dp = 0.dp,
+    widest: Dp = 640.dp,
     content: @Composable ColumnScope.() -> Unit
 ) = Column(
-    modifier.widthIn(max = 640.dp + Edge * 2).fillMaxWidth().padding(horizontal = Edge),
+    modifier.widthIn(max = widest + Edge * 2).fillMaxWidth().padding(horizontal = Edge),
     Arrangement.spacedBy(space),
     content = content
 )
 
 @Composable
 private fun Footer(content: @Composable ColumnScope.() -> Unit) =
-    Part(Modifier.padding(vertical = 16.dp), 8.dp, content)
+    Part(Modifier.padding(vertical = 16.dp), 8.dp, content = content)
 
 internal val ButtonShape = RoundedCornerShape(16.dp)
 private val ButtonPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)

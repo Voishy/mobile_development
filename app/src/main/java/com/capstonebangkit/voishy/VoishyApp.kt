@@ -115,6 +115,10 @@ private fun Screens(navController: NavHostController) {
         launchSingleTop = true
     }
 
+    val practise = { word: String ->
+        navController.open(Screen.Record.of(Samples.sentences.indexOfFirst { word in it }))
+    }
+
     NavHost(navController, startDestination = Screen.Home.route) {
         composable(Screen.Home.route) {
             HomeScreen(
@@ -127,10 +131,7 @@ private fun Screens(navController: NavHostController) {
                 ),
                 onRecord = { navController.open(Screen.Record.of(1)) },
                 onExample = {},
-                onAgain = { word ->
-                    val at = Samples.sentences.indexOfFirst { word in it }
-                    navController.open(Screen.Record.of(at))
-                },
+                onAgain = practise,
                 onArticle = { navController.openTab(Screen.Articles) },
                 onFilm = { navController.openTab(Screen.Films) }
             )
@@ -185,6 +186,7 @@ private fun Screens(navController: NavHostController) {
             ReportScreen(
                 Samples.report,
                 onPractise = { navController.openTab(Screen.Home) },
+                onWord = practise,
                 onAbout = { navController.open(Screen.About.route) }
             )
         }

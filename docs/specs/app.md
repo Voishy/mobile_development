@@ -111,7 +111,7 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 - A review in another language can be saved. Its words are then unknown, so it cannot be scored.
 - The journal is stored on the phone in both builds.
 
-**Rapor.** The last 12 weeks with the number of practices and the average, finished articles, and at most ten words with an average below 6. Words count only from articles. The offline build calculates this on the phone, the online build asks the server.
+**Rapor.** The last 12 weeks with the number of practices and the average, finished articles, and at most ten words with an average below 6. Words count only from articles. The offline build calculates this on the phone, the online build asks the server. Each week is a hill as high as its average, and each weak word has a button to practise it.
 
 **Tentang.** Opened from Rapor: what the beta can and cannot do, privacy, licences, and "Hapus semua data saya". That deletes practices and the journal, and in the online build also the account on the server. If there is an account and the server cannot be reached, nothing is deleted and the app says so. Without an account, as in the published online APK, the data on the phone is deleted.
 
@@ -159,7 +159,7 @@ The pictures show the idea. Where they and the text differ, the text counts.
 |---|---|
 | Narrower than 600 dp | One column, four tabs with icon and text at the bottom |
 | Lower than 480 dp (phone on its side) | Two columns: the sentence on the left, hills and buttons on the right. Tabs at the side |
-| From 600 dp | Tabs at the side. Lists have two or three covers in a row |
+| From 600 dp | Tabs at the side. Lists have two or three covers in a row. On a phone articles have one and films two, with large text one |
 | From 840 dp | Home has a second column with week, words, article and film |
 
 Record and Result never show the tabs. Text lines are at most 640 dp wide. Large text of the phone wins over two columns: at 200% a phone on its side scrolls.

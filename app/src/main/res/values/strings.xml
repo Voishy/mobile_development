@@ -76,7 +76,7 @@
     <string name="start_practice">Mulai latihan</string>
     <string name="report_beta">Semua skor berasal dari model beta.</string>
     <string name="report_words">Kata untuk dilatih</string>
-    <string name="report_weeks">12 minggu terakhir</string>
+    <string name="practise_word">Latih %1$s</string>
     <string name="report_finished">Artikel selesai</string>
     <string name="week_empty">%1$s: tidak ada latihan</string>
     <string name="about">Tentang</string>

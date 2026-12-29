@@ -33,7 +33,7 @@ fun ListRow(title: String, detail: String, onClick: () -> Unit) =
 
 @Composable
 fun ListRow(title: AnnotatedString, detail: String, onClick: () -> Unit) {
-    HorizontalDivider(color = Voishy.colors.soft)
+    HorizontalDivider(thickness = 2.dp, color = Voishy.colors.mist)
     Column(
         Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 48.dp)
             .padding(vertical = 12.dp)

@@ -75,7 +75,7 @@
     <string name="start_practice">Start practice</string>
     <string name="report_beta">All scores come from a beta model.</string>
     <string name="report_words">Words to practise</string>
-    <string name="report_weeks">The last 12 weeks</string>
+    <string name="practise_word">Practise %1$s</string>
     <string name="report_finished">Finished articles</string>
     <string name="week_empty">%1$s: no practice</string>
     <string name="about">About</string>

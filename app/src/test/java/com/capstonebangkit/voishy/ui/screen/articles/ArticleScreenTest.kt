@@ -21,8 +21,8 @@ class ArticleScreenTest {
     fun `shows level and finished articles`() {
         var opened = 0
         val titles = listOf(
-            ArticleTitle(4, "Asking for help", "A1", finished = true),
-            ArticleTitle(7, "A small talk", "A2", finished = false)
+            ArticleTitle(4, "Asking for help", "A1", finished = true, place = 0),
+            ArticleTitle(7, "A small talk", "A2", finished = false, place = 1)
         )
         compose.setContent {
             VoishyTheme { ArticlesScreen(ArticlesState(titles)) { opened = it } }
@@ -46,7 +46,8 @@ class ArticleScreenTest {
         val article = ArticleState(
             "Asking for help",
             "A1",
-            listOf(ReadSentence("Can you help me?", 7.84), ReadSentence("I am lost.", null))
+            listOf(ReadSentence("Can you help me?", 7.84), ReadSentence("I am lost.", null)),
+            place = 0
         )
         compose.setContent { VoishyTheme { ArticleScreen(article) { read = it } } }
         compose.onNodeWithText("Terakhir 7,8 (beta)").assertIsDisplayed()

@@ -2,6 +2,7 @@ package com.capstonebangkit.voishy.ui.screen.report
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -22,8 +23,12 @@ class ReportScreenTest {
     val compose = createComposeRule()
 
     private fun show(report: Report) = compose.setContent {
-        VoishyTheme { ReportScreen(ReportState(report, listOf("Asking for help")), {}, {}) }
+        VoishyTheme {
+            ReportScreen(ReportState(report, listOf("Asking for help")), {}, { word = it }, {})
+        }
     }
+
+    private var word = ""
 
     private fun sees(text: String) = compose.onNodeWithText(text).performScrollTo()
 
@@ -40,11 +45,17 @@ class ReportScreenTest {
                 listOf(WeakWord("bread", 4.2, 3))
             )
         )
-        sees("21 Desember: 5 latihan, rata-rata 7,8")
-        sees("14 Desember: tidak ada latihan")
+        for (week in listOf(
+            "21 Desember: 5 latihan, rata-rata 7,8",
+            "14 Desember: tidak ada latihan"
+        )) {
+            compose.onNodeWithContentDescription(week).assertIsDisplayed()
+        }
         sees("bread")
         sees("Rata-rata 4,2, dibaca 3 kali")
         sees("Asking for help")
+        compose.onNodeWithContentDescription("Latih bread").performScrollTo().performClick()
+        assertEquals("bread", word)
         compose.onNodeWithText("0,0", substring = true).assertDoesNotExist()
     }
 

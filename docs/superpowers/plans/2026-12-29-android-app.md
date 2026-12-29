@@ -210,7 +210,7 @@ Nabiel judged the first look from pictures and chose a new one. The screens of T
 
 **Interfaces:** Produces `@Composable fun Cover(title: String, place: Int, modifier: Modifier)`.
 
-- [ ] **Step 1: Failing tests.** A list has one, two and three covers in a row at 360, 600 and 1040 dp; a title of 40 letters at 200% is not cut; the 12 weeks keep one text each for TalkBack; the button beside a weak word is announced with that word.
+- [ ] **Step 1: Failing tests.** Articles have one, two and three covers in a row at 360, 600 and 1040 dp, films two on a phone; a title of 40 letters at 200% is not cut; the 12 weeks keep one text each for TalkBack; the button beside a weak word is announced with that word.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Draw as in 5A. Commit `feat(app): give films and articles their covers`.
 - [ ] **Step 6: Stop.** Install on the phone, open scrcpy, send Nabiel screenshots of every screen, light and dark. Go on after his yes. Changes he asks for are made here.
