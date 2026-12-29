@@ -43,6 +43,7 @@
     <string name="microphone_why">Voishy hanya merekam setelah Anda menekan Rekam.</string>
     <string name="allow_microphone">Izinkan mikrofon</string>
     <string name="first_try">Coba satu kalimat</string>
+    <string name="report">Rapor</string>
     <string name="articles_title">Pilih artikel</string>
     <string name="finished">%1$s, selesai</string>
     <string name="not_read">Belum dibaca</string>
@@ -64,4 +65,29 @@
     <string name="ask_delete_entry">Hapus catatan ini? Catatan tidak bisa dikembalikan.</string>
     <string name="drop">Buang</string>
     <string name="ask_drop">Buang perubahan yang belum disimpan?</string>
+    <string name="report_title">Rapor Anda</string>
+    <string name="report_empty">Belum ada latihan. Satu kalimat saja sudah cukup untuk mulai.</string>
+    <string name="start_practice">Mulai latihan</string>
+    <string name="report_beta">Semua skor berasal dari model beta.</string>
+    <string name="report_words">Kata untuk dilatih</string>
+    <string name="report_weeks">12 minggu terakhir</string>
+    <string name="report_finished">Artikel selesai</string>
+    <string name="week_empty">%1$s: tidak ada latihan</string>
+    <string name="about">Tentang</string>
+    <string name="erase">Hapus semua data saya</string>
+    <string name="ask_erase">Hapus semua latihan dan catatan film? Data tidak bisa dikembalikan.</string>
+    <string name="about_can">Voishy menandai kata yang mungkin perlu dilatih. Penilainya masih beta.</string>
+    <string name="about_cannot">Beta ini bisa melewatkan kesalahan dan bisa salah menandai. Di tempat ramai skornya kurang bisa dipercaya.</string>
+    <string name="about_journal">Catatan film hanya disimpan di ponsel ini.</string>
+    <string name="about_journal_online">Catatan film disimpan di ponsel ini. Saat Anda memakai Bacakan, teks kesannya dikirim ke server untuk dinilai.</string>
+    <string name="about_model">Model dasar: wav2vec2-lv-60-espeak-cv-ft dari Facebook, Apache 2.0, diubah ke ONNX 8-bit.</string>
+    <string name="about_data">Data latihan penilai: speechocean762, Zhang dkk., CC BY 4.0.</string>
+    <string name="about_words">Kamus pengucapan: CMUdict, Copyright (C) 1993-2015 Carnegie Mellon University, lisensi BSD.</string>
+    <string name="about_font">Huruf: Rubik, SIL Open Font License 1.1.</string>
+    <plurals name="week">
+        <item quantity="other">%1$s: %2$d latihan, rata-rata %3$s</item>
+    </plurals>
+    <plurals name="word_score">
+        <item quantity="other">Rata-rata %1$s, dibaca %2$d kali</item>
+    </plurals>
 </resources>

@@ -42,6 +42,7 @@
     <string name="microphone_why">Voishy records only after you tap Record.</string>
     <string name="allow_microphone">Allow the microphone</string>
     <string name="first_try">Try one sentence</string>
+    <string name="report">Report</string>
     <string name="articles_title">Choose an article</string>
     <string name="finished">%1$s, finished</string>
     <string name="not_read">Not read yet</string>
@@ -63,4 +64,31 @@
     <string name="ask_delete_entry">Delete this entry? You cannot get it back.</string>
     <string name="drop">Discard</string>
     <string name="ask_drop">Discard the changes that are not saved?</string>
+    <string name="report_title">Your report</string>
+    <string name="report_empty">No practice yet. One sentence is enough to start.</string>
+    <string name="start_practice">Start practice</string>
+    <string name="report_beta">All scores come from a beta model.</string>
+    <string name="report_words">Words to practise</string>
+    <string name="report_weeks">The last 12 weeks</string>
+    <string name="report_finished">Finished articles</string>
+    <string name="week_empty">%1$s: no practice</string>
+    <string name="about">About</string>
+    <string name="erase">Delete all my data</string>
+    <string name="ask_erase">Delete all practices and film entries? You cannot get them back.</string>
+    <string name="about_can">Voishy marks words that may need practice. The scoring is still a beta.</string>
+    <string name="about_cannot">This beta can miss mistakes and can mark a word wrongly. In a noisy place its scores are less reliable.</string>
+    <string name="about_journal">Film entries are kept only on this phone.</string>
+    <string name="about_journal_online">Film entries are kept on this phone. When you use Read aloud, the text of the review is sent to the server for scoring.</string>
+    <string name="about_model">Base model: wav2vec2-lv-60-espeak-cv-ft by Facebook, Apache 2.0, converted to 8-bit ONNX.</string>
+    <string name="about_data">Data for the scoring: speechocean762, Zhang et al., CC BY 4.0.</string>
+    <string name="about_words">Pronunciations: CMUdict, Copyright (C) 1993-2015 Carnegie Mellon University, BSD licence.</string>
+    <string name="about_font">Font: Rubik, SIL Open Font License 1.1.</string>
+    <plurals name="week">
+        <item quantity="one">%1$s: %2$d practice, average %3$s</item>
+        <item quantity="other">%1$s: %2$d practices, average %3$s</item>
+    </plurals>
+    <plurals name="word_score">
+        <item quantity="one">Average %1$s, read %2$d time</item>
+        <item quantity="other">Average %1$s, read %2$d times</item>
+    </plurals>
 </resources>

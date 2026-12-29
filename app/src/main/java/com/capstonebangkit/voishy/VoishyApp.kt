@@ -44,6 +44,8 @@ import com.capstonebangkit.voishy.ui.screen.films.FilmsScreen
 import com.capstonebangkit.voishy.ui.screen.home.HomeScreen
 import com.capstonebangkit.voishy.ui.screen.home.HomeState
 import com.capstonebangkit.voishy.ui.screen.onboarding.OnboardingScreen
+import com.capstonebangkit.voishy.ui.screen.report.AboutScreen
+import com.capstonebangkit.voishy.ui.screen.report.ReportScreen
 import com.capstonebangkit.voishy.ui.screen.voice.RecordScreen
 import com.capstonebangkit.voishy.ui.screen.voice.RecordState
 import com.capstonebangkit.voishy.ui.screen.voice.ResultScreen
@@ -54,7 +56,8 @@ import kotlinx.coroutines.delay
 private val TABS = listOf(
     NavItem(R.string.tab_practice, Screen.Home),
     NavItem(R.string.article, Screen.Articles),
-    NavItem(R.string.film, Screen.Films)
+    NavItem(R.string.film, Screen.Films),
+    NavItem(R.string.report, Screen.Report)
 )
 
 @Composable
@@ -152,6 +155,18 @@ private fun Screens(navController: NavHostController) {
             )
         }
         library(navController)
+        composable(Screen.Report.route) {
+            ReportScreen(
+                Samples.report,
+                onPractise = { navController.openTab(Screen.Home) },
+                onAbout = { navController.open(Screen.About.route) }
+            )
+        }
+        composable(Screen.About.route) {
+            AboutScreen(BuildConfig.FLAVOR == "offline", onErase = {
+                navController.popBackStack(Screen.Home.route, inclusive = false)
+            })
+        }
     }
 }
 

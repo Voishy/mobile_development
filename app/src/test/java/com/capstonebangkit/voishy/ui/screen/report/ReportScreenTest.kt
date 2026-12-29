@@ -1,0 +1,84 @@
+package com.capstonebangkit.voishy.ui.screen.report
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.capstonebangkit.voishy.data.Report
+import com.capstonebangkit.voishy.data.WeakWord
+import com.capstonebangkit.voishy.data.Week
+import com.capstonebangkit.voishy.ui.theme.VoishyTheme
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class ReportScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun show(report: Report) = compose.setContent {
+        VoishyTheme { ReportScreen(ReportState(report, listOf("Asking for help")), {}, {}) }
+    }
+
+    private fun sees(text: String) = compose.onNodeWithText(text).performScrollTo()
+
+    @Test
+    fun `a week without practice has no score`() {
+        show(
+            Report(
+                5,
+                setOf(1),
+                listOf(
+                    Week(LocalDate.of(2026, 12, 14), 0, null),
+                    Week(LocalDate.of(2026, 12, 21), 5, 7.84)
+                ),
+                listOf(WeakWord("bread", 4.2, 3))
+            )
+        )
+        sees("21 Desember: 5 latihan, rata-rata 7,8")
+        sees("14 Desember: tidak ada latihan")
+        sees("bread")
+        sees("Rata-rata 4,2, dibaca 3 kali")
+        sees("Asking for help")
+        compose.onNodeWithText("0,0", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `an empty report invites to practise`() {
+        show(Report(0, emptySet(), listOf(Week(LocalDate.of(2026, 12, 21), 0, null)), emptyList()))
+        compose.onNodeWithText("Mulai latihan").assertIsDisplayed()
+        compose.onNodeWithText("21 Desember", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `about is honest and names its sources`() {
+        var erased = 0
+        compose.setContent { VoishyTheme { AboutScreen(offline = true, onErase = { erased++ }) } }
+        for (text in listOf(
+            "tempat ramai",
+            "Mellon University, lisensi BSD",
+            "Rubik, SIL Open Font License 1.1",
+            "wav2vec2-lv-60-espeak-cv-ft dari Facebook, Apache 2.0",
+            "speechocean762, Zhang dkk., CC BY 4.0"
+        )) {
+            compose.onNodeWithText(text, substring = true).performScrollTo().assertIsDisplayed()
+        }
+        compose.onNodeWithText("Hapus semua data saya").performScrollTo().performClick()
+        assertEquals(0, erased)
+        compose.onNodeWithText("Hapus").performClick()
+        assertEquals(1, erased)
+    }
+
+    @Test
+    fun `about says what goes to the server`() {
+        compose.setContent { VoishyTheme { AboutScreen(offline = false, onErase = {}) } }
+        compose.onNodeWithText("teks kesannya dikirim ke server", substring = true)
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("hanya disimpan", substring = true).assertDoesNotExist()
+    }
+}
