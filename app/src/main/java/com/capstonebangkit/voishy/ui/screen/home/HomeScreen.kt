@@ -46,6 +46,7 @@ import com.capstonebangkit.voishy.components.language
 import com.capstonebangkit.voishy.components.largeText
 import com.capstonebangkit.voishy.components.twoColumns
 import com.capstonebangkit.voishy.components.window
+import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.theme.Voishy
 import java.time.LocalDate
@@ -53,16 +54,19 @@ import java.time.format.TextStyle
 
 /**
  * Without a [sentence], [trouble] says why. [week] has the practices of seven days, [today] last.
- * [again] are the weakest words.
+ * [again] are the weakest words, each with a sentence. A session starts at [first] and has so
+ * many [sentences].
  */
 data class HomeState(
     val sentence: String?,
     val article: String?,
-    val film: String,
+    val film: String?,
     val week: List<Int>,
-    val again: List<String>,
+    val again: Map<String, SentenceRef>,
     val trouble: Trouble? = null,
-    val today: LocalDate = LocalDate.now()
+    val today: LocalDate = LocalDate.now(),
+    val first: SentenceRef? = null,
+    val sentences: Int = 1
 )
 
 @Composable
@@ -70,7 +74,7 @@ fun HomeScreen(
     state: HomeState,
     onRecord: () -> Unit,
     onExample: () -> Unit,
-    onAgain: (word: String) -> Unit,
+    onAgain: (SentenceRef) -> Unit,
     onArticle: () -> Unit,
     onFilm: () -> Unit
 ) {
@@ -104,7 +108,9 @@ fun HomeScreen(
                     state.article?.let {
                         ListRow(stringResource(R.string.article), english(it), onArticle)
                     }
-                    ListRow(stringResource(R.string.film), english(state.film), onFilm)
+                    state.film?.let {
+                        ListRow(stringResource(R.string.film), english(it), onFilm)
+                    }
                 }
             }
         }
@@ -224,7 +230,7 @@ private fun Week(practices: List<Int>, today: LocalDate) {
 }
 
 @Composable
-private fun Again(words: List<String>, onAgain: (String) -> Unit) {
+private fun Again(words: Map<String, SentenceRef>, onAgain: (SentenceRef) -> Unit) {
     if (words.isEmpty()) return
     Title(stringResource(R.string.weak_words))
     FlowRow(
@@ -232,10 +238,10 @@ private fun Again(words: List<String>, onAgain: (String) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        for (word in words) {
+        for ((word, sentence) in words) {
             Box(
                 Modifier.clip(RoundedCornerShape(16.dp)).background(Voishy.colors.mark)
-                    .clickable { onAgain(word) }
+                    .clickable { onAgain(sentence) }
                     .heightIn(min = 48.dp).padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center
             ) { Text(english(word)) }

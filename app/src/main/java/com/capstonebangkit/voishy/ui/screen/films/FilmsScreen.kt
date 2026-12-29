@@ -8,17 +8,8 @@ import com.capstonebangkit.voishy.components.Cover
 import com.capstonebangkit.voishy.components.Covers
 import com.capstonebangkit.voishy.components.Heading
 import com.capstonebangkit.voishy.components.Page
-
-/** The [place] in the list chooses the pattern of the cover. */
-data class Film(
-    val slug: String,
-    val title: String,
-    val year: Int,
-    val director: String,
-    val place: Int
-) {
-    val credits get() = "$year, $director"
-}
+import com.capstonebangkit.voishy.data.Film
+import com.capstonebangkit.voishy.data.credits
 
 @Composable
 fun FilmsScreen(films: List<Film>, onOpen: (slug: String) -> Unit) = Page(

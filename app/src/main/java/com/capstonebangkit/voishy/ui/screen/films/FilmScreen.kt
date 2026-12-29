@@ -20,6 +20,8 @@ import com.capstonebangkit.voishy.components.Pattern
 import com.capstonebangkit.voishy.components.english
 import com.capstonebangkit.voishy.components.language
 import com.capstonebangkit.voishy.components.twoColumns
+import com.capstonebangkit.voishy.data.Film
+import com.capstonebangkit.voishy.data.credits
 import com.capstonebangkit.voishy.ui.theme.Voishy
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -27,7 +29,7 @@ import java.time.format.DateTimeFormatter
 
 data class EntryTitle(val id: Long, val watchedOn: LocalDate, val stars: Int?, val review: String)
 
-data class FilmState(val film: Film, val summary: String, val entries: List<EntryTitle>)
+data class FilmState(val film: Film, val entries: List<EntryTitle>)
 
 @Composable
 fun FilmScreen(state: FilmState, onAdd: () -> Unit, onOpen: (id: Long) -> Unit) = Page(
@@ -44,7 +46,7 @@ fun FilmScreen(state: FilmState, onAdd: () -> Unit, onOpen: (id: Long) -> Unit) 
     header = {
         Heading(english(state.film.title))
         Text(state.film.credits, color = Voishy.colors.soft)
-        Text(english(state.summary), Modifier.padding(top = 20.dp))
+        Text(english(state.film.summary), Modifier.padding(top = 20.dp))
     },
     footer = { MainButton(stringResource(R.string.add_entry), onClick = onAdd) },
     centred = false

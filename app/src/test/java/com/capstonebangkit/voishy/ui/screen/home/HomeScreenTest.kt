@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import java.time.LocalDate
@@ -27,7 +28,7 @@ class HomeScreenTest {
         article = "Speaking up in class",
         film = "Arrival",
         week = listOf(2, 0, 3, 1, 0, 5, 1),
-        again = listOf("bread", "think"),
+        again = mapOf("bread" to SentenceRef(1, 0), "think" to SentenceRef(2, 3)),
         today = LocalDate.of(2026, 12, 27) // a Sunday
     )
 
@@ -37,7 +38,7 @@ class HomeScreenTest {
                 state,
                 onRecord = { tapped += "record" },
                 onExample = { tapped += "example" },
-                onAgain = { tapped += it },
+                onAgain = { tapped += "${it.article}.${it.number}" },
                 onArticle = { tapped += "article" },
                 onFilm = { tapped += "film" }
             )
@@ -57,7 +58,7 @@ class HomeScreenTest {
 
     @Test
     fun `without weak words nothing is said about them`() {
-        show(full.copy(again = emptyList()))
+        show(full.copy(again = emptyMap()))
         compose.onNodeWithText("Latih lagi").assertDoesNotExist()
     }
 
@@ -73,7 +74,7 @@ class HomeScreenTest {
         show()
         val names = listOf("Rekam", "Contoh", "bread", "think")
         names.forEach(::tap)
-        assertEquals(listOf("record", "example", "bread", "think"), tapped)
+        assertEquals(listOf("record", "example", "1.0", "2.3"), tapped)
     }
 
     @Test

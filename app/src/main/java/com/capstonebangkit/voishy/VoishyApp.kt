@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
@@ -32,6 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -41,27 +46,43 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.Window
 import com.capstonebangkit.voishy.components.window
+import com.capstonebangkit.voishy.data.Film
+import com.capstonebangkit.voishy.data.Loaded
+import com.capstonebangkit.voishy.data.SentenceRef
+import com.capstonebangkit.voishy.data.credits
 import com.capstonebangkit.voishy.navigation.NavItem
 import com.capstonebangkit.voishy.navigation.Screen
+import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleScreen
+import com.capstonebangkit.voishy.ui.screen.articles.ArticleViewModel
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesScreen
-import com.capstonebangkit.voishy.ui.screen.articles.ArticlesState
+import com.capstonebangkit.voishy.ui.screen.articles.ArticlesViewModel
+import com.capstonebangkit.voishy.ui.screen.films.Draft
 import com.capstonebangkit.voishy.ui.screen.films.EntryScreen
+import com.capstonebangkit.voishy.ui.screen.films.EntryState
 import com.capstonebangkit.voishy.ui.screen.films.FilmScreen
+import com.capstonebangkit.voishy.ui.screen.films.FilmState
 import com.capstonebangkit.voishy.ui.screen.films.FilmsScreen
+import com.capstonebangkit.voishy.ui.screen.films.FilmsViewModel
 import com.capstonebangkit.voishy.ui.screen.home.HomeScreen
-import com.capstonebangkit.voishy.ui.screen.home.HomeState
+import com.capstonebangkit.voishy.ui.screen.home.HomeViewModel
 import com.capstonebangkit.voishy.ui.screen.onboarding.OnboardingScreen
+import com.capstonebangkit.voishy.ui.screen.onboarding.OnboardingViewModel
 import com.capstonebangkit.voishy.ui.screen.report.AboutScreen
 import com.capstonebangkit.voishy.ui.screen.report.ReportScreen
+import com.capstonebangkit.voishy.ui.screen.report.ReportViewModel
+import com.capstonebangkit.voishy.ui.screen.voice.PracticeViewModel
 import com.capstonebangkit.voishy.ui.screen.voice.RecordScreen
 import com.capstonebangkit.voishy.ui.screen.voice.RecordState
 import com.capstonebangkit.voishy.ui.screen.voice.ResultScreen
 import com.capstonebangkit.voishy.ui.screen.voice.ResultState
 import com.capstonebangkit.voishy.ui.theme.Voishy
+import java.time.LocalDate
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 
 private val TABS = listOf(
     NavItem(R.string.tab_practice, R.drawable.ic_practice, Screen.Home),
@@ -71,32 +92,37 @@ private val TABS = listOf(
 )
 
 @Composable
-fun VoishyApp() {
-    // Until the settings are kept, the onboarding is shown at each start.
-    var onboarding by rememberSaveable { mutableStateOf(true) }
+fun VoishyApp(onboarding: OnboardingViewModel = hiltViewModel()) {
+    val offline = BuildConfig.FLAVOR == "offline"
+    val done = onboarding.done.collectAsStateWithLifecycle().value
     var firstTry by rememberSaveable { mutableStateOf(false) }
     val navController = rememberNavController()
     val route = navController.currentBackStackEntryAsState().value?.destination?.route
 
-    val tabs = !onboarding && TABS.any { it.screen.route == route }
+    val tabs = done == true && TABS.any { it.screen.route == route }
     val atBottom = window() == Window.NARROW
 
-    Surface(color = Voishy.colors.snow, contentColor = Voishy.colors.ink) {
+    Surface(
+        Modifier.fillMaxSize(),
+        color = Voishy.colors.snow,
+        contentColor = Voishy.colors.ink
+    ) {
         Tabs(tabs, atBottom, route, navController::openTab) {
-            if (onboarding) {
+            if (done == false) {
                 OnboardingScreen(
-                    offline = BuildConfig.FLAVOR == "offline",
-                    canScore = true,
+                    offline,
+                    // Without a server the online build cannot score.
+                    canScore = offline,
                     onTry = {
                         firstTry = true
-                        onboarding = false
+                        onboarding.leave()
                     },
-                    onLeave = { onboarding = false }
+                    onLeave = onboarding::leave
                 )
-            } else {
-                Screens(navController)
+            } else if (done == true) {
+                Screens(navController, offline)
                 LaunchedEffect(Unit) {
-                    if (firstTry) navController.navigate(Screen.Record.of(0))
+                    if (firstTry) navController.navigate(Screen.Record.of(SentenceRef(0, 0)))
                     firstTry = false
                 }
             }
@@ -105,9 +131,53 @@ fun VoishyApp() {
 }
 
 @Composable
-private fun Screens(navController: NavHostController) {
-    val number = listOf(navArgument("number") { type = NavType.IntType })
-    val last = Samples.sentences.lastIndex
+private fun Screens(navController: NavHostController, offline: Boolean) =
+    NavHost(navController, startDestination = Screen.Home.route) {
+        composable(Screen.Home.route) {
+            val model = hiltViewModel<HomeViewModel>()
+            OnView(model::load)
+            model.state.collectAsStateWithLifecycle().value?.let { state ->
+                HomeScreen(
+                    state,
+                    onRecord = {
+                        state.first?.let {
+                            navController.open(Screen.Record.of(it, state.sentences))
+                        }
+                    },
+                    onExample = {},
+                    onAgain = { navController.open(Screen.Record.of(it)) },
+                    onArticle = { navController.openTab(Screen.Articles) },
+                    onFilm = { navController.openTab(Screen.Films) }
+                )
+            }
+        }
+        practice(navController)
+        articles(navController)
+        films(navController)
+        composable(Screen.Report.route) {
+            val model = hiltViewModel<ReportViewModel>()
+            OnView(model::load)
+            model.state.collectAsStateWithLifecycle().value?.let { state ->
+                ReportScreen(
+                    state,
+                    onPractise = { navController.openTab(Screen.Home) },
+                    onWord = { navController.open(Screen.Record.of(it)) },
+                    onAbout = { navController.open(Screen.About.route) }
+                )
+            }
+        }
+        composable(Screen.About.route) {
+            val model = hiltViewModel<ReportViewModel>()
+            AboutScreen(offline, onErase = {
+                model.erase { navController.popBackStack(Screen.Home.route, inclusive = false) }
+            })
+        }
+    }
+
+private fun NavGraphBuilder.practice(navController: NavHostController) {
+    val place = listOf("article", "number", "of").map {
+        navArgument(it) { type = NavType.IntType }
+    }
 
     /** Goes on without the finished recording or result in the history. */
     fun replace(old: Screen, route: String) = navController.navigate(route) {
@@ -115,44 +185,24 @@ private fun Screens(navController: NavHostController) {
         launchSingleTop = true
     }
 
-    val practise = { word: String ->
-        navController.open(Screen.Record.of(Samples.sentences.indexOfFirst { word in it }))
-    }
-
-    NavHost(navController, startDestination = Screen.Home.route) {
-        composable(Screen.Home.route) {
-            HomeScreen(
-                HomeState(
-                    Samples.sentences[1],
-                    "Speaking up in class",
-                    "The King's Speech",
-                    Samples.week,
-                    Samples.report.report?.words.orEmpty().map { it.word }
-                ),
-                onRecord = { navController.open(Screen.Record.of(1)) },
-                onExample = {},
-                onAgain = practise,
-                onArticle = { navController.openTab(Screen.Articles) },
-                onFilm = { navController.openTab(Screen.Films) }
-            )
-        }
-        composable(Screen.Record.route, number) { entry ->
-            val at = entry.arguments?.getInt("number") ?: 0
-            var scoring by rememberSaveable { mutableStateOf(false) }
-            if (scoring) {
-                LaunchedEffect(Unit) {
-                    delay(1500)
-                    // Who left while the screen fades out gave the score up.
-                    if (navController.currentBackStackEntry?.id == entry.id) {
-                        replace(Screen.Record, Screen.Result.of(at))
-                    }
+    composable(Screen.Record.route, place) { entry ->
+        val model = hiltViewModel<PracticeViewModel>()
+        var scoring by rememberSaveable { mutableStateOf(false) }
+        if (scoring) {
+            LaunchedEffect(Unit) {
+                delay(1500)
+                // Who left while the screen fades out gave the score up.
+                if (navController.currentBackStackEntry?.id == entry.id) {
+                    replace(Screen.Record, Screen.Result.of(model.sentence, model.of))
                 }
             }
+        }
+        Show(model.state) {
             RecordScreen(
                 RecordState(
-                    Samples.sentences[at],
-                    number = at,
-                    of = if (at == 0) 1 else last,
+                    it.sentence,
+                    number = model.sentence.number + 1,
+                    of = model.of,
                     loudness = Samples.loudness,
                     scoring = scoring
                 ),
@@ -160,75 +210,117 @@ private fun Screens(navController: NavHostController) {
                 onCancel = { navController.close(Screen.Record) }
             )
         }
-        composable(Screen.Result.route, number) { entry ->
-            val at = entry.arguments?.getInt("number") ?: 0
+    }
+    composable(Screen.Result.route, place) {
+        val model = hiltViewModel<PracticeViewModel>()
+        val here = model.sentence
+        Show(model.state) {
             ResultScreen(
                 ResultState(
-                    Samples.sentences[at],
-                    Samples.attempt(at),
-                    meanings = Samples.meanings,
+                    it.sentence,
+                    Samples.attempt(here.number, it.sentence),
+                    meanings = it.meanings,
                     canPlay = true
                 ),
                 onExample = {},
                 onYourVoice = {},
-                onAgain = { replace(Screen.Result, Screen.Record.of(at)) },
+                onAgain = { replace(Screen.Result, Screen.Record.of(here, model.of)) },
                 onNext = {
-                    if (at < last) {
-                        replace(Screen.Result, Screen.Record.of(at + 1))
+                    if (here.number + 1 < model.of) {
+                        val next = here.copy(number = here.number + 1)
+                        replace(Screen.Result, Screen.Record.of(next, model.of))
                     } else {
                         navController.close(Screen.Result)
                     }
                 }
             )
         }
-        library(navController)
-        composable(Screen.Report.route) {
-            ReportScreen(
-                Samples.report,
-                onPractise = { navController.openTab(Screen.Home) },
-                onWord = practise,
-                onAbout = { navController.open(Screen.About.route) }
-            )
+    }
+}
+
+private fun NavGraphBuilder.articles(navController: NavHostController) {
+    composable(Screen.Articles.route) {
+        val model = hiltViewModel<ArticlesViewModel>()
+        OnView(model::load)
+        model.state.collectAsStateWithLifecycle().value?.let { state ->
+            ArticlesScreen(state) { navController.open(Screen.Article.of(it)) }
         }
-        composable(Screen.About.route) {
-            AboutScreen(BuildConfig.FLAVOR == "offline", onErase = {
-                navController.popBackStack(Screen.Home.route, inclusive = false)
-            })
+    }
+    composable(
+        Screen.Article.route,
+        listOf(navArgument("id") { type = NavType.IntType })
+    ) {
+        val model = hiltViewModel<ArticleViewModel>()
+        OnView(model::load)
+        Show(model.article) { article ->
+            ArticleScreen(article) {
+                val sentence = SentenceRef(model.id, it)
+                navController.open(Screen.Record.of(sentence, article.sentences.size))
+            }
         }
     }
 }
 
-private fun NavGraphBuilder.library(navController: NavHostController) {
-    composable(Screen.Articles.route) {
-        ArticlesScreen(ArticlesState(Samples.articles)) {
-            navController.open(Screen.Article.of(it))
+private fun NavGraphBuilder.films(navController: NavHostController) {
+    composable(Screen.Films.route) {
+        val model = hiltViewModel<FilmsViewModel>()
+        OnView(model::load)
+        Show(model.films) { films ->
+            FilmsScreen(films) { navController.open(Screen.Film.of(it)) }
         }
     }
-    composable(Screen.Article.route) {
-        ArticleScreen(Samples.article) { navController.open(Screen.Record.of(it + 1)) }
-    }
-    composable(Screen.Films.route) {
-        FilmsScreen(Samples.films) { navController.open(Screen.Film.of(it)) }
-    }
     composable(Screen.Film.route) { entry ->
-        val film = Samples.film(entry.arguments?.getString("slug"))
-        FilmScreen(
-            film,
-            onAdd = { navController.open(Screen.Entry.of(film.film.slug, 0)) },
-            onOpen = { navController.open(Screen.Entry.of(film.film.slug, it)) }
-        )
+        ShowFilm(entry) { film ->
+            FilmScreen(
+                // The journal is not kept yet.
+                FilmState(film, entries = emptyList()),
+                onAdd = { navController.open(Screen.Entry.of(film.slug, 0)) },
+                onOpen = { navController.open(Screen.Entry.of(film.slug, it)) }
+            )
+        }
     }
     composable(Screen.Entry.route) { entry ->
-        val film = Samples.film(entry.arguments?.getString("slug"))
-        val id = entry.arguments?.getString("id")?.toLongOrNull()
-        val back = { navController.close(Screen.Entry) }
-        EntryScreen(
-            Samples.entry(film, id),
-            onSave = { back() },
-            onDelete = back,
-            onRead = { navController.open(Screen.Record.of(1)) },
-            onLeave = back
-        )
+        ShowFilm(entry) { film ->
+            val back = { navController.close(Screen.Entry) }
+            val today = LocalDate.now()
+            EntryScreen(
+                EntryState(film.title, film.credits, Draft(today, null, ""), false, today),
+                onSave = { back() },
+                onDelete = back,
+                onRead = {},
+                onLeave = back
+            )
+        }
+    }
+}
+
+/** Loads now and each time the user comes back to the screen. */
+@Composable
+private fun OnView(load: () -> Unit) = LifecycleStartEffect(Unit) {
+    load()
+    onStopOrDispose {}
+}
+
+/** The [screen], or why there is none. */
+@Composable
+internal fun <T> Show(loaded: StateFlow<Loaded<T>?>, screen: @Composable (T) -> Unit) {
+    when (val it = loaded.collectAsStateWithLifecycle().value) {
+        null -> {}
+        is Loaded.Not -> Why(it.why)
+        is Loaded.Ready -> screen(it.value)
+    }
+}
+
+@Composable
+private fun Why(trouble: Trouble) = Page { Text(stringResource(trouble.text)) }
+
+@Composable
+private fun ShowFilm(entry: NavBackStackEntry, screen: @Composable (Film) -> Unit) {
+    val model = hiltViewModel<FilmsViewModel>()
+    OnView(model::load)
+    Show(model.films) { films ->
+        val film = films.firstOrNull { it.slug == entry.arguments?.getString("slug") }
+        if (film == null) Why(Trouble.GONE) else screen(film)
     }
 }
 

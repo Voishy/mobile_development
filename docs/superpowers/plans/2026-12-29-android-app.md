@@ -248,10 +248,10 @@ interface ReportSource {
 data class Report(val practices: Int, val finished: Set<Int>, val weeks: List<Week>, val words: List<WeakWord>)
 data class Week(val start: LocalDate, val practices: Int, val score: Double?)
 data class WeakWord(val word: String, val score: Double, val times: Int)
-fun todaysArticle(ids: List<Int>, day: LocalDate): Int                 // ids[epochDay mod size]
+fun <T> List<T>.ofDay(day: LocalDate): T?                              // this[epochDay mod size]
 ```
 
-Tables `Practice(id, at, score, article?, sentence?)` and `PractisedWord(practice, word, score)`.
+Tables `Practice(id, at, score, article?, sentence?)`, where `sentence` is the text in the article, and `PractisedWord(practice, word, score)`.
 
 - [ ] **Content first:** screens wait for the first `Content.refresh()`, so that they never show an empty list. An error there must not close the app.
 - [ ] **For the home screen:** table `Day(date PK, practices)`, written in both builds after each `Scored`, keeps seven days and is emptied by `erase()`. `Latih lagi` joins the weakest words of the report with the first sentence of an article that has the word. Tests: midnight in the phone's time zone; a word without a sentence is left out.
@@ -269,6 +269,7 @@ Tables `Practice(id, at, score, article?, sentence?)` and `PractisedWord(practic
 
 **Interfaces:** Produces table `Entry(id, film, watchedOn, stars?, review, spokenScore?)` and `interface Journal { fun of(film: String): Flow<List<Entry>>; suspend fun save(entry: Entry): Long; suspend fun delete(id: Long); suspend fun spoken(id: Long, review: String, average: Double) }`.
 
+- [ ] **From Task 7:** `erase()` in both builds also empties the journal. `FilmsViewModel` exists already. A new table in version 1 of the database: uninstall the app from the phone before installing. After the first release, only migrations.
 - [ ] **Step 1: Failing tests:** two entries for one film, newest date first; a new version of the content leaves entries alone; changing the review clears `spokenScore`, changing the stars does not; `spoken` for a review that changed meanwhile saves nothing; the text in the form survives turning the phone; reviews `"   "`, `"😀"`, `"42"` and `"Filmnya bagus sekali"` can be saved, and Bacakan is off for the first two, which have no words.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Commit `feat(app): keep a film journal`. Reviewer, then ask to push.
@@ -320,6 +321,7 @@ interface Scorer {
 }
 ```
 
+- [ ] **From Task 7:** after `Scored` call both `ReportSource.remember` and `Days.count`. `PracticeViewModel` has the sentence already. Recording and result need one shared ViewModel for the samples. `Samples` goes.
 - [ ] **Loudness:** it changes many times a second. Take it out of `RecordState`, pass it as `loudness: () -> List<Float>` and read it only where the hills are drawn, so that the page is not built again for each value.
 - [ ] **For Suara Anda:** the samples stay in the ViewModel until the user leaves the result. A word is played from its place in the recording, so `WordScore` gets `from` and `to` in samples: offline from the alignment (Task 11). The server does not send them, so online the whole recording is played. Tests: leaving empties the samples; recording again stops the playback.
 - [ ] **Step 1: Failing tests** with a fake recorder and scorer: stops by itself at 14 s with `TooLong` and without a call to the scorer; less than 0.5 s gives `Unclear` without a call to the scorer; leaving the screen ends the recording; an answer that comes after leaving or after "Kalimat berikutnya" is dropped and not remembered; turning the phone keeps the recording; `MicrophoneBusy` shows its text; only `Scored` calls `remember`; the average of a review is saved only when every sentence was scored or skipped in this visit, with the last score of each; with all sentences skipped nothing is saved; the reviews "42" and "Filmnya bagus sekali" name their unknown words before the microphone opens.
@@ -353,6 +355,7 @@ interface Scorer {
 
 **Interfaces:** Consumes `cloud_computing/openapi.json` and `docs/android.md`, sections 2, 5 and 6. Produces the online versions of `Scorer`, `ArticleSource` and `ReportSource`.
 
+- [ ] **From Task 7:** `SentenceRef.number` starts at 0, the server's numbers at 1. `sentencesWith` asks for the articles one by one until each weak word has a sentence. It asks at most once for each article while the app is open. A new `load()` of a ViewModel cancels the one before, so that a late error does not replace good content. `NoServer` goes. The onboarding tries a sentence only if there is a server address. `AboutScreen` shows why nothing was erased.
 - [ ] **From the review of Task 5:** `ArticlesScreen` and `ReportScreen` need a button to try again (`onRetry`), and the question before "Hapus semua data saya" must name the account on the server.
 - [ ] **Step 1: Failing tests:** an empty `BuildConfig.SERVER` gives `NO_SERVER` without a request; two first requests at once register once; `device_unknown` registers again and repeats once; `invalid_request` at registration switches to a random UUID; `server_busy` repeats after `Retry-After`, at most twice, then `BUSY`; `unknown_words`, `recording_unclear`, `too_many_requests`, `device_blocked`, `not_found`, a 503 without JSON and no connection each give their `Attempt` or `Trouble`; a review is sent without `article` and `sentence`; the WAV header is right for 2 samples; `erase()` with an account but no connection deletes nothing on the phone; without an account it deletes the phone's data and sends nothing; the key never appears in a log line.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement, read timeout 60 s. **Step 4:** Expected: PASS.

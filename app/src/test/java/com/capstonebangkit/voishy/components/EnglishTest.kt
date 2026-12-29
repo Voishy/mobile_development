@@ -5,13 +5,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.intl.LocaleList
+import com.capstonebangkit.voishy.data.ArticleText
+import com.capstonebangkit.voishy.data.Film
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleScreen
-import com.capstonebangkit.voishy.ui.screen.articles.ArticleState
 import com.capstonebangkit.voishy.ui.screen.films.Draft
 import com.capstonebangkit.voishy.ui.screen.films.EntryScreen
 import com.capstonebangkit.voishy.ui.screen.films.EntryState
 import com.capstonebangkit.voishy.ui.screen.films.EntryTitle
-import com.capstonebangkit.voishy.ui.screen.films.Film
 import com.capstonebangkit.voishy.ui.screen.films.FilmScreen
 import com.capstonebangkit.voishy.ui.screen.films.FilmState
 import com.capstonebangkit.voishy.ui.screen.home.HomeScreen
@@ -48,7 +48,7 @@ class EnglishTest {
 
     @Test
     fun `the title of an article`() {
-        show { ArticleScreen(ArticleState("Asking for help", "A1", emptyList(), 0)) {} }
+        show { ArticleScreen(ArticleText("Asking for help", "A1", emptyList(), 0)) {} }
         isEnglish("Asking for help")
     }
 
@@ -57,8 +57,7 @@ class EnglishTest {
         show {
             FilmScreen(
                 FilmState(
-                    Film("arrival", "Arrival", 2016, "Denis Villeneuve", 1),
-                    "A visit.",
+                    Film("arrival", "Arrival", 2016, "Denis Villeneuve", "A visit.", 1),
                     listOf(EntryTitle(1, day, 7, "I liked it."))
                 ),
                 {},
@@ -92,7 +91,7 @@ class EnglishTest {
     fun `the article and the film on the home screen of a tablet`() {
         show {
             HomeScreen(
-                HomeState("I think so", "Small talk", "Arrival", List(7) { 0 }, emptyList()),
+                HomeState("I think so", "Small talk", "Arrival", List(7) { 0 }, emptyMap()),
                 {},
                 {},
                 {},

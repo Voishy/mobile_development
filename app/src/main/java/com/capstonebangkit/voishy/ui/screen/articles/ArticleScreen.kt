@@ -15,28 +15,19 @@ import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.Pattern
 import com.capstonebangkit.voishy.components.english
 import com.capstonebangkit.voishy.components.score
+import com.capstonebangkit.voishy.data.ArticleText
 import com.capstonebangkit.voishy.ui.theme.Voishy
 
-/** [score] is the last one, null if the sentence was never scored. */
-data class ReadSentence(val text: String, val score: Double?)
-
-data class ArticleState(
-    val title: String,
-    val level: String,
-    val sentences: List<ReadSentence>,
-    val place: Int
-)
-
 @Composable
-fun ArticleScreen(state: ArticleState, onRead: (number: Int) -> Unit) = Page(
+fun ArticleScreen(article: ArticleText, onRead: (number: Int) -> Unit) = Page(
     header = {
-        Heading(english(state.title))
-        Text(state.level, color = Voishy.colors.soft)
+        Heading(english(article.title))
+        Text(article.level, color = Voishy.colors.soft)
     },
-    scene = { Pattern(state.place, Modifier.statusBarsPadding().fillMaxWidth().height(140.dp)) },
+    scene = { Pattern(article.place, Modifier.statusBarsPadding().fillMaxWidth().height(140.dp)) },
     centred = false
 ) {
-    state.sentences.forEachIndexed { number, sentence ->
+    article.sentences.forEachIndexed { number, sentence ->
         val detail = if (sentence.score == null) {
             stringResource(R.string.not_read)
         } else {

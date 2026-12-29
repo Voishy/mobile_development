@@ -1,0 +1,153 @@
+package com.capstonebangkit.voishy.ui.screen
+
+import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.capstonebangkit.voishy.Show
+import com.capstonebangkit.voishy.data.Content
+import com.capstonebangkit.voishy.data.Loaded
+import com.capstonebangkit.voishy.data.LocalArticles
+import com.capstonebangkit.voishy.data.LocalReport
+import com.capstonebangkit.voishy.data.Meanings
+import com.capstonebangkit.voishy.data.Now
+import com.capstonebangkit.voishy.data.SentenceRef
+import com.capstonebangkit.voishy.data.VoishyDatabase
+import com.capstonebangkit.voishy.di.DataModule
+import com.capstonebangkit.voishy.scoring.Attempt
+import com.capstonebangkit.voishy.scoring.Trouble
+import com.capstonebangkit.voishy.ui.screen.articles.ArticlesViewModel
+import com.capstonebangkit.voishy.ui.screen.films.FilmsViewModel
+import com.capstonebangkit.voishy.ui.screen.onboarding.OnboardingViewModel
+import com.capstonebangkit.voishy.ui.screen.report.ReportViewModel
+import com.capstonebangkit.voishy.ui.screen.voice.PracticeViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+class ViewModelsTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val database =
+        Room.inMemoryDatabaseBuilder(context, VoishyDatabase::class.java).build()
+    private val content = Content(database, context)
+    private val articles = LocalArticles(database, content)
+    private val report = LocalReport(database, Now())
+
+    @Before
+    fun before() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun after() {
+        Dispatchers.resetMain()
+        database.close()
+    }
+
+    private suspend fun <T : Any> Flow<T?>.value() = withTimeout(10_000) { filterNotNull().first() }
+
+    private suspend fun finishFirstArticle() {
+        content.ready()
+        repeat(database.content().sentences(1).size) {
+            report.remember(SentenceRef(1, it), Attempt.Scored(7.0, emptyList()))
+        }
+    }
+
+    private fun practice(article: Int, number: Int) = PracticeViewModel(
+        articles,
+        Meanings(context),
+        SavedStateHandle(mapOf("article" to article, "number" to number, "of" to 5))
+    )
+
+    @Test
+    fun `a finished article is marked in the list and named in the report`() = runBlocking {
+        finishFirstArticle()
+        val list = ArticlesViewModel(articles, report).run {
+            load()
+            state.value()
+        }
+        assertEquals(listOf(1), list.articles.filter { it.finished }.map { it.id })
+        val state = ReportViewModel(articles, report).run {
+            load()
+            state.value()
+        }
+        assertEquals(listOf("Asking for help"), state.finished)
+    }
+
+    @Test
+    fun `erasing goes on when the user leaves at once`() = runBlocking {
+        finishFirstArticle()
+        val model = ReportViewModel(articles, report)
+        model.erase {}
+        model.viewModelScope.cancel()
+        withTimeout(10_000) {
+            while (database.practice().practices() > 0) delay(10)
+        }
+    }
+
+    @Test
+    fun `leaving the onboarding is remembered`() = runBlocking {
+        val settings = DataModule.settings(context)
+        val model = OnboardingViewModel(settings)
+        assertEquals(false, model.done.value())
+        model.leave()
+        withTimeout(10_000) { while (!settings.onboarded()) delay(10) }
+        assertEquals(true, OnboardingViewModel(settings).done.value())
+    }
+
+    @Test
+    fun `a sentence comes with the meanings, or is gone`() = runBlocking {
+        val state = (practice(1, 1).state.value() as Loaded.Ready).value
+        assertEquals("I cannot find the bus stop.", state.sentence)
+        assertEquals("menemukan", state.meanings["find"])
+        assertEquals(
+            "Nice to meet you.",
+            (practice(0, 0).state.value() as Loaded.Ready).value.sentence
+        )
+        assertEquals(Loaded.Not(Trouble.GONE), practice(1, 99).state.value())
+        assertEquals(Loaded.Not(Trouble.GONE), practice(99, 0).state.value())
+    }
+
+    @Test
+    fun `films are tried again`() = runBlocking {
+        var file = "{"
+        val model = FilmsViewModel(Content(database) { if (it == "films.json") file else null })
+        model.load()
+        assertEquals(Loaded.Not(Trouble.GENERAL), model.films.value())
+        file = """{"version": 1, "films": [{"slug": "a", "title": "A", "year": 2000,
+            "director": "B", "summary": "C"}]}"""
+        model.load()
+        val films = withTimeout(10_000) { model.films.first { it is Loaded.Ready } }
+        assertEquals("A", (films as Loaded.Ready).value.single().title)
+    }
+
+    @Test
+    fun `without a value the screen says why`() {
+        compose.setContent { Show(MutableStateFlow(Loaded.Not(Trouble.GONE))) { _: String -> } }
+        compose.onNodeWithText("Ini sudah tidak tersedia.").assertIsDisplayed()
+    }
+}

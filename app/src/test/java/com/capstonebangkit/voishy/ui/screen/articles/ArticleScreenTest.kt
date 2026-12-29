@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.capstonebangkit.voishy.data.ArticleText
+import com.capstonebangkit.voishy.data.ReadSentence
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import org.junit.Assert.assertEquals
@@ -43,7 +45,7 @@ class ArticleScreenTest {
     @Test
     fun `a sentence keeps its last score and can be read`() {
         var read = -1
-        val article = ArticleState(
+        val article = ArticleText(
             "Asking for help",
             "A1",
             listOf(ReadSentence("Can you help me?", 7.84), ReadSentence("I am lost.", null)),
