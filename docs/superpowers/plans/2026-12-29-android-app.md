@@ -373,14 +373,14 @@ interface Scorer {
 
 ### Task 13: Signed release builds
 
-**Files:** Create `.github/workflows/release.yml`, `docs/release.md`, `app/proguard-rules.pro`; modify `app/build.gradle.kts`, `README.md`.
+**Files:** Create `.github/workflows/release.yml`, `docs/release.md`, `app/src/main/keepRules/voishy.keep` (the place that AGP 9.3 and newer use for keep rules); modify `app/build.gradle.kts`, `README.md`.
 
-- [ ] **Licence of the model:** the APK also has the text of Apache 2.0, which the model needs, and in the offline build the MIT text of ONNX Runtime.
-- [ ] **Step 1:** Release builds are shrunk by R8, keep `ai.onnxruntime.**`, and are signed only if the four values `VOISHY_KEYSTORE`, `VOISHY_KEYSTORE_PASSWORD`, `VOISHY_KEY`, `VOISHY_KEY_PASSWORD` are present.
+- [x] **Licence of the model:** the APK also has the text of Apache 2.0, which the model needs, and in the offline build the MIT text of ONNX Runtime.
+- [x] **Step 1:** Release builds are shrunk by R8, keep `ai.onnxruntime.**`, and are signed only if the four values `VOISHY_KEYSTORE`, `VOISHY_KEYSTORE_PASSWORD`, `VOISHY_KEY`, `VOISHY_KEY_PASSWORD` are present.
 - [ ] **Step 2:** `.claude/settings.json` stops Claude from writing workflows, so Claude puts the text in the pull request and Nabiel adds the file. `release.yml` on tags `v*`: all tests, both `assemble<Flavor>Release`, `apksigner verify`, SHA-256 sums, and a **draft** pre-release. It fails if the offline APK is above 400 MB or has the `INTERNET` permission.
-- [ ] **Step 3:** `docs/release.md`: Nabiel makes the key with `keytool`, keeps a copy outside the laptop, and enters the four secrets on GitHub himself. Losing the key means that nobody can update the app.
+- [x] **Step 3:** `docs/release.md`: Nabiel makes the key with `keytool`, keeps a copy outside the laptop, and enters the four secrets on GitHub himself. Losing the key means that nobody can update the app.
 - [ ] **Step 4:** (Moved to Task 13A.) Install both release builds on the phone, signed with a throwaway key, and go through every screen once, also in flight mode for offline. Expected: no crash, and "Server belum tersedia" in the online build.
-- [ ] **Step 5:** Check that no unused file, string or library of 2023 is left. README: what it is, before and after, screenshots, how the score is made, what the beta cannot do, how to build, licences.
+- [ ] **Step 5:** (Done without the screenshots, which come from the phone in Task 13A.) Check that no unused file, string or library of 2023 is left. README: what it is, before and after, screenshots, how the score is made, what the beta cannot do, how to build, licences.
 - [ ] **Step 6:** Commit `chore(app): build signed releases`. Ask to push.
 
 ### Task 13A: Everything on the phone

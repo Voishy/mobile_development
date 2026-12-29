@@ -1,0 +1,6 @@
+# Gson makes these classes and fills their fields by name. R8 cannot see that.
+-keepattributes Signature
+-keep class com.capstonebangkit.voishy.** { <init>(...); <fields>; }
+
+# ONNX Runtime looks up its Java classes by name from native code.
+-keep class ai.onnxruntime.** { *; }

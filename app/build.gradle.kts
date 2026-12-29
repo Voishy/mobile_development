@@ -15,6 +15,14 @@ fun properties(path: String) = Properties().apply {
     load(providers.fileContents(file).asText.getOrElse("").reader())
 }
 
+// A release is signed only when all four are set. `docs/release.md` says where they come from.
+val signing = listOf(
+    "VOISHY_KEYSTORE",
+    "VOISHY_KEYSTORE_PASSWORD",
+    "VOISHY_KEY",
+    "VOISHY_KEY_PASSWORD"
+).map { providers.environmentVariable(it).orNull }
+
 // Without the 362 MB model the offline build compiles but cannot score.
 val withModel = providers.gradleProperty("voishy.model").get().toBoolean()
 
@@ -27,7 +35,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 2
-        versionName = "2.0.0-alpha1"
+        versionName = "2.0.0-beta1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "SERVER", "\"\"")
     }
@@ -45,6 +53,25 @@ android {
             applicationIdSuffix = ".online"
             val server = providers.gradleProperty("voishy.server").get()
             buildConfigField("String", "SERVER", "\"$server\"")
+        }
+    }
+
+    val releaseKey = if (signing.any { it.isNullOrEmpty() }) {
+        null
+    } else {
+        val (store, storePass, alias, keyPass) = signing.map { it.orEmpty() }
+        signingConfigs.create("release") {
+            storeFile = file(store)
+            storePassword = storePass
+            keyAlias = alias
+            keyPassword = keyPass
+        }
+    }
+    buildTypes {
+        release {
+            // R8 removes unused code and resources. Its rules are in `src/main/keepRules`.
+            optimization { enable = true }
+            signingConfig = releaseKey
         }
     }
 
