@@ -26,7 +26,7 @@ A pull request that replaces a part also deletes the old one. Files are moved wi
 | `ArticleRepository`, `ApiServiceArticle` (Firebase) | `ArticleSource`: Room offline, the Voishy server online | 7, 12 |
 | `Repository`, `ApiService`, `MovieDetailResponse`, `TopRatedMovieResponse` (TMDB), Coil | Films in Room | 6, 7 |
 | `Injection`, `ViewModelFactory` | Hilt | 7 |
-| `CardItem`, `CardItemCoil`, `SectionText`, `profile.png` | Deleted: no cards | 4, 5 |
+| `CardItem`, `CardItemCoil`, `SectionText`, `profile.png` | Deleted | 4, 5 |
 
 Task 13 checks that no unused file of 2023 is left. Parts that were already made (theme, icon, font, manifest rules, model download, their tests) come from the local branch `chore/v-24-clean-start`, which is never pushed.
 
@@ -41,6 +41,7 @@ Approving this plan is Nabiel's yes to these. Anything else is asked first.
 | 3 | Replacing the 2023 code in steps, as in the table above. It stays in the history and under the tag |
 | 4 | Claude writes the first two workflows of this repository. After they are merged, Claude does not edit them |
 | 5 | Installing debug builds on the vivo over USB and deleting `/data/local/tmp/voishy-try` there |
+| 6 | The look "Fjord" and the five learning helps (Tasks 5A to 5C and 8A), and merging the first screens before it |
 
 **Asked every time:** each push, each pull request, publishing the model (Task 2) and the first release (Task 14).
 
@@ -176,6 +177,42 @@ Each screen is `XScreen(state: XState, onEvent: (XEvent) -> Unit)`. `Screen` get
 - [ ] **Step 3: Implement.** `FilmCover` is the title in the big style on `ink`, `mark` or `soft`, chosen by the place in the list. The 12 weeks are bars with a text for TalkBack.
 - [ ] **Step 4:** Tests and lint. Expected: PASS.
 - [ ] **Step 5:** Commit `feat(app): show the library and report screens with samples`. Ask to push.
+
+---
+
+## The look "Fjord", three pull requests
+
+Nabiel judged the first look from pictures and chose a new one. The screens of Tasks 4 and 5 are merged first, because their state objects, navigation and tests stay. These tasks change only how they look, plus the parts for the learning helps, still with samples.
+
+### Task 5A: Theme, landscape and home, `feat/v-26-fjord-look`
+
+**Files:** Change `ui/theme/Theme.kt`, `components/{Page,Parts}.kt`, `VoishyApp.kt`, `HomeScreen.kt`, `OnboardingScreen.kt`. Create `components/{Hills,Landscape,Window}.kt`. Tests beside each.
+
+**Interfaces:** Produces `Colors(snow, ink, soft, mist, sky, sun, mark, onSun)`, `@Composable fun Hills(heights: List<Float>, marked: Set<Int> = emptySet(), modifier: Modifier)` with heights from 0 to 1, `@Composable fun Landscape(modifier: Modifier)`, `enum class Window { NARROW, LOW, MEDIUM, WIDE }`, `fun windowOf(width: Dp, height: Dp): Window`, and `Page(header, side, footer, content)` that puts `side` and `footer` in a right column when the window is `LOW`. `HomeState` gets `week: List<Int>` (seven, today last) and `again: List<String>`.
+
+- [ ] **Step 1: Failing tests.** `ColorsTest`: every pair of the spec reaches its contrast, light and dark. `windowOf`: 360x740 `NARROW`, 740x360 `LOW`, 599 and 600, 839 and 840, a height of 479 and 480. `VoishyAppTest`: tabs at the bottom on a phone and at the side at 740x360 and 1040x760; no tabs on Record. `HomeScreenTest`: seven days have a text for TalkBack ("Sabtu, 5 latihan"); `Latih lagi` is absent when empty; at 200% every button can be reached.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement with `Canvas` and Material's `NavigationBar` and `NavigationRail`; no new library. **Step 4:** Expected: PASS.
+- [ ] **Step 5:** Draw all screens in light, dark, 200%, on its side and as a tablet, and compare with the pictures in the spec. Commit `feat(app): give the app the fjord look`.
+
+### Task 5B: Record and result, `feat/v-26-fjord-practice`
+
+**Files:** Change `RecordScreen.kt`, `ResultScreen.kt`, `SentenceText.kt`, `Samples.kt`. Create `components/WordCard.kt`, `text/SoundNames.kt`. Tests beside each.
+
+**Interfaces:** Produces `fun soundName(sound: String): String?` for the 39 sounds of CMUdict without digits (`TH` gives "th", `NG` gives "ng"), `ResultState(sentence, attempt, meanings: Map<String, String>, canPlay: Boolean)`, and callbacks `onExample(text: String)` and `onYourVoice(word: Int)`. `SentenceText` gets `onWord: ((Int) -> Unit)?`.
+
+- [ ] **Step 1: Failing tests.** All 39 sounds have a name, an unknown one gives `null`; the card opens on the first marked word and is absent if none is marked; a tap on another word changes it; an unmarked word names no weak sound and is never called right; no meaning leaves no empty line; words can be chosen with TalkBack; a sentence of 16 words fits or scrolls at 200%.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement. **Step 4:** Expected: PASS.
+- [ ] **Step 5:** Draw as in 5A. Commit `feat(app): show each word as a hill`.
+
+### Task 5C: Library and report, `feat/v-29-fjord-library`
+
+**Files:** Change the screens in `articles`, `films` and `report`. Create `components/Cover.kt`. Tests beside each.
+
+**Interfaces:** Produces `@Composable fun Cover(title: String, place: Int, modifier: Modifier)`.
+
+- [ ] **Step 1: Failing tests.** A list has one, two and three covers in a row at 360, 600 and 1040 dp; a title of 40 letters at 200% is not cut; the 12 weeks keep one text each for TalkBack; the button beside a weak word is announced with that word.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement. **Step 4:** Expected: PASS.
+- [ ] **Step 5:** Draw as in 5A. Commit `feat(app): give films and articles their covers`.
 - [ ] **Step 6: Stop.** Install on the phone, open scrcpy, send Nabiel screenshots of every screen, light and dark. Go on after his yes. Changes he asks for are made here.
 
 ---
@@ -188,6 +225,7 @@ Each screen is `XScreen(state: XState, onEvent: (XEvent) -> Unit)`. `Screen` get
 
 **Interfaces:** Produces the Room database `voishy.db`, version 1, schema exported to `app/schemas/`, tables `Film(slug PK, title, year, director, summary, place)`, `Article(id PK, title, level, place)`, `Sentence(article, number, text)`. `suspend fun Content.refresh()` copies the JSON when its `version` differs from the saved one, in one transaction.
 
+- [ ] **For the word card:** `app/src/main/assets/meanings.json`, one short Indonesian meaning for every word of the eight articles, written by us and checked by Nabiel. The test fails if a word has none.
 - [ ] **Step 1: Failing tests.** `ContentTest`: 12 films with the titles of the spec; `refresh()` twice changes nothing; a new version replaces content. `ArticleWordsTest`: 8 articles, two each of A1, A2, B1 and B2, with 5 to 10 sentences; each sentence has 3 to 16 words and every word is in `voishy-words.txt`.
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3:** Write the texts ourselves, about speaking up in daily life. Look up the Letterboxd average of each film; report any below 3.5 and any that could not be read.
@@ -215,6 +253,7 @@ fun todaysArticle(ids: List<Int>, day: LocalDate): Int                 // ids[ep
 
 Tables `Practice(id, at, score, article?, sentence?)` and `PractisedWord(practice, word, score)`.
 
+- [ ] **For the home screen:** table `Day(date PK, practices)`, written in both builds after each `Scored`, keeps seven days and is emptied by `erase()`. `Latih lagi` joins the weakest words of the report with the first sentence of an article that has the word. Tests: midnight in the phone's time zone; a word without a sentence is left out.
 - [ ] **Step 1: Failing tests** for `LocalReport`: 12 weeks that start on Monday in the phone's time zone, also over New Year; a week without practice has `score == null`; a word with an average of 5.9 is listed and 6.0 is not; at most 10, lowest first; a typed text counts as practice but not its words; an article is finished when each current sentence was scored; `erase()` empties practices and journal and keeps articles and films.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement and connect the ViewModels. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Commit `feat(app): keep practices and report them`. Reviewer, then ask to push.
@@ -232,6 +271,20 @@ Tables `Practice(id, at, score, article?, sentence?)` and `PractisedWord(practic
 - [ ] **Step 1: Failing tests:** two entries for one film, newest date first; a new version of the content leaves entries alone; changing the review clears `spokenScore`, changing the stars does not; `spoken` for a review that changed meanwhile saves nothing; the text in the form survives turning the phone; reviews `"   "`, `"😀"`, `"42"` and `"Filmnya bagus sekali"` can be saved, and Bacakan is off for the first two, which have no words.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Commit `feat(app): keep a film journal`. Reviewer, then ask to push.
+
+---
+
+## Pull request, `feat/v-28-example-voice`
+
+### Task 8A: Hear an example
+
+**Files:** Create `recording/ExampleVoice.kt`; change `AndroidManifest.xml` (`<queries>` with `android.intent.action.TTS_SERVICE`) and the ViewModels of home and result. Test `ExampleVoiceTest.kt`.
+
+**Interfaces:** Produces `interface ExampleVoice { val state: StateFlow<VoiceState>; fun say(text: String); fun stop() }` with `VoiceState { LOADING, READY, MISSING }`.
+
+- [ ] **Step 1: Failing tests.** Of several English voices only one that needs no network and has no `KEY_FEATURE_NOT_INSTALLED` is chosen, US before others; none gives `MISSING`; `say` stops the running example; opening Record stops it, so that the microphone does not hear it; the engine is shut down with the app.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement with `TextToSpeech`. **Step 4:** Expected: PASS. On the vivo: heard in flight mode.
+- [ ] **Step 5:** Commit `feat(app): read an example aloud`.
 
 ---
 
@@ -266,6 +319,7 @@ interface Scorer {
 }
 ```
 
+- [ ] **For Suara Anda:** the samples stay in the ViewModel until the user leaves the result. A word is played from its place in the recording, so `WordScore` gets `from` and `to` in samples: offline from the alignment (Task 11). The server does not send them, so online the whole recording is played. Tests: leaving empties the samples; recording again stops the playback.
 - [ ] **Step 1: Failing tests** with a fake recorder and scorer: stops by itself at 14 s with `TooLong` and without a call to the scorer; less than 0.5 s gives `Unclear` without a call to the scorer; leaving the screen ends the recording; an answer that comes after leaving or after "Kalimat berikutnya" is dropped and not remembered; turning the phone keeps the recording; `MicrophoneBusy` shows its text; only `Scored` calls `remember`; the average of a review is saved only when every sentence was scored or skipped in this visit, with the last score of each; with all sentences skipped nothing is saved; the reviews "42" and "Filmnya bagus sekali" name their unknown words before the microphone opens.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement with `AudioRecord` and source `VOICE_RECOGNITION`. The session, its samples and the running score live in the ViewModel. Until Tasks 11 and 12 the builds bind a scorer that answers `Failed(MODEL)` and `Failed(NO_SERVER)`. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Commit `feat(app): record a sentence`. Reviewer, then ask to push.

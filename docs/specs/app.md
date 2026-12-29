@@ -1,6 +1,6 @@
 # Spec: the Voishy Android app
 
-Date: 2026-12-29. Backlog V-05, V-06, V-24 to V-34, V-47. Status: waiting for Nabiel's approval.
+Date: 2026-12-29. Backlog V-05, V-06, V-24 to V-34, V-47. Status: approved. The look and the five learning helps were changed on 2026-12-29 and wait for Nabiel's approval.
 
 The words Recording, Text, Word, Sound, Score, Needs practice, Unclear, Unknown word, Article, Practice and Report mean what [the server's CONTEXT.md](https://github.com/Voishy/cloud_computing/blob/main/CONTEXT.md) says.
 
@@ -15,15 +15,16 @@ This refactoring is also portfolio work for "Android and full-stack AI". A recru
 1. Two builds from one codebase. **Offline** has the model, articles and films inside the APK. **Online** uses the server of `cloud_computing`.
 2. A score within 10 seconds for a 5 second recording on the test phone, a vivo V2030 (Snapdragon 665, 8 GB, Android 12).
 3. A film journal, like Letterboxd, whose review the user can read aloud for a score.
-4. A plain, minimal look in the colours of the 2023 icon.
-5. Tests and builds on GitHub, and one command on the laptop that builds, installs and shows the phone.
+4. A calm Scandinavian look in the colours of the 2023 icon, that fits a phone, a phone on its side and a tablet.
+5. Help to learn, not only a score: hear an example, hear yourself, and practise weak words again.
+6. Tests and builds on GitHub, and one command on the laptop that builds, installs and shows the phone.
 
 ## Not in this version
 
 - A deployed server. The online build is complete, but its published APK says that the server is not available yet.
 - A journal on the server. It is a later step in `cloud_computing`, because that server has no login and promises not to keep typed text.
 - Films from TMDB. Its terms limit storage to 6 months and restrict use with machine learning.
-- Tips on how to form a sound, streaks, reminders, sharing, tablets in particular, iOS, Google Play.
+- Tips on how to form a sound, streaks, reminders, sharing, iOS, Google Play.
 
 ## What would make it a failure
 
@@ -85,15 +86,23 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 
 **First start.** Four screens, each can be skipped: welcome; how it works, with the advice to read in a quiet place; the microphone permission with its reason; one real sentence, "Nice to meet you." The published online APK has no server and leaves the fourth out. They are shown once. The offline build loads the model meanwhile. Without the permission everything else works, and Rekam asks again. If Android no longer asks, the button opens the app's settings.
 
-**Latihan (home).** The sentence of today and one button, Rekam. A session has the first five sentences of today's article. Today's article is number `day since 1970 modulo number of articles`.
+**Latihan (home).** The sentence of today and one button, Rekam. A session has the first five sentences of today's article. Today's article is number `day since 1970 modulo number of articles`. Below it: **Contoh**, **Minggu ini** and **Latih lagi**.
 
-**Recording.** The sentence is large. Its words fill with colour at a steady pace, as a guide. **This is not live scoring**, and the text says so once, in the onboarding. The user stops. At 14 seconds it stops by itself, **and that recording is not scored**, because words that were cut off would count as badly said. If the phone has animations turned off, the text is one colour. While the score is made, the screen says so. Who leaves gives the score up: it is not shown or counted.
+**Contoh** reads the sentence aloud with the English voice of the phone, before or after a recording. The app only uses a voice that is installed and needs no network. Without one, the button opens Android's voice settings and says why. The example is a help, not the measure for the score.
 
-**Result.** The score with one decimal and "beta", the sentence with the words that need practice marked by a light background and an underline, and "Latih lagi: …". No percentages. If no word is marked, the screen says "Tidak ada kata yang ditandai. Model beta ini bisa melewatkan kesalahan." Buttons: Ulangi, Kalimat berikutnya.
+**Minggu ini** has one hill for each of the last seven days, today last. Its height is the number of practices, up to five. A day without practice is flat, and nothing is said about it. The phone keeps the days itself, in both builds.
+
+**Latih lagi** shows up to three of the weakest words of the report. A tap opens a sentence of an article with that word, because the model learned from sentences and not from single words. A word without such a sentence is not shown. The list is hidden while it is empty.
+
+**Recording.** The sentence is large. Its words fill with colour at a steady pace, as a guide. **This is not live scoring**, and the text says so once, in the onboarding. The user stops. At 14 seconds it stops by itself, **and that recording is not scored**, because words that were cut off would count as badly said. If the phone has animations turned off, the text is one colour. While the score is made, the screen says so. Who leaves gives the score up: it is not shown or counted. The loudness of the voice grows as hills above water.
+
+**Result.** The score with one decimal and "beta", the sentence with the words that need practice marked by a light background and an underline, and "Latih lagi: …". No percentages. If no word is marked, the screen says "Tidak ada kata yang ditandai. Model beta ini bisa melewatkan kesalahan." Buttons: Ulangi, Kalimat berikutnya. Each word is a hill as high as its score, and a marked word is a yellow hill. TalkBack skips the hills, because the text says the same. The **word card** shows the first marked word, and a tap on another word shows that one: its score, its meaning, its sounds, **Contoh** for the word and **Suara Anda**, which plays the user's own recording of the word. In a marked word the lowest sound is named: "Bunyi yang mungkin perlu dilatih: th". Other sounds are not called right. The recording stays in memory until the user leaves the result, and is never stored. On the model's own check the sounds agree with experts at 0.66 (limit 0.45), so "mungkin" stays.
+
+**Meanings** are ours: one short Indonesian meaning for each word of our articles, in a file in the APK. A word without one, as in reviews and in articles of the server, shows none. A phone in English shows none.
 
 **Artikel.** The offline build has eight articles that we write, two each of A1, A2, B1 and B2. The online build shows what the admin of the server wrote. A list with level and a mark for a finished article, then the sentences one by one. A sentence that was scored keeps its last score on the screen.
 
-**Film.** Twelve films with title, year, director and a summary that we write in simple English: My Fair Lady, The King's Speech, Singin' in the Rain, Arrival, Dead Poets Society, 12 Angry Men, Before Sunrise, The Social Network, Good Will Hunting, The Shawshank Redemption, The Truman Show, Paddington 2. Letterboxd is the guide for the choice, with an average of at least 3.5. If one is below, Nabiel decides. No reviews, posters or quotes are copied. A cover is the title in large type on one of the app's colours.
+**Film.** Twelve films with title, year, director and a summary that we write in simple English: My Fair Lady, The King's Speech, Singin' in the Rain, Arrival, Dead Poets Society, 12 Angry Men, Before Sunrise, The Social Network, Good Will Hunting, The Shawshank Redemption, The Truman Show, Paddington 2. Letterboxd is the guide for the choice, with an average of at least 3.5. If one is below, Nabiel decides. No reviews, posters or quotes are copied. A cover is a textile pattern with the title.
 
 **Journal.** An entry has a film, the date watched (today or earlier), stars from half to five or none, and a review of at most 2,000 characters or none. A film can have several entries. Entries can be changed, and deleted after a question. **Bacakan** opens the review sentence by sentence. The entry keeps the average of a complete reading, until the review changes. Complete means every sentence that can be scored, in one visit. The last score of a sentence counts.
 
@@ -122,20 +131,43 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 
 ## Look
 
+Nabiel chose this look, "Fjord", on 2026-12-29. The first look was too plain, and its sizes were copied from a narrower drawing, so text was about a quarter too small.
+
 ![The look](app/look.png)
 
-| Colour | Light | Dark |
-|---|---|---|
-| Background | `#C2E6FD` | `#1F2F6B` |
-| Text and buttons | `#31489A` | `#C2E6FD` |
-| Words not yet read, only for large text | `#5A70B6` | `#8FA5DE` |
-| Behind a marked word | `#F7EEFC` | `#31489A` |
-| Text on a button | `#F7EEFC` | `#1F2F6B` |
+![On its side and on a tablet](app/wide.png)
 
-- One font, Rubik (SIL Open Font License), inside the APK. Left-aligned. One main button on each screen. No cards, shadows or gradients.
+The pictures show the idea. Where they and the text differ, the text counts.
+
+| Colour | Light | Dark | For |
+|---|---|---|---|
+| Snow | `#FBF8FE` | `#17234F` | Background, text on a main button |
+| Ink | `#31489A` | `#DCEFFD` | Text, main button |
+| Soft | `#4C61A8` | `#A9BCEB` | Small text, words not yet read |
+| Mist | `#E3EEFA` | `#22316E` | Word card, second button |
+| Sky | `#C2E6FD` | `#2B3F88` | Sky |
+| Sun | `#F6C453` | `#F6C453` | The sun, a marked word and its sound. Text on it is `#1F2F6B`. Never the only sign: a line or text says the same |
+| Mark | `#FCE9B9` | `#5A4A1E` | Behind a marked word |
+
+- Text has a contrast of at least 4.5 to 1, large text and signs at least 3 to 1. A test checks the table.
+- **One idea: your voice draws the hills.** The landscape, the loudness, the words of a result, the week and the report are all hills above water. Only the home screen has the full landscape with sun, firs and a house. Everything is drawn in code, without pictures of others.
+- **Covers** of films and articles are Nordic textile patterns, our own shapes. The number in the list chooses pattern and colours, so a film always has the same cover.
+- One font, Rubik (SIL Open Font License), inside the APK. Score 96, the sentence while recording 42, other sentences 31, titles 30, text 16, small 14 (sp). Left-aligned. One main button on each screen, corners of 16 dp. No shadows or gradients.
+- A sentence that would need more than six lines gets smaller, not below 28 sp. Then it scrolls.
+
+| Window | Layout |
+|---|---|
+| Narrower than 600 dp | One column, four tabs with icon and text at the bottom |
+| Lower than 480 dp (phone on its side) | Two columns: the sentence on the left, hills and buttons on the right. Tabs at the side |
+| From 600 dp | Tabs at the side. Lists have two or three covers in a row |
+| From 840 dp | Home has a second column with week, words, article and film |
+
+Record and Result never show the tabs. Text lines are at most 640 dp wide. Large text of the phone wins over two columns: at 200% a phone on its side scrolls.
+
 - The microphone icon is drawn again as a vector.
 - The phone's dark setting decides. The colours of the wallpaper are not used.
-- Every control has a text for TalkBack and is at least 48 dp. The text scales to 200% and long sentences scroll. A marked word is announced as "perlu dilatih".
+- Hills move only while the user records, and once when a result opens. With animations turned off nothing moves.
+- Every control has a text for TalkBack and is at least 48 dp. The text scales to 200%. A marked word is announced as "perlu dilatih".
 - Indonesian and English. A phone set to English gets English, every other phone gets Indonesian. Practice texts, articles and film summaries are always English.
 
 ## How it is built
