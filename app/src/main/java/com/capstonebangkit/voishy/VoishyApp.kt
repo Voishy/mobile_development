@@ -1,17 +1,26 @@
 package com.capstonebangkit.voishy
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,11 +28,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -33,6 +41,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.capstonebangkit.voishy.components.Window
+import com.capstonebangkit.voishy.components.window
 import com.capstonebangkit.voishy.navigation.NavItem
 import com.capstonebangkit.voishy.navigation.Screen
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleScreen
@@ -54,10 +64,10 @@ import com.capstonebangkit.voishy.ui.theme.Voishy
 import kotlinx.coroutines.delay
 
 private val TABS = listOf(
-    NavItem(R.string.tab_practice, Screen.Home),
-    NavItem(R.string.article, Screen.Articles),
-    NavItem(R.string.film, Screen.Films),
-    NavItem(R.string.report, Screen.Report)
+    NavItem(R.string.tab_practice, R.drawable.ic_practice, Screen.Home),
+    NavItem(R.string.article, R.drawable.ic_article, Screen.Articles),
+    NavItem(R.string.film, R.drawable.ic_film, Screen.Films),
+    NavItem(R.string.report, R.drawable.ic_report, Screen.Report)
 )
 
 @Composable
@@ -68,13 +78,11 @@ fun VoishyApp() {
     val navController = rememberNavController()
     val route = navController.currentBackStackEntryAsState().value?.destination?.route
 
-    Scaffold(
-        containerColor = Voishy.colors.background,
-        contentColor = Voishy.colors.ink,
-        contentWindowInsets = WindowInsets.safeDrawing,
-        bottomBar = { if (TABS.any { it.screen.route == route }) Tabs(navController, route) }
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding)) {
+    val tabs = !onboarding && TABS.any { it.screen.route == route }
+    val atBottom = window() == Window.NARROW
+
+    Surface(color = Voishy.colors.snow, contentColor = Voishy.colors.ink) {
+        Tabs(tabs, atBottom, route, navController::openTab) {
             if (onboarding) {
                 OnboardingScreen(
                     offline = BuildConfig.FLAVOR == "offline",
@@ -110,8 +118,19 @@ private fun Screens(navController: NavHostController) {
     NavHost(navController, startDestination = Screen.Home.route) {
         composable(Screen.Home.route) {
             HomeScreen(
-                HomeState(Samples.sentences[1], "Speaking up in class", "The King's Speech"),
+                HomeState(
+                    Samples.sentences[1],
+                    "Speaking up in class",
+                    "The King's Speech",
+                    Samples.week,
+                    Samples.report.report?.words.orEmpty().map { it.word }
+                ),
                 onRecord = { navController.open(Screen.Record.of(1)) },
+                onExample = {},
+                onAgain = { word ->
+                    val at = Samples.sentences.indexOfFirst { word in it }
+                    navController.open(Screen.Record.of(at))
+                },
                 onArticle = { navController.openTab(Screen.Articles) },
                 onFilm = { navController.openTab(Screen.Films) }
             )
@@ -218,22 +237,67 @@ private fun NavHostController.openTab(screen: Screen) = navigate(screen.route) {
     launchSingleTop = true
 }
 
+/** The tabs, if they are [shown], below the screen or beside it. */
 @Composable
-private fun Tabs(navController: NavHostController, route: String?) = FlowRow(
-    Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
-        .padding(horizontal = 16.dp),
-    horizontalArrangement = Arrangement.SpaceBetween
-) {
-    for (tab in TABS) {
-        val selected = tab.screen.route == route
-        Text(
-            stringResource(tab.title),
-            Modifier
-                .selectable(selected, role = Role.Tab) { navController.openTab(tab.screen) }
-                .heightIn(min = 48.dp)
-                .padding(8.dp)
-                .align(Alignment.CenterVertically),
-            style = if (selected) Voishy.type.strong else Voishy.type.body
-        )
+private fun Tabs(
+    shown: Boolean,
+    atBottom: Boolean,
+    route: String?,
+    onOpen: (Screen) -> Unit,
+    screen: @Composable () -> Unit
+) = Row {
+    if (shown && !atBottom) {
+        NavigationRail(
+            // Large text needs more height than a phone on its side has.
+            Modifier.fillMaxHeight().verticalScroll(rememberScrollState()),
+            containerColor = Voishy.colors.mist
+        ) {
+            for (tab in TABS) {
+                NavigationRailItem(
+                    selected = tab.screen.route == route,
+                    onClick = { onOpen(tab.screen) },
+                    icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                    label = { TabName(tab) },
+                    colors = NavigationRailItemDefaults.colors(
+                        indicatorColor = Voishy.colors.snow,
+                        unselectedIconColor = Voishy.colors.soft,
+                        unselectedTextColor = Voishy.colors.soft
+                    )
+                )
+            }
+        }
+    }
+    Column(Modifier.weight(1f)) {
+        val used = when {
+            !shown -> WindowInsets()
+            atBottom -> WindowInsets.navigationBars
+            else -> WindowInsets.safeDrawing.only(WindowInsetsSides.Start)
+        }
+        Box(Modifier.weight(1f).consumeWindowInsets(used)) { screen() }
+        if (shown && atBottom) {
+            NavigationBar(containerColor = Voishy.colors.snow) {
+                for (tab in TABS) {
+                    NavigationBarItem(
+                        selected = tab.screen.route == route,
+                        onClick = { onOpen(tab.screen) },
+                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                        label = { TabName(tab) },
+                        colors = NavigationBarItemDefaults.colors(
+                            unselectedIconColor = Voishy.colors.soft,
+                            unselectedTextColor = Voishy.colors.soft
+                        )
+                    )
+                }
+            }
+        }
     }
 }
+
+/** Shrinks a little in place of being cut. */
+@Composable
+private fun TabName(tab: NavItem) = Text(
+    stringResource(tab.title),
+    style = Voishy.type.small,
+    maxLines = 1,
+    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 14.sp)
+)

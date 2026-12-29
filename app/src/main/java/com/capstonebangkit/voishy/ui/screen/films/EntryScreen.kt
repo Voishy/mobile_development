@@ -27,6 +27,7 @@ import com.capstonebangkit.voishy.components.Ask
 import com.capstonebangkit.voishy.components.Heading
 import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
+import com.capstonebangkit.voishy.components.QuietButton
 import com.capstonebangkit.voishy.components.SecondButton
 import com.capstonebangkit.voishy.components.score
 import com.capstonebangkit.voishy.text.findWords
@@ -77,7 +78,10 @@ fun EntryScreen(
         footer = {
             val hasWords = findWords(state.entry.review).isNotEmpty()
             MainButton(stringResource(R.string.read_aloud), enabled = hasWords, onClick = onRead)
-            SecondButton(stringResource(R.string.change_entry)) { editing = true }
+            SecondButton(stringResource(R.string.change_entry), Modifier.fillMaxWidth()) {
+                editing =
+                    true
+            }
         }
     ) {
         Text(state.entry.review, style = Voishy.type.title)
@@ -107,7 +111,10 @@ private fun EntryForm(
             Heading(state.film)
             Text(state.credits, Modifier.padding(bottom = 16.dp))
             Stars(draft.stars) { draft = draft.copy(stars = it) }
-            SecondButton(stringResource(R.string.watched_on, date(draft.watchedOn))) {
+            SecondButton(
+                stringResource(R.string.watched_on, date(draft.watchedOn)),
+                Modifier.fillMaxWidth()
+            ) {
                 choosesDay = true
             }
             OutlinedTextField(
@@ -122,7 +129,7 @@ private fun EntryForm(
                 minLines = 5
             )
             if (state.saved) {
-                SecondButton(stringResource(R.string.delete_entry)) { asksDelete = true }
+                QuietButton(stringResource(R.string.delete_entry)) { asksDelete = true }
             }
         },
         // Not in the footer: in landscape the keyboard leaves no room for both.
@@ -131,7 +138,7 @@ private fun EntryForm(
                 sent = true
                 onSave(draft)
             }
-            SecondButton(stringResource(R.string.cancel), leave)
+            QuietButton(stringResource(R.string.cancel), leave)
         },
         centred = false
     ) {}

@@ -1,5 +1,6 @@
 package com.capstonebangkit.voishy.ui.screen.voice
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +32,11 @@ fun ResultScreen(state: ResultState, onAgain: () -> Unit, onNext: () -> Unit) {
         },
         footer = {
             MainButton(stringResource(R.string.again), onClick = onAgain)
-            SecondButton(stringResource(R.string.next_sentence), onNext)
+            SecondButton(
+                stringResource(R.string.next_sentence),
+                Modifier.fillMaxWidth(),
+                onClick = onNext
+            )
         }
     ) {
         SentenceText(state.sentence, marked = weak.map { it.start until it.end })

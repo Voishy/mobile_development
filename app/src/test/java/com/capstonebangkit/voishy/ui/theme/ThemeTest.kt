@@ -15,11 +15,15 @@ class ThemeTest {
     @Test
     fun `text can be read in both modes`() {
         for (colors in listOf(LightColors, DarkColors)) {
-            assertTrue(contrast(colors.ink, colors.background) >= 4.5f)
-            assertTrue(contrast(colors.ink, colors.mark) >= 4.5f)
-            assertTrue(contrast(colors.onInk, colors.ink) >= 4.5f)
-            // Only for large text.
-            assertTrue(contrast(colors.soft, colors.background) >= 3f)
+            with(colors) {
+                for (ground in listOf(snow, mist, sky, mark)) {
+                    assertTrue("$ground", contrast(ink, ground) >= 4.5f)
+                }
+                for (ground in listOf(snow, mist)) {
+                    assertTrue("$ground", contrast(soft, ground) >= 4.5f)
+                }
+                assertTrue(contrast(onSun, sun) >= 4.5f)
+            }
         }
     }
 
@@ -28,8 +32,8 @@ class ThemeTest {
         for (colors in listOf(LightColors, DarkColors)) {
             val scheme = colors.material()
             assertEquals(colors.ink, scheme.error) // never red
-            assertEquals(colors.mark, scheme.surfaceContainerHigh) // dialogs
-            assertEquals(colors.mark, scheme.surfaceContainerHighest) // text fields
+            assertEquals(colors.mist, scheme.surfaceContainerHigh) // dialogs
+            assertEquals(colors.mist, scheme.surfaceContainerHighest) // text fields
         }
         with(MaterialType) {
             val used =

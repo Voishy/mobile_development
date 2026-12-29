@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.R
 import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
-import com.capstonebangkit.voishy.components.SecondButton
+import com.capstonebangkit.voishy.components.QuietButton
 import com.capstonebangkit.voishy.components.SentenceText
 import com.capstonebangkit.voishy.text.findWords
 import com.capstonebangkit.voishy.ui.theme.Voishy
@@ -61,9 +61,9 @@ fun RecordScreen(state: RecordState, onDone: () -> Unit, onCancel: () -> Unit) {
             } else {
                 MainButton(stringResource(R.string.done), onClick = onDone)
             }
-            SecondButton(stringResource(R.string.cancel), onCancel)
+            QuietButton(stringResource(R.string.cancel), onCancel)
         },
-        below = { if (!state.scoring) Loudness(state.loudness) }
+        side = { if (!state.scoring) Loudness(state.loudness) }
     ) { SentenceText(state.sentence, read = read) }
 }
 

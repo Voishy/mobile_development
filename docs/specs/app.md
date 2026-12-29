@@ -1,6 +1,6 @@
 # Spec: the Voishy Android app
 
-Date: 2026-12-29. Backlog V-05, V-06, V-24 to V-34, V-47. Status: approved. The look and the five learning helps were changed on 2026-12-29 and wait for Nabiel's approval.
+Date: 2026-12-29. Backlog V-05, V-06, V-24 to V-34, V-47. Status: approved. The look and the five learning helps were changed and approved on 2026-12-29.
 
 The words Recording, Text, Word, Sound, Score, Needs practice, Unclear, Unknown word, Article, Practice and Report mean what [the server's CONTEXT.md](https://github.com/Voishy/cloud_computing/blob/main/CONTEXT.md) says.
 
@@ -150,7 +150,7 @@ The pictures show the idea. Where they and the text differ, the text counts.
 | Mark | `#FCE9B9` | `#5A4A1E` | Behind a marked word |
 
 - Text has a contrast of at least 4.5 to 1, large text and signs at least 3 to 1. A test checks the table.
-- **One idea: your voice draws the hills.** The landscape, the loudness, the words of a result, the week and the report are all hills above water. Only the home screen has the full landscape with sun, firs and a house. Everything is drawn in code, without pictures of others.
+- **One idea: your voice draws the hills.** The landscape, the loudness, the words of a result, the week and the report are all hills above water. Only the first start and the home screen have the full landscape with sun, firs and a house. Everything is drawn in code, without pictures of others.
 - **Covers** of films and articles are Nordic textile patterns, our own shapes. The number in the list chooses pattern and colours, so a film always has the same cover.
 - One font, Rubik (SIL Open Font License), inside the APK. Score 96, the sentence while recording 42, other sentences 31, titles 30, text 16, small 14 (sp). Left-aligned. One main button on each screen, corners of 16 dp. No shadows or gradients.
 - A sentence that would need more than six lines gets smaller, not below 28 sp. Then it scrolls.

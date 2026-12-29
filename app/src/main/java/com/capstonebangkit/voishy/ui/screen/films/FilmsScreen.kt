@@ -42,9 +42,9 @@ fun FilmsScreen(films: List<Film>, onOpen: (slug: String) -> Unit) = Page(
 private fun FilmCover(title: String, place: Int) {
     val colors = Voishy.colors
     val (back, front) = when (place % 3) {
-        0 -> colors.ink to colors.onInk
+        0 -> colors.ink to colors.snow
         1 -> colors.mark to colors.ink
-        else -> colors.soft to colors.onInk
+        else -> colors.soft to colors.snow
     }
     Box(
         Modifier.fillMaxWidth().heightIn(min = 140.dp).background(back).padding(16.dp),
