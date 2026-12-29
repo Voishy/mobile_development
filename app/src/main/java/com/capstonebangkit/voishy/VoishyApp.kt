@@ -154,7 +154,7 @@ private fun Screens(navController: NavHostController, offline: Boolean, example:
             }
         }
         practice(navController, example)
-        articles(navController)
+        articles(navController, example)
         films(navController)
         composable(Screen.Report.route) {
             val model = hiltViewModel<ReportViewModel>()
@@ -197,7 +197,7 @@ private fun NavGraphBuilder.practice(navController: NavHostController, example: 
     practice(Screen.Review, "entry" to NavType.LongType)
 }
 
-private fun NavGraphBuilder.articles(navController: NavHostController) {
+private fun NavGraphBuilder.articles(navController: NavHostController, example: ExampleVoice) {
     composable(Screen.Articles.route) {
         val model = hiltViewModel<ArticlesViewModel>()
         OnView(model::load)
@@ -212,7 +212,7 @@ private fun NavGraphBuilder.articles(navController: NavHostController) {
         val model = hiltViewModel<ArticleViewModel>()
         OnView(model::load)
         Show(model.article) { article ->
-            ArticleScreen(article) {
+            ArticleScreen(article, example::say) {
                 val sentence = SentenceRef(model.id, it)
                 navController.open(Screen.Record.of(sentence, article.sentences.size))
             }

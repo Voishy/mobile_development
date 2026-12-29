@@ -56,7 +56,12 @@
     <string name="report">Report</string>
     <string name="articles_title">Choose an article</string>
     <string name="finished">%1$s, finished</string>
-    <string name="not_read">Not read yet</string>
+    <string name="practise_sentences">Practise by sentence</string>
+    <string name="time_to_read">%1$s · %2$d min read</string>
+    <string name="museum">Voishy museum</string>
+    <string name="museum_story">In 2023, every user of Voishy read this speech to fight the shyness of speaking. The phone only guessed the words. Now you can practise it sentence by sentence.</string>
+    <string name="listen">Listen</string>
+    <string name="close">Close</string>
     <string name="last_score">Last score %1$s (beta)</string>
     <string name="films_title">What do you want to watch?</string>
     <string name="add_entry">Add an entry</string>

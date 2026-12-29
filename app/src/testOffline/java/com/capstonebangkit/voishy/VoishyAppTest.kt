@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -52,7 +53,7 @@ import org.robolectric.shadows.ShadowAudioRecord
 import org.robolectric.shadows.ShadowTextToSpeech
 
 /** The first sentence of "Lost in a new city". */
-private const val LINE = "Dina is in a new city."
+private const val LINE = "Dina is in a new city. She wants"
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -217,7 +218,11 @@ class VoishyAppTest {
         see("Lost in a new city")
         compose.onNodeWithText("Lost in a new city").performClick()
         see(LINE)
-        compose.onNodeWithText(LINE).assertIsDisplayed()
+        compose.onNodeWithText(LINE, substring = true).performFirstLinkClick()
+        see("bibi, tante")
+        compose.onNodeWithText("Tutup").performClick()
+        compose.waitUntilDoesNotExist(hasText("bibi, tante"), 10_000)
+        see(LINE)
         back()
         see("Lost in a new city")
     }
@@ -228,12 +233,12 @@ class VoishyAppTest {
         compose.onAllNodesWithText("Artikel").onLast().performClick()
         see("Lost in a new city")
         compose.onNodeWithText("Lost in a new city").performClick()
-        see(LINE)
-        compose.onNodeWithText(LINE).performClick()
+        see("Latih per kalimat")
+        compose.onNodeWithText("Latih per kalimat").performClick()
         see("Batal")
         compose.onNodeWithText("Batal").performClick()
         see(LINE)
-        compose.onNodeWithText(LINE).performClick()
+        compose.onNodeWithText("Latih per kalimat").performClick()
         read()
         back()
         see(LINE)

@@ -57,7 +57,12 @@
     <string name="report">Rapor</string>
     <string name="articles_title">Pilih artikel</string>
     <string name="finished">%1$s, selesai</string>
-    <string name="not_read">Belum dibaca</string>
+    <string name="practise_sentences">Latih per kalimat</string>
+    <string name="time_to_read">%1$s · %2$d menit baca</string>
+    <string name="museum">Museum Voishy</string>
+    <string name="museum_story">Pada 2023, setiap pengguna Voishy membaca pidato ini untuk melawan rasa malu berbicara. Ponsel hanya menebak kata-katanya. Sekarang Anda bisa melatihnya kalimat demi kalimat.</string>
+    <string name="listen">Dengar</string>
+    <string name="close">Tutup</string>
     <string name="last_score">Terakhir %1$s (beta)</string>
     <string name="films_title">Mau tonton apa?</string>
     <string name="add_entry">Tambah catatan</string>
