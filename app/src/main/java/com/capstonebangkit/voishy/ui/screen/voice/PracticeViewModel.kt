@@ -7,6 +7,7 @@ import com.capstonebangkit.voishy.data.ArticleSource
 import com.capstonebangkit.voishy.data.Days
 import com.capstonebangkit.voishy.data.HardWord
 import com.capstonebangkit.voishy.data.Journal
+import com.capstonebangkit.voishy.data.Kind
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Meanings
 import com.capstonebangkit.voishy.data.ReadSentence
@@ -144,8 +145,8 @@ class PracticeViewModel @Inject constructor(
 
             is Loaded.Ready -> {
                 hard = text.value.hard
-                passage = text.value.sentences
-                Loaded.Ready(passage.map { it.text })
+                if (text.value.kind != Kind.THEME) passage = text.value.sentences
+                Loaded.Ready(text.value.sentences.map { it.text })
             }
         }
     }

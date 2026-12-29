@@ -147,6 +147,10 @@ private fun Screens(navController: NavHostController, offline: Boolean, example:
                         }
                     },
                     onExample = { state.sentence?.let(example::say) },
+                    onAnother = {
+                        example.stop()
+                        model.another()
+                    },
                     onAgain = { navController.open(Screen.Record.of(it)) },
                     onArticle = { navController.openTab(Screen.Articles) },
                     onFilm = { navController.openTab(Screen.Films) }

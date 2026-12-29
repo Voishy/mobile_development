@@ -21,16 +21,21 @@ data class Film(
     val place: Int
 )
 
-/** The museum shows the speech of the app of 2023. */
-enum class Kind { ARTICLE, MUSEUM }
+/** The museum shows the speech of the app of 2023. A theme has everyday sentences. */
+enum class Kind { ARTICLE, MUSEUM, THEME }
 
+/** Whose words and situations a theme has. */
+enum class Region { US, UK, AUS }
+
+/** Without a [region] it is for all of them. */
 @Entity
 data class Article(
     @PrimaryKey val id: Int,
     val title: String,
     val level: String,
     val place: Int,
-    val kind: Kind = Kind.ARTICLE
+    val kind: Kind = Kind.ARTICLE,
+    val region: Region? = null
 )
 
 /** The first [number] of an article is 0, and it counts through all paragraphs. */
@@ -52,8 +57,20 @@ abstract class ContentDao {
     @Query("SELECT * FROM Film ORDER BY place")
     abstract suspend fun films(): List<Film>
 
-    @Query("SELECT * FROM Article ORDER BY place")
+    /** With the museum, without the themes. */
+    @Query("SELECT * FROM Article WHERE kind != 'THEME' ORDER BY place")
     abstract suspend fun articles(): List<Article>
+
+    /** Those of the [region] and those of all. */
+    @Query(
+        "SELECT * FROM Article WHERE kind = 'THEME' AND (region IS NULL OR region = :region) " +
+            "ORDER BY place"
+    )
+    abstract suspend fun themes(region: Region): List<Article>
+
+    /** Of any kind. */
+    @Query("SELECT * FROM Article WHERE id = :id")
+    abstract suspend fun article(id: Int): Article?
 
     @Query("SELECT * FROM Sentence WHERE article = :article ORDER BY number")
     abstract suspend fun sentences(article: Int): List<Sentence>
@@ -71,16 +88,18 @@ abstract class ContentDao {
         save(copied)
     }
 
+    /** The [themes] or the others: each has its own file. */
     @Transaction
     open suspend fun replaceArticles(
         copied: CopiedFile,
+        themes: Boolean,
         articles: List<Article>,
         sentences: List<Sentence>,
         hard: List<HardWord>
     ) {
-        deleteHard()
-        deleteSentences()
-        deleteArticles()
+        deleteHard(themes)
+        deleteSentences(themes)
+        deleteArticles(themes)
         addArticles(articles)
         addSentences(sentences)
         addHard(hard)
@@ -90,14 +109,20 @@ abstract class ContentDao {
     @Query("DELETE FROM Film")
     protected abstract suspend fun deleteFilms()
 
-    @Query("DELETE FROM Article")
-    protected abstract suspend fun deleteArticles()
+    @Query("DELETE FROM Article WHERE (kind = 'THEME') = :themes")
+    protected abstract suspend fun deleteArticles(themes: Boolean)
 
-    @Query("DELETE FROM Sentence")
-    protected abstract suspend fun deleteSentences()
+    @Query(
+        "DELETE FROM Sentence WHERE article IN " +
+            "(SELECT id FROM Article WHERE (kind = 'THEME') = :themes)"
+    )
+    protected abstract suspend fun deleteSentences(themes: Boolean)
 
-    @Query("DELETE FROM HardWord")
-    protected abstract suspend fun deleteHard()
+    @Query(
+        "DELETE FROM HardWord WHERE article IN " +
+            "(SELECT id FROM Article WHERE (kind = 'THEME') = :themes)"
+    )
+    protected abstract suspend fun deleteHard(themes: Boolean)
 
     @Insert
     protected abstract suspend fun addFilms(films: List<Film>)

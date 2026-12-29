@@ -1,6 +1,7 @@
 package com.capstonebangkit.voishy.ui.screen.home
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -11,6 +12,7 @@ import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,6 +27,7 @@ class HomeScreenTest {
     private val tapped = mutableListOf<String>()
     private val full = HomeState(
         "I think the weather is nice today",
+        theme = "Small talk",
         article = "Speaking up in class",
         film = "Arrival",
         week = listOf(2, 0, 3, 1, 0, 5, 1),
@@ -38,6 +41,7 @@ class HomeScreenTest {
                 state,
                 onRecord = { tapped += "record" },
                 onExample = { tapped += "example" },
+                onAnother = { tapped += "another" },
                 onAgain = { tapped += "${it.article}.${it.number}" },
                 onArticle = { tapped += "article" },
                 onFilm = { tapped += "film" }
@@ -68,13 +72,22 @@ class HomeScreenTest {
         compose.onNodeWithText("Server belum tersedia.").assertIsDisplayed()
         compose.onNodeWithText("Rekam").assertDoesNotExist()
         compose.onNodeWithText("Contoh").assertDoesNotExist()
+        compose.onNodeWithText("Kalimat lain").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the theme stands above its sentence`() {
+        show()
+        val theme = compose.onNodeWithText("Small talk").getUnclippedBoundsInRoot()
+        val sentence = compose.onNodeWithText("I think the weather is nice today")
+        assertTrue(theme.bottom <= sentence.getUnclippedBoundsInRoot().top)
     }
 
     private fun reachesAll() {
         show()
-        val names = listOf("Rekam", "Contoh", "bread", "think")
+        val names = listOf("Rekam", "Contoh", "Kalimat lain", "bread", "think")
         names.forEach(::tap)
-        assertEquals(listOf("record", "example", "1.0", "2.3"), tapped)
+        assertEquals(listOf("record", "example", "another", "1.0", "2.3"), tapped)
     }
 
     @Test

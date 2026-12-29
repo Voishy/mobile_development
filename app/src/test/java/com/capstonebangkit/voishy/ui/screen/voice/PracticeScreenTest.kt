@@ -19,6 +19,7 @@ import com.capstonebangkit.voishy.data.Days
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Meanings
 import com.capstonebangkit.voishy.data.Now
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.ReportSource
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
@@ -86,6 +87,7 @@ class PracticeScreenTest {
     }
     private val articles = object : ArticleSource {
         override suspend fun all() = Loaded.Ready(emptyList<Article>())
+        override suspend fun themes(region: Region) = all()
         override suspend fun one(id: Int) = Loaded.Not(Trouble.GONE)
     }
     private val report = object : ReportSource {

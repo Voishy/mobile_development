@@ -31,6 +31,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.capstonebangkit.voishy.data.LocalReport
 import com.capstonebangkit.voishy.data.Now
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
 import com.capstonebangkit.voishy.recording.RATE
@@ -123,7 +124,7 @@ class VoishyAppTest {
             SentenceRef(11, 0),
             Attempt.Scored(3.0, listOf(WordScore("coffee", 0, 6, 3.0, true, emptyList())))
         )
-        val sentences = database.content().articles().flatMap {
+        val sentences = database.content().themes(Region.US).flatMap {
             database.content().sentences(it.id)
         }
         database.close()
@@ -316,10 +317,10 @@ class VoishyAppTest {
     fun `a sentence is read, scored and followed by the next`() {
         skip()
         compose.onNodeWithText("Rekam").performClick()
-        see("Latihan 1 dari 5")
+        see("Latihan 1 dari")
         read()
         compose.onNodeWithText("Berikutnya").performClick()
-        see("Latihan 2 dari 5")
+        see("Latihan 2 dari")
         back()
         see("Mau latihan apa?")
         compose.onNodeWithText("Mau latihan apa?").assertIsDisplayed()

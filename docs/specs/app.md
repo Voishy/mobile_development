@@ -86,7 +86,7 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 
 **First start.** Four screens, each can be skipped: welcome; how it works, with the advice to read in a quiet place; the microphone permission with its reason; one real sentence, "Nice to meet you." The published online APK has no server and leaves the fourth out. They are shown once. The offline build loads the model meanwhile. Without the permission everything else works, and Rekam asks again. If Android no longer asks, the button opens the app's settings.
 
-**Latihan (home).** The sentence of today and one button, Rekam. A session has the first five sentences of today's article. Today's article is number `day since 1970 modulo number of articles`. Below it: **Contoh**, **Minggu ini** and **Latih lagi**.
+**Latihan (home).** An everyday sentence below the title of its theme, with **Rekam** and **Contoh**. The theme of today is number `day since 1970 modulo number of themes`. **Kalimat lain** gives the next sentence, and after the last one the first of the next theme. The chosen sentence stays for the day. Rekam goes on to the end of the theme. The sentences are not from the articles, and a theme is never listed as an article or as finished. Below it: **Minggu ini** and **Latih lagi**. The online build takes the sentences from the articles of the server.
 
 **Contoh** reads the sentence aloud with the English voice of the phone, before or after a recording. The app only uses a voice that is installed and needs no network. Without one, the button opens Android's voice settings and says why. The example is a help, not the measure for the score.
 

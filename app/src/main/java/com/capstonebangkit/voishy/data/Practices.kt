@@ -55,7 +55,7 @@ abstract class PracticeDao {
     abstract suspend fun weakWords(): List<WeakWord>
 
     @Query(
-        "SELECT id FROM Article WHERE NOT EXISTS (SELECT 1 FROM Sentence " +
+        "SELECT id FROM Article WHERE kind != 'THEME' AND NOT EXISTS (SELECT 1 FROM Sentence " +
             "WHERE Sentence.article = Article.id AND NOT EXISTS (SELECT 1 FROM Practice " +
             "WHERE Practice.article = Article.id AND Practice.sentence = Sentence.text))"
     )

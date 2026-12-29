@@ -4,7 +4,7 @@
     <string name="language">id</string>
     <string name="tab_practice">Latihan</string>
     <string name="home_title">Mau latihan apa?</string>
-    <string name="home_sentence">Kalimat hari ini</string>
+    <string name="another_sentence">Kalimat lain</string>
     <string name="example">Contoh</string>
     <string name="no_voice">Ponsel ini belum punya suara bahasa Inggris yang bisa dipakai tanpa internet. Pasang dulu di pengaturan suara.</string>
     <string name="open_settings">Buka pengaturan</string>

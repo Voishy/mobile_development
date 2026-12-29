@@ -11,10 +11,12 @@ import com.capstonebangkit.voishy.data.ArticleText
 import com.capstonebangkit.voishy.data.Days
 import com.capstonebangkit.voishy.data.Entry
 import com.capstonebangkit.voishy.data.HardWord
+import com.capstonebangkit.voishy.data.Kind
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Meanings
 import com.capstonebangkit.voishy.data.Now
 import com.capstonebangkit.voishy.data.ReadSentence
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.Report
 import com.capstonebangkit.voishy.data.ReportSource
 import com.capstonebangkit.voishy.data.SentenceRef
@@ -64,12 +66,14 @@ class PracticeViewModelTest {
     private val journal = database.journal()
     private val days = Days(database, Now())
 
+    private var kind = Kind.ARTICLE
     private val articles = object : ArticleSource {
         override suspend fun all() = Loaded.Ready(emptyList<Article>())
+        override suspend fun themes(region: Region) = all()
         override suspend fun one(id: Int): Loaded<ArticleText> = if (id == 7) {
             val texts = listOf("One.", "Two.", "Three.").map { ReadSentence(it, null) }
             val hard = listOf(HardWord(7, "answer", "menjawab", "Di sini kata kerja."))
-            Loaded.Ready(ArticleText("A", "A1", texts, 0, hard = hard))
+            Loaded.Ready(ArticleText("A", "A1", texts, 0, kind, hard))
         } else {
             Loaded.Not(Trouble.GONE)
         }
@@ -392,6 +396,16 @@ class PracticeViewModelTest {
         assertEquals("Nice to meet you.", first.now.sentence)
         until { remembered.isNotEmpty() }
         assertEquals(listOf(null), remembered.toList())
+    }
+
+    @Test
+    fun `only an article is shown as a text`() = runBlocking {
+        kind = Kind.THEME
+        val model = article(number = 1)
+        model.start()
+        model.recording()
+        assertEquals("Two.", model.now.sentence)
+        assertEquals(emptyList<ReadSentence>(), model.now.passage)
     }
 
     private suspend fun review(text: String): PracticeViewModel {

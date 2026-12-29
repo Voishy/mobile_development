@@ -1,10 +1,9 @@
 {
   "version": 1,
-  "articles": [
+  "themes": [
     {
-      "id": 1,
+      "id": 101,
       "title": "Asking for help",
-      "level": "A1",
       "sentences": [
         "Excuse me, can you help me?",
         "I cannot find the bus stop.",
@@ -15,9 +14,8 @@
       ]
     },
     {
-      "id": 2,
+      "id": 102,
       "title": "At the coffee shop",
-      "level": "A1",
       "sentences": [
         "Good morning, I would like a cup of coffee.",
         "Can I have it with milk, please?",
@@ -28,9 +26,8 @@
       ]
     },
     {
-      "id": 3,
+      "id": 103,
       "title": "Small talk",
-      "level": "A2",
       "sentences": [
         "I met my neighbor in the elevator this morning.",
         "Usually I look at my phone and say nothing.",
@@ -41,9 +38,8 @@
       ]
     },
     {
-      "id": 4,
+      "id": 104,
       "title": "The phone call",
-      "level": "A2",
       "sentences": [
         "I was afraid of phone calls.",
         "My hands were cold, and my voice was very quiet.",
@@ -54,9 +50,8 @@
       ]
     },
     {
-      "id": 5,
+      "id": 105,
       "title": "Speaking up in class",
-      "level": "B1",
       "sentences": [
         "My teacher asked a question, but nobody answered.",
         "I knew the answer, but my heart was beating fast.",
@@ -68,9 +63,8 @@
       ]
     },
     {
-      "id": 6,
+      "id": 106,
       "title": "Saying no to a friend",
-      "level": "B1",
       "sentences": [
         "My friend often borrows money and forgets to return it.",
         "Last week he asked me again.",
@@ -82,9 +76,8 @@
       ]
     },
     {
-      "id": 7,
+      "id": 107,
       "title": "The first job interview",
-      "level": "B2",
       "sentences": [
         "The night before my interview, I practiced in front of a mirror.",
         "I described my strengths until the words felt natural.",
@@ -96,9 +89,8 @@
       ]
     },
     {
-      "id": 8,
+      "id": 108,
       "title": "Disagreeing in a meeting",
-      "level": "B2",
       "sentences": [
         "Everyone in the meeting seemed to agree with the plan.",
         "I had noticed a problem, although I was the youngest person there.",

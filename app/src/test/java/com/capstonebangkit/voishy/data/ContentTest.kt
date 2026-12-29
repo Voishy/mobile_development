@@ -125,6 +125,49 @@ class ContentTest {
         assertOnly(2, "Two.")
     }
 
+    private fun themes(version: Int, vararg themes: Pair<Int, String>) {
+        files["themes.json"] = themes.joinToString(
+            prefix = """{"version": $version, "themes": [""",
+            postfix = "]}"
+        ) { (id, sentence) -> """{"id": $id, "title": "S$id", "sentences": ["$sentence"]}""" }
+    }
+
+    private suspend fun assertThemes(id: Int, sentence: String) {
+        assertEquals(
+            listOf(Article(id, "S$id", "", 0, Kind.THEME)),
+            database.content().themes(Region.US)
+        )
+        val sentences = (4..6).flatMap { database.content().sentences(it) }
+        assertEquals(listOf(Sentence(id, 0, sentence)), sentences)
+    }
+
+    @Test
+    fun `new articles leave the themes alone, and the other way round`() = runBlocking {
+        articles(1, 1 to "One.")
+        themes(1, 4 to "Four.")
+        content.refresh()
+        articles(2, 2 to "Two.")
+        content.refresh()
+        assertOnly(2, "Two.")
+        assertThemes(4, "Four.")
+        themes(2, 5 to "Five.")
+        content.refresh()
+        assertOnly(2, "Two.")
+        assertThemes(5, "Five.")
+    }
+
+    @Test
+    fun `a region has its own themes and those of all`() = runBlocking {
+        files["themes.json"] = """{"version": 1, "themes": [
+            {"id": 4, "title": "All", "sentences": ["A."]},
+            {"id": 5, "title": "British", "region": "UK", "sentences": ["B."]},
+            {"id": 6, "title": "American", "region": "US", "sentences": ["C."]}]}"""
+        content.refresh()
+        assertEquals(listOf(4, 5), database.content().themes(Region.UK).map { it.id })
+        assertEquals(listOf(4, 6), database.content().themes(Region.US).map { it.id })
+        assertEquals(listOf(4), database.content().themes(Region.AUS).map { it.id })
+    }
+
     @Test
     fun `sentences are counted through all paragraphs`() = runBlocking {
         files["articles.json"] = """{"version": 1, "articles": [{"id": 1, "title": "T",

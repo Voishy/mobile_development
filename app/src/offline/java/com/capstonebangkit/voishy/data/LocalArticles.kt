@@ -8,9 +8,13 @@ class LocalArticles @Inject constructor(
     private val database: VoishyDatabase,
     private val content: Content
 ) : ArticleSource {
-    override suspend fun all(): Loaded<List<Article>> {
+    override suspend fun all() = found { articles() }
+
+    override suspend fun themes(region: Region) = found { themes(region) }
+
+    private suspend fun found(read: suspend ContentDao.() -> List<Article>): Loaded<List<Article>> {
         content.ready()
-        val articles = database.content().articles()
+        val articles = database.content().read()
         return if (articles.isEmpty()) {
             Loaded.Not(Trouble.GENERAL)
         } else {
@@ -20,8 +24,7 @@ class LocalArticles @Inject constructor(
 
     override suspend fun one(id: Int): Loaded<ArticleText> {
         content.ready()
-        val article = database.content().articles().firstOrNull { it.id == id }
-            ?: return Loaded.Not(Trouble.GONE)
+        val article = database.content().article(id) ?: return Loaded.Not(Trouble.GONE)
         return Loaded.Ready(
             ArticleText(
                 article.title,

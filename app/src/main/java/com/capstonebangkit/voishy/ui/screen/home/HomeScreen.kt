@@ -37,6 +37,7 @@ import com.capstonebangkit.voishy.components.Landscape
 import com.capstonebangkit.voishy.components.ListRow
 import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
+import com.capstonebangkit.voishy.components.QuietButton
 import com.capstonebangkit.voishy.components.SecondButton
 import com.capstonebangkit.voishy.components.SentenceText
 import com.capstonebangkit.voishy.components.Window
@@ -53,12 +54,13 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 
 /**
- * Without a [sentence], [trouble] says why. [week] has the practices of seven days, [today] last.
- * [again] are the weakest words, each with a sentence. A session starts at [first] and has so
- * many [sentences].
+ * Without a [sentence], [trouble] says why. [first] is its place in the [theme], which has so many
+ * [sentences]. [week] has the practices of seven days, [today] last. [again] are the weakest
+ * words, each with a sentence.
  */
 data class HomeState(
     val sentence: String?,
+    val theme: String?,
     val article: String?,
     val film: String?,
     val week: List<Int>,
@@ -74,11 +76,17 @@ fun HomeScreen(
     state: HomeState,
     onRecord: () -> Unit,
     onExample: () -> Unit,
+    onAnother: () -> Unit,
     onAgain: (SentenceRef) -> Unit,
     onArticle: () -> Unit,
     onFilm: () -> Unit
 ) {
-    val buttons = @Composable { if (state.sentence != null) Buttons(onExample, onRecord) }
+    val buttons = @Composable {
+        if (state.sentence != null) {
+            Buttons(onExample, onRecord)
+            QuietButton(stringResource(R.string.another_sentence), onAnother)
+        }
+    }
     val practice = @Composable {
         Week(state.week, state.today)
         Again(state.again, onAgain)
@@ -140,7 +148,7 @@ private fun Scene(ground: Int) = Box {
 private fun Sentence(state: HomeState) {
     if (state.sentence != null) {
         Text(
-            stringResource(R.string.home_sentence),
+            english(state.theme.orEmpty()),
             color = Voishy.colors.soft,
             style = Voishy.type.small
         )
