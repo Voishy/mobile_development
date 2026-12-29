@@ -19,11 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.ui.theme.Voishy
 
-/** The [header] on top, the content in the middle and the buttons of [footer] always in view. */
+/** The [header] on top, the content in the middle, [below] under it and the buttons of [footer] always in view. */
 @Composable
 fun Page(
     header: @Composable ColumnScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
+    below: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) = Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
     BoxWithConstraints(Modifier.weight(1f)) {
@@ -34,7 +35,7 @@ fun Page(
         ) {
             Column(content = header)
             Column(Modifier.padding(vertical = 24.dp), content = content)
-            Column {}
+            Column(content = below)
         }
     }
     footer()

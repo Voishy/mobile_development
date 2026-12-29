@@ -1,62 +1,64 @@
 package com.capstonebangkit.voishy.ui.screen.voice
 
-import android.speech.SpeechRecognizer
-import android.util.Log
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.capstonebangkit.voishy.DataStoreManager
-import com.capstonebangkit.voishy.components.SectionText
+import com.capstonebangkit.voishy.R
+import com.capstonebangkit.voishy.components.MainButton
+import com.capstonebangkit.voishy.components.Page
+import com.capstonebangkit.voishy.components.SecondButton
+import com.capstonebangkit.voishy.components.SentenceText
+import com.capstonebangkit.voishy.scoring.Attempt
+import com.capstonebangkit.voishy.ui.theme.Voishy
+import java.util.Locale
+
+/** [ownText]: the user wrote the sentence and can change it. */
+data class ResultState(val sentence: String, val attempt: Attempt, val ownText: Boolean = false)
 
 @Composable
-fun ResultScreen(navigateBack: () -> Unit) {
-    val context = LocalContext.current
-
-    // Here you collect the latest values of correct and missed words from DataStore
-    val correctWords = DataStoreManager.readCorrectWords(context).collectAsState(initial = "").value
-    val missedWords = DataStoreManager.readMissedWords(context).collectAsState(initial = "").value
-
-    Column(
-        modifier = Modifier
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp)
-            .fillMaxSize()
-    ) {
-        Column(modifier = Modifier.padding(vertical = 16.dp, horizontal = 32.dp)) {
-            SectionText(
-                title = "Results",
-                description = "Here's your results",
-                color = Color.Unspecified,
-                type = "large"
-            )
-            SectionText(
-                title = "Correct Words",
-                description = "$correctWords",
-                color = Color.Unspecified,
-                type = "medium"
-            )
-            SectionText(
-                title = "Missed Words",
-                description = "$missedWords",
-                color = Color.Unspecified,
-                type = "medium"
-            )
+fun ResultScreen(state: ResultState, onAgain: () -> Unit, onNext: () -> Unit) {
+    val scored = state.attempt as? Attempt.Scored
+    val weak = scored?.words.orEmpty().filter { it.needsPractice }
+    Page(
+        header = {
+            if (scored != null) {
+                val language = Locale.forLanguageTag(stringResource(R.string.language))
+                Text(stringResource(R.string.result))
+                Text("%.1f".format(language, scored.score), style = Voishy.type.score)
+            }
+        },
+        footer = {
+            MainButton(stringResource(R.string.again), onAgain)
+            SecondButton(stringResource(R.string.next_sentence), onNext)
         }
+    ) {
+        SentenceText(state.sentence, marked = weak.map { it.start until it.end })
+        Text(
+            when (val attempt = state.attempt) {
+                is Attempt.Scored -> if (weak.isEmpty()) {
+                    stringResource(R.string.nothing_marked)
+                } else {
+                    stringResource(
+                        R.string.practise_again,
+                        weak.map { it.text }.distinct().joinToString()
+                    )
+                }
+
+                Attempt.Unclear -> stringResource(R.string.unclear)
+
+                Attempt.TooLong -> stringResource(
+                    if (state.ownText) R.string.too_long_own else R.string.too_long
+                )
+
+                is Attempt.UnknownWords ->
+                    stringResource(R.string.unknown_words, attempt.words.joinToString())
+
+                is Attempt.Failed -> stringResource(attempt.why.text)
+            },
+            Modifier.padding(top = 20.dp)
+        )
     }
 }

@@ -1,7 +1,6 @@
 package com.capstonebangkit.voishy.ui.screen
 
 import android.content.Context
-import android.speech.SpeechRecognizer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.capstonebangkit.voishy.data.ArticleRepository
@@ -12,7 +11,6 @@ import com.capstonebangkit.voishy.ui.screen.detail.article.ArticleViewModel
 import com.capstonebangkit.voishy.ui.screen.detail.movie.MovieViewModel
 import com.capstonebangkit.voishy.ui.screen.home.HomeViewModel
 import com.capstonebangkit.voishy.ui.screen.materials.MaterialsViewModel
-import com.capstonebangkit.voishy.ui.screen.voice.VoiceViewModel
 
 class ViewModelFactory private constructor(
     private val repository: Repository?,
@@ -33,9 +31,6 @@ class ViewModelFactory private constructor(
         if (modelClass.isAssignableFrom(ArticleViewModel::class.java)) {
             return ArticleViewModel(articleRepository!!) as T
         }
-//        if (modelClass.isAssignableFrom(VoiceViewModel::class.java)) {
-//            val ctx = context ?: throw IllegalStateException("Context must be provided for VoiceViewModel")
-//            return VoiceViewModel(speechRecognizer = SpeechRecognizer.createSpeechRecognizer(ctx), context = context) as T
 //        }
         throw IllegalArgumentException("Unknown ViewModel class: " + modelClass.name)
     }
