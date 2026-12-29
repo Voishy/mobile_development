@@ -294,9 +294,9 @@ Tables `Practice(id, at, score, article?, sentence?)`, where `sentence` is the t
 
 ### Task 9: From text and numbers to sounds
 
-**Files:** Create `offline/scoring/{Dictionary,Alignment,PhoneModel}.kt`. Test `testOffline/.../{DictionaryTest,AlignmentTest}.kt` with `align-cases.json` copied from `voishy-check.json`.
+**Files:** Create `offline/scoring/{Dictionary,Aligned,PhoneModel}.kt`. Test `testOffline/.../{DictionaryTest,AlignmentTest}.kt` with a copy of `voishy-check.json` in `testOffline/resources`.
 
-**Interfaces:** Produces `class Dictionary(lines: Sequence<String>) { fun sounds(word: String): List<String>? }`, `class Aligned(val spans: List<IntRange>, val doubt: Array<FloatArray>)`, `fun align(logProbs: Array<FloatArray>, targets: IntArray, blank: Int = 0): Aligned?`, and `PhoneModel`, which reads `voishy-phone.json`.
+**Interfaces:** Produces `class Dictionary(lines: Sequence<String>) { fun sounds(word: String): List<String>? }`, `class Aligned(val spans: List<IntRange>, val doubt: List<FloatArray>)`, `fun align(logProbs: Array<FloatArray>, targets: IntArray): Aligned?`, and `PhoneModel`, which reads `voishy-phone.json` and gives `flagAt`, `refuseBelow` and the `SoundPlace` of each sound.
 
 - [ ] **Step 1: Failing tests:** the five cases give the same spans, and doubt within 1e-4; `null` with too few rows; "weather" gives `W EH1 DH ER0`; the sentence of `voishy-check.json` gives exactly its `sounds` (exact name first, then without the digit); "Let’s" is found; "blorpt" gives `null`.
 - [ ] **Step 2:** Run. Expected: FAIL.
