@@ -5,6 +5,8 @@
     <string name="home_title">What do you want to practise?</string>
     <string name="home_sentence">Sentence of today</string>
     <string name="example">Example</string>
+    <string name="no_voice">This phone has no English voice yet that works without internet. Install one in the voice settings first.</string>
+    <string name="open_settings">Open settings</string>
     <string name="this_week">This week</string>
     <string name="weak_words">Practise again</string>
     <string name="day_empty">%1$s, no practice</string>

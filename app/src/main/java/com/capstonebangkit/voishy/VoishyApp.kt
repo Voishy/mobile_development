@@ -1,5 +1,8 @@
 package com.capstonebangkit.voishy
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
@@ -45,6 +49,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.capstonebangkit.voishy.components.Ask
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.Window
 import com.capstonebangkit.voishy.components.window
@@ -52,6 +57,7 @@ import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.navigation.NavItem
 import com.capstonebangkit.voishy.navigation.Screen
+import com.capstonebangkit.voishy.recording.ExampleVoice
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleScreen
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleViewModel
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesScreen
@@ -86,7 +92,10 @@ private val TABS = listOf(
 )
 
 @Composable
-fun VoishyApp(onboarding: OnboardingViewModel = hiltViewModel()) {
+fun VoishyApp(
+    onboarding: OnboardingViewModel = hiltViewModel(),
+    example: ExampleVoice = hiltViewModel()
+) {
     val offline = BuildConfig.FLAVOR == "offline"
     val done = onboarding.done.collectAsStateWithLifecycle().value
     var firstTry by rememberSaveable { mutableStateOf(false) }
@@ -95,6 +104,10 @@ fun VoishyApp(onboarding: OnboardingViewModel = hiltViewModel()) {
 
     val tabs = done == true && TABS.any { it.screen.route == route }
     val atBottom = window() == Window.NARROW
+
+    // Another screen, and above all the microphone, does not hear the example.
+    LaunchedEffect(route) { example.stop() }
+    if (example.missing.collectAsStateWithLifecycle().value) NoVoice(example::close)
 
     Surface(
         Modifier.fillMaxSize(),
@@ -114,7 +127,7 @@ fun VoishyApp(onboarding: OnboardingViewModel = hiltViewModel()) {
                     onLeave = onboarding::leave
                 )
             } else if (done == true) {
-                Screens(navController, offline)
+                Screens(navController, offline, example::say)
                 LaunchedEffect(Unit) {
                     if (firstTry) navController.navigate(Screen.Record.of(SentenceRef(0, 0)))
                     firstTry = false
@@ -125,50 +138,56 @@ fun VoishyApp(onboarding: OnboardingViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun Screens(navController: NavHostController, offline: Boolean) =
-    NavHost(navController, startDestination = Screen.Home.route) {
-        composable(Screen.Home.route) {
-            val model = hiltViewModel<HomeViewModel>()
-            OnView(model::load)
-            model.state.collectAsStateWithLifecycle().value?.let { state ->
-                HomeScreen(
-                    state,
-                    onRecord = {
-                        state.first?.let {
-                            navController.open(Screen.Record.of(it, state.sentences))
-                        }
-                    },
-                    onExample = {},
-                    onAgain = { navController.open(Screen.Record.of(it)) },
-                    onArticle = { navController.openTab(Screen.Articles) },
-                    onFilm = { navController.openTab(Screen.Films) }
-                )
-            }
-        }
-        practice(navController)
-        articles(navController)
-        films(navController)
-        composable(Screen.Report.route) {
-            val model = hiltViewModel<ReportViewModel>()
-            OnView(model::load)
-            model.state.collectAsStateWithLifecycle().value?.let { state ->
-                ReportScreen(
-                    state,
-                    onPractise = { navController.openTab(Screen.Home) },
-                    onWord = { navController.open(Screen.Record.of(it)) },
-                    onAbout = { navController.open(Screen.About.route) }
-                )
-            }
-        }
-        composable(Screen.About.route) {
-            val model = hiltViewModel<ReportViewModel>()
-            AboutScreen(offline, onErase = {
-                model.erase { navController.popBackStack(Screen.Home.route, inclusive = false) }
-            })
+private fun Screens(
+    navController: NavHostController,
+    offline: Boolean,
+    onExample: (text: String) -> Unit
+) = NavHost(navController, startDestination = Screen.Home.route) {
+    composable(Screen.Home.route) {
+        val model = hiltViewModel<HomeViewModel>()
+        OnView(model::load)
+        model.state.collectAsStateWithLifecycle().value?.let { state ->
+            HomeScreen(
+                state,
+                onRecord = {
+                    state.first?.let {
+                        navController.open(Screen.Record.of(it, state.sentences))
+                    }
+                },
+                onExample = { state.sentence?.let(onExample) },
+                onAgain = { navController.open(Screen.Record.of(it)) },
+                onArticle = { navController.openTab(Screen.Articles) },
+                onFilm = { navController.openTab(Screen.Films) }
+            )
         }
     }
+    practice(navController, onExample)
+    articles(navController)
+    films(navController)
+    composable(Screen.Report.route) {
+        val model = hiltViewModel<ReportViewModel>()
+        OnView(model::load)
+        model.state.collectAsStateWithLifecycle().value?.let { state ->
+            ReportScreen(
+                state,
+                onPractise = { navController.openTab(Screen.Home) },
+                onWord = { navController.open(Screen.Record.of(it)) },
+                onAbout = { navController.open(Screen.About.route) }
+            )
+        }
+    }
+    composable(Screen.About.route) {
+        val model = hiltViewModel<ReportViewModel>()
+        AboutScreen(offline, onErase = {
+            model.erase { navController.popBackStack(Screen.Home.route, inclusive = false) }
+        })
+    }
+}
 
-private fun NavGraphBuilder.practice(navController: NavHostController) {
+private fun NavGraphBuilder.practice(
+    navController: NavHostController,
+    onExample: (text: String) -> Unit
+) {
     val place = listOf("article", "number", "of").map {
         navArgument(it) { type = NavType.IntType }
     }
@@ -216,7 +235,7 @@ private fun NavGraphBuilder.practice(navController: NavHostController) {
                     meanings = it.meanings,
                     canPlay = true
                 ),
-                onExample = {},
+                onExample = onExample,
                 onYourVoice = {},
                 onAgain = { replace(Screen.Result, Screen.Record.of(here, model.of)) },
                 onNext = {
@@ -293,6 +312,25 @@ private fun NavGraphBuilder.films(navController: NavHostController) {
             )
         }
     }
+}
+
+/** Android's page for voices has no public name, so it can be missing. */
+@Composable
+private fun NoVoice(onClose: () -> Unit) {
+    val context = LocalContext.current
+    Ask(
+        stringResource(R.string.no_voice),
+        stringResource(R.string.open_settings),
+        onYes = {
+            onClose()
+            try {
+                context.startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+            } catch (_: ActivityNotFoundException) {
+                context.startActivity(Intent(Settings.ACTION_SETTINGS))
+            }
+        },
+        onNo = onClose
+    )
 }
 
 /** Loads now and each time the user comes back to the screen. */

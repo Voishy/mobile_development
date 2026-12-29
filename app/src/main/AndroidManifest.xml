@@ -4,6 +4,13 @@
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- For the voice that reads examples. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <!-- The journal stays on this phone: no backup and no copy to another phone. -->
     <application
         android:name=".VoishyApplication"

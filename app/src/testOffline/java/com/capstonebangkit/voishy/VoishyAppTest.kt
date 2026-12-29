@@ -2,6 +2,8 @@ package com.capstonebangkit.voishy
 
 import android.Manifest.permission.RECORD_AUDIO
 import android.content.Context
+import android.speech.tts.TextToSpeech
+import android.speech.tts.Voice
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -27,7 +29,10 @@ import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.WordScore
+import java.util.Locale
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -36,6 +41,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowTextToSpeech
 
 /** The first sentence of "Asking for help". */
 private const val LINE = "Excuse me, can you help me?"
@@ -274,6 +280,42 @@ class VoishyAppTest {
         back()
         see("Mau latihan apa?")
         compose.onNodeWithText("Mau latihan apa?").assertIsDisplayed()
+    }
+
+    /** The phone answers that its engine is there. */
+    private fun startEngine() = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).also {
+        compose.runOnUiThread { it.onInitListener.onInit(TextToSpeech.SUCCESS) }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `an example is heard until the microphone opens`() {
+        ShadowTextToSpeech.addVoice(Voice("us", Locale.US, 300, 300, false, emptySet()))
+        skip()
+        compose.onNodeWithText("Contoh").performClick()
+        val engine = startEngine()
+        compose.onNodeWithText(engine.lastSpokenText).assertIsDisplayed()
+        assertFalse(engine.isStopped)
+        compose.onNodeWithText("Rekam").performClick()
+        see("Selesai")
+        assertTrue(engine.isStopped)
+        compose.onNodeWithText("Selesai").performClick()
+        see("Latih lagi: ")
+        compose.onNodeWithText("Contoh").performScrollTo().performClick()
+        see("Latih lagi: ${engine.lastSpokenText}")
+    }
+
+    @Test
+    fun `without an English voice the settings can be opened`() {
+        skip()
+        compose.onNodeWithText("Contoh").performClick()
+        startEngine()
+        compose.onNodeWithText("Buka pengaturan").performClick()
+        compose.onNodeWithText("Buka pengaturan").assertDoesNotExist()
+        assertEquals(
+            "com.android.settings.TTS_SETTINGS",
+            shadowOf(compose.activity).nextStartedActivity.action
+        )
     }
 
     @Test

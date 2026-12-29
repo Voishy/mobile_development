@@ -6,6 +6,8 @@
     <string name="home_title">Mau latihan apa?</string>
     <string name="home_sentence">Kalimat hari ini</string>
     <string name="example">Contoh</string>
+    <string name="no_voice">Ponsel ini belum punya suara bahasa Inggris yang bisa dipakai tanpa internet. Pasang dulu di pengaturan suara.</string>
+    <string name="open_settings">Buka pengaturan</string>
     <string name="this_week">Minggu ini</string>
     <string name="weak_words">Latih lagi</string>
     <string name="day_empty">%1$s, tidak ada latihan</string>

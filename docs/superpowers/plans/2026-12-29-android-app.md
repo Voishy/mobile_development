@@ -282,10 +282,10 @@ Tables `Practice(id, at, score, article?, sentence?)`, where `sentence` is the t
 
 **Files:** Create `recording/ExampleVoice.kt`; change `AndroidManifest.xml` (`<queries>` with `android.intent.action.TTS_SERVICE`) and the ViewModels of home and result. Test `ExampleVoiceTest.kt`.
 
-**Interfaces:** Produces `interface ExampleVoice { val state: StateFlow<VoiceState>; fun say(text: String); fun stop() }` with `VoiceState { LOADING, READY, MISSING }`.
+**Interfaces:** Produces the ViewModel `ExampleVoice { val missing: StateFlow<Boolean>; fun say(text: String); fun stop(); fun close() }`, one for all screens. The engine starts with the first example. `VoishyApp` stops it when the screen changes.
 
 - [ ] **Step 1: Failing tests.** Of several English voices only one that needs no network and has no `KEY_FEATURE_NOT_INSTALLED` is chosen, US before others; none gives `MISSING`; `say` stops the running example; opening Record stops it, so that the microphone does not hear it; the engine is shut down with the app.
-- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement with `TextToSpeech`. **Step 4:** Expected: PASS. On the vivo: heard in flight mode.
+- [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement with `TextToSpeech`. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Commit `feat(app): read an example aloud`.
 
 ---
@@ -343,7 +343,7 @@ interface Scorer {
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3: Implement.** Map the asset with `openFd` and `FileChannel.map`, and give the buffer to `OrtEnvironment.createSession(ByteBuffer, options)`, so that the file is not copied to storage. If that peaks above 1.5 GB, copy the file once, open it by path, and ask for 400 MB of free space first. 4 threads, `setCPUArenaAllocator(false)`. The offline debug APK had 376 MB before ONNX Runtime, so set `packaging.jniLibs.useLegacyPackaging = true` to compress its library. Doubt columns are multiplied by 0.1, 0.1 and 1. Load after the first screen is shown; close on `onTrimMemory` in the background when nothing runs.
 - [ ] **Step 4:** Unit tests, then `./gradlew connectedOfflineDebugAndroidTest`. Expected: PASS.
-- [ ] **Step 5: Measure on the phone** with a release-like build: 5 s in at most 10 s, peak (`VmHWM`) at most 1.5 GB, APK at most 400 MB. Then Nabiel reads three sentences, one of them wrong on purpose, and the results are written into the pull request. No recording is kept.
+- [ ] **Step 5: Measure on the phone** (moved to Task 13A) with a release-like build: 5 s in at most 10 s, peak (`VmHWM`) at most 1.5 GB, APK at most 400 MB. Then Nabiel reads three sentences, one of them wrong on purpose, and the results are written into the pull request. No recording is kept.
 - [ ] **Step 6:** Commit `feat(scoring): score on the phone`. Reviewer, then ask to push.
 
 ---
@@ -360,7 +360,7 @@ interface Scorer {
 - [ ] **From the review of Task 5:** `ArticlesScreen` and `ReportScreen` need a button to try again (`onRetry`), and the question before "Hapus semua data saya" must name the account on the server.
 - [ ] **Step 1: Failing tests:** an empty `BuildConfig.SERVER` gives `NO_SERVER` without a request; two first requests at once register once; `device_unknown` registers again and repeats once; `invalid_request` at registration switches to a random UUID; `server_busy` repeats after `Retry-After`, at most twice, then `BUSY`; `unknown_words`, `recording_unclear`, `too_many_requests`, `device_blocked`, `not_found`, a 503 without JSON and no connection each give their `Attempt` or `Trouble`; a review is sent without `article` and `sentence`; the WAV header is right for 2 samples; `erase()` with an account but no connection deletes nothing on the phone; without an account it deletes the phone's data and sends nothing; the key never appears in a log line.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement, read timeout 60 s. **Step 4:** Expected: PASS.
-- [ ] **Step 5:** Start the fake server (`compose.fake.yaml`), add two published articles through `manage.py shell`, and use the online build on the phone: register, read an article, see every third word marked, see the report, delete the account. Then stop the containers that this step started.
+- [ ] **Step 5:** Start the fake server (`compose.fake.yaml`), add two published articles through `manage.py shell`, and use the online build on the phone (moved to Task 13A): register, read an article, see every third word marked, see the report, delete the account. Then stop the containers that this step started.
 - [ ] **Step 6:** Commit `feat(app): use the server in the online build`. Ask to push.
 - [ ] **Step 7:** Small pull request in `cloud_computing`: `docs/android.md` points to this app in place of its uncompiled example.
 
@@ -376,9 +376,20 @@ interface Scorer {
 - [ ] **Step 1:** Release builds are shrunk by R8, keep `ai.onnxruntime.**`, and are signed only if the four values `VOISHY_KEYSTORE`, `VOISHY_KEYSTORE_PASSWORD`, `VOISHY_KEY`, `VOISHY_KEY_PASSWORD` are present.
 - [ ] **Step 2:** `.claude/settings.json` stops Claude from writing workflows, so Claude puts the text in the pull request and Nabiel adds the file. `release.yml` on tags `v*`: all tests, both `assemble<Flavor>Release`, `apksigner verify`, SHA-256 sums, and a **draft** pre-release. It fails if the offline APK is above 400 MB or has the `INTERNET` permission.
 - [ ] **Step 3:** `docs/release.md`: Nabiel makes the key with `keytool`, keeps a copy outside the laptop, and enters the four secrets on GitHub himself. Losing the key means that nobody can update the app.
-- [ ] **Step 4:** Install both release builds on the phone, signed with a throwaway key, and go through every screen once, also in flight mode for offline. Expected: no crash, and "Server belum tersedia" in the online build.
+- [ ] **Step 4:** (Moved to Task 13A.) Install both release builds on the phone, signed with a throwaway key, and go through every screen once, also in flight mode for offline. Expected: no crash, and "Server belum tersedia" in the online build.
 - [ ] **Step 5:** Check that no unused file, string or library of 2023 is left. README: what it is, before and after, screenshots, how the score is made, what the beta cannot do, how to build, licences.
 - [ ] **Step 6:** Commit `chore(app): build signed releases`. Ask to push.
+
+### Task 13A: Everything on the phone
+
+Nabiel decided on 2026-12-29 that all checks on the phone come together at the end, before the first release. Uninstall the old app first. Findings are fixed before Task 14.
+
+- [ ] **Task 7 and 8:** films, articles, report and journal with real use; turn the phone; close the app from the background and open it again; TalkBack; large text.
+- [ ] **Task 8A:** an example is heard in flight mode; without an English voice "Buka pengaturan" opens the right page.
+- [ ] **Task 10:** record, cancel, stop at 14 seconds, another app that uses the microphone; the example is quiet before the microphone opens.
+- [ ] **Task 11, Step 5:** speed, memory, size, and three sentences read by Nabiel.
+- [ ] **Task 12, Step 5:** the online build with the fake server on the laptop.
+- [ ] **Task 13, Step 4:** both release builds, every screen once.
 
 ### Task 14: First release
 
