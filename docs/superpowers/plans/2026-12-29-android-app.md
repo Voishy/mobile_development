@@ -225,7 +225,7 @@ Tables `Practice(id, at, score, article?, sentence?)` and `PractisedWord(practic
 
 **Interfaces:** Produces `class Dictionary(lines: Sequence<String>) { fun sounds(word: String): List<String>? }`, `class Aligned(val spans: List<IntRange>, val doubt: Array<FloatArray>)`, `fun align(logProbs: Array<FloatArray>, targets: IntArray, blank: Int = 0): Aligned?`, and `PhoneModel`, which reads `voishy-phone.json`.
 
-- [ ] **Step 1: Failing tests:** the five cases give the same spans, and doubt within 1e-4; `null` with too few rows; "weather" gives `W EH1 DH ER0`; "Let’s" is found; "blorpt" gives `null`.
+- [ ] **Step 1: Failing tests:** the five cases give the same spans, and doubt within 1e-4; `null` with too few rows; "weather" gives `W EH1 DH ER0`; the sentence of `voishy-check.json` gives exactly its `sounds` (exact name first, then without the digit); "Let’s" is found; "blorpt" gives `null`.
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3:** Implement the best CTC path over `2n + 1` states (blank, sound, blank, …) with log values, as `torchaudio.functional.forced_align` does. Doubt per sound: mean of its log value in the span; mean of that minus the best non-blank log value; span length times 0.02.
 - [ ] **Step 4:** Expected: PASS. Commit `feat(scoring): find the sounds in a recording`.
@@ -262,7 +262,7 @@ interface Scorer {
 
 **Interfaces:** Produces `OnnxScorer : Scorer`, a singleton behind one `Mutex`.
 
-- [ ] **Step 1: Failing tests.** Unit, with fake networks: word scores are stretched so that `flag_at` becomes 6 and 10 stays 10; below `refuse_below` gives `Unclear`; an exception or `OutOfMemoryError` while loading gives `FAILED` and `Failed(MODEL)`, and `prepare()` can be called again; two calls run one after the other. On the phone: the artificial sound of `voishy-check.json` gives the total within 0.3 and each word within 0.6 of the file (the processors round differently).
+- [ ] **Step 1: Failing tests.** Unit, with fake networks: word scores are stretched so that `flag_at` becomes 6 and 10 stays 10; below `refuse_below` gives `Unclear`; an exception or `OutOfMemoryError` while loading gives `FAILED` and `Failed(MODEL)`, and `prepare()` can be called again; two calls run one after the other. On the phone: the artificial sound of `voishy-check.json` gives the mean of the first doubt column, before it is multiplied, within 0.3 of `doubt`, the total within 0.3 and each word within 0.6 of the file (the processors round differently).
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3: Implement.** Map the asset with `openFd` and `FileChannel.map`, and give the buffer to `OrtEnvironment.createSession(ByteBuffer, options)`, so that the file is not copied to storage. If that peaks above 1.5 GB, copy the file once, open it by path, and ask for 400 MB of free space first. 4 threads, `setCPUArenaAllocator(false)`. Doubt columns are multiplied by 0.1, 0.1 and 1. Load after the first screen is shown; close on `onTrimMemory` in the background when nothing runs.
 - [ ] **Step 4:** Unit tests, then `./gradlew connectedOfflineDebugAndroidTest`. Expected: PASS.
