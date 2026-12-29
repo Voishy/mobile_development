@@ -29,6 +29,7 @@ android {
         versionCode = 2
         versionName = "2.0.0-alpha1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "SERVER", "\"\"")
     }
 
     // Only the offline build has the articles and the model. More differences come later.
@@ -42,6 +43,8 @@ android {
         create("online") {
             dimension = "mode"
             applicationIdSuffix = ".online"
+            val server = providers.gradleProperty("voishy.server").get()
+            buildConfigField("String", "SERVER", "\"$server\"")
         }
     }
 
@@ -148,6 +151,9 @@ dependencies {
     implementation(libs.navigation.compose)
     implementation(libs.room.runtime)
     "offlineImplementation"(libs.onnxruntime.android)
+    "onlineImplementation"(libs.okhttp)
+    "onlineImplementation"(libs.retrofit)
+    "onlineImplementation"(libs.retrofit.gson)
     ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)
 
@@ -161,6 +167,7 @@ dependencies {
     testImplementation(libs.coroutines.test)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    "testOnlineImplementation"(libs.okhttp.server)
     // The same classes with a library for the laptop, for the test with the real model.
     if (withModel) "testOfflineImplementation"(libs.onnxruntime.laptop)
 }

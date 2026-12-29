@@ -69,16 +69,18 @@ class PracticeViewModelTest {
 
     private val settings = DataModule.settings(context)
     private var kind = Kind.ARTICLE
+    private var trouble: Trouble? = null
     private val articles = object : ArticleSource {
         override suspend fun all() = Loaded.Ready(emptyList<Article>())
         override suspend fun themes(region: Region) = all()
-        override suspend fun one(id: Int): Loaded<ArticleText> = if (id == 7) {
-            val texts = listOf("One.", "Two.", "Three.").map { ReadSentence(it, null) }
-            val hard = listOf(HardWord(7, "answer", "menjawab", "Di sini kata kerja."))
-            Loaded.Ready(ArticleText("A", "A1", texts, 0, kind, hard))
-        } else {
-            Loaded.Not(Trouble.GONE)
-        }
+        override suspend fun one(id: Int): Loaded<ArticleText> =
+            trouble?.let { Loaded.Not(it) } ?: if (id == 7) {
+                val texts = listOf("One.", "Two.", "Three.").map { ReadSentence(it, null) }
+                val hard = listOf(HardWord(7, "answer", "menjawab", "Di sini kata kerja."))
+                Loaded.Ready(ArticleText("A", "A1", texts, 0, kind, hard))
+            } else {
+                Loaded.Not(Trouble.GONE)
+            }
     }
 
     private val remembered = mutableListOf<SentenceRef?>()
@@ -176,6 +178,20 @@ class PracticeViewModelTest {
         runBlocking {
             it.viewModelScope.coroutineContext.job.children.forEach { job -> job.join() }
         }
+    }
+
+    @Test
+    fun `a sentence that did not load is tried again and then recorded`() = runBlocking {
+        trouble = Trouble.NO_CONNECTION
+        val model = article(1)
+        model.start()
+        withTimeout(10_000) { model.state.first { it == Loaded.Not(Trouble.NO_CONNECTION) } }
+        assertEquals(0, opened)
+        trouble = null
+        repeat(2) { model.load() }
+        model.recording()
+        assertEquals("Two.", model.now.sentence)
+        assertEquals(1, opened)
     }
 
     private fun article(number: Int = 0, of: Int = 3) =

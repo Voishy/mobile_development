@@ -45,6 +45,8 @@
     <string name="trouble_microphone">Mikrofon sedang dipakai aplikasi lain atau dimatikan.</string>
     <string name="trouble_model">Model penilai tidak bisa dimuat.</string>
     <string name="trouble_general">Ada yang tidak beres. Coba lagi.</string>
+    <string name="try_again">Coba lagi</string>
+    <string name="loading">Memuat…</string>
     <string name="welcome">Berani bicara bahasa Inggris</string>
     <string name="welcome_text">Baca satu kalimat. Lihat kata mana yang perlu dilatih.</string>
     <string name="go_on">Lanjut</string>
@@ -99,6 +101,9 @@
     <string name="about">Tentang</string>
     <string name="erase">Hapus semua data saya</string>
     <string name="ask_erase">Hapus semua latihan dan catatan film? Data tidak bisa dikembalikan.</string>
+    <string name="ask_erase_account">Hapus semua latihan dan catatan film di ponsel ini, dan akun ponsel ini di server? Data tidak bisa dikembalikan. Salinan cadangan di server hilang setelah 14 hari. Kalau aplikasi dipakai lagi, server membuat akun baru yang kosong.</string>
+    <string name="erasing">Menghapus…</string>
+    <string name="not_erased">Data belum dihapus. %1$s</string>
     <string name="about_can">Voishy menandai kata yang mungkin perlu dilatih. Penilainya masih beta.</string>
     <string name="about_cannot">Beta ini bisa melewatkan kesalahan dan bisa salah menandai. Di tempat ramai skornya kurang bisa dipercaya.</string>
     <string name="about_journal">Catatan film hanya disimpan di ponsel ini.</string>

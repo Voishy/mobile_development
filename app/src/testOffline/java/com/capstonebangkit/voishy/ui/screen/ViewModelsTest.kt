@@ -9,16 +9,20 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.capstonebangkit.voishy.Show
+import com.capstonebangkit.voishy.data.ArticleSource
 import com.capstonebangkit.voishy.data.Content
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.LocalArticles
 import com.capstonebangkit.voishy.data.LocalReport
 import com.capstonebangkit.voishy.data.Now
+import com.capstonebangkit.voishy.data.Region
+import com.capstonebangkit.voishy.data.ReportSource
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
 import com.capstonebangkit.voishy.di.DataModule
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.Trouble
+import com.capstonebangkit.voishy.ui.screen.articles.ArticleViewModel
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesViewModel
 import com.capstonebangkit.voishy.ui.screen.films.Draft
 import com.capstonebangkit.voishy.ui.screen.films.EntryViewModel
@@ -31,6 +35,7 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -93,6 +98,67 @@ class ViewModelsTest {
             state.value()
         }
         assertEquals(listOf("Lost in a new city"), state.finished)
+    }
+
+    /** A server whose answers come when the test says so. */
+    private class Slow :
+        ArticleSource,
+        ReportSource {
+        val answers = Channel<Trouble>()
+        var asked = 0
+        private suspend fun wait(): Loaded.Not {
+            asked++
+            return Loaded.Not(answers.receive())
+        }
+
+        override suspend fun all() = wait()
+        override suspend fun themes(region: Region) = wait()
+        override suspend fun one(id: Int) = wait()
+        override suspend fun report() = wait()
+        override suspend fun remember(from: SentenceRef?, scored: Attempt.Scored) = Unit
+        override suspend fun erase() = answers.receive()
+    }
+
+    /** Loads twice before the first answer, then tries again after a failure. */
+    private suspend fun <T : Any> loads(
+        slow: Slow,
+        load: () -> Unit,
+        state: Flow<T?>,
+        why: (T) -> Trouble?
+    ) {
+        repeat(2) { load() }
+        assertEquals(2, slow.asked)
+        slow.answers.send(Trouble.BUSY)
+        // The first one is cancelled, so nobody takes a second answer.
+        assertEquals(false, slow.answers.trySend(Trouble.GENERAL).isSuccess)
+        assertEquals(Trouble.BUSY, why(state.value()))
+        load()
+        assertEquals(null, state.first()?.let(why))
+        slow.answers.send(Trouble.LIMIT)
+        assertEquals(Trouble.LIMIT, why(state.value()))
+    }
+
+    @Test
+    fun `a new load ends the one before, and a try after a failure shows that it loads`() =
+        runBlocking {
+            val slow = Slow()
+            ArticlesViewModel(slow, slow).run { loads(slow, ::load, state) { it.trouble } }
+            slow.asked = 0
+            ReportViewModel(slow, slow).run { loads(slow, ::load, state) { it.trouble } }
+            slow.asked = 0
+            ArticleViewModel(slow, SavedStateHandle(mapOf("id" to 1)))
+                .run { loads(slow, ::load, article) { (it as Loaded.Not).why } }
+        }
+
+    @Test
+    fun `the user hears why nothing was erased`() = runBlocking {
+        val slow = Slow()
+        val model = ReportViewModel(slow, slow)
+        model.erase { error("not erased") }
+        assertEquals(true, model.erasing.value)
+        slow.answers.send(Trouble.NO_CONNECTION)
+        assertEquals(Trouble.NO_CONNECTION, model.notErased.value())
+        assertEquals(false, model.erasing.value)
     }
 
     @Test

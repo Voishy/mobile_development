@@ -61,15 +61,20 @@ fun <T> List<T>.ofDay(day: LocalDate): T? =
 
 /**
  * The first sentence with each of the [words], from the themes of all regions and then the
- * articles. A word that none has is left out.
+ * articles. A word that none has is left out. When a text cannot be loaded the search ends,
+ * because each further try could take ten seconds.
  */
 suspend fun ArticleSource.sentencesWith(words: List<String>): Map<String, SentenceRef> {
     if (words.isEmpty()) return emptyMap()
     val found = mutableMapOf<String, SentenceRef>()
-    val lists = Region.entries.map { themes(it) } + all()
-    for (article in lists.flatMap { (it as? Loaded.Ready)?.value.orEmpty() }.distinct()) {
+    val all = (all() as? Loaded.Ready)?.value ?: return emptyMap()
+    val themes = Region.entries.flatMap { (themes(it) as? Loaded.Ready)?.value.orEmpty() }
+    for (article in (themes + all).distinct()) {
         if (found.size == words.toSet().size) break
-        val text = (one(article.id) as? Loaded.Ready)?.value ?: continue
+        val text = when (val text = one(article.id)) {
+            is Loaded.Ready -> text.value
+            is Loaded.Not -> if (text.why == Trouble.GONE) continue else break
+        }
         text.sentences.forEachIndexed { number, sentence ->
             for (word in findWords(sentence.text)) {
                 if (word.text in words) {

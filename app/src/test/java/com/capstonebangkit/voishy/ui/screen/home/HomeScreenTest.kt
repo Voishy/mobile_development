@@ -47,6 +47,7 @@ class HomeScreenTest {
         VoishyTheme {
             HomeScreen(
                 state,
+                onRetry = { tapped += "retry" },
                 onRecord = { tapped += "record" },
                 onExample = { tapped += "example" },
                 onAnother = { tapped += "another" },
@@ -82,6 +83,26 @@ class HomeScreenTest {
         compose.onNodeWithText("Rekam").assertDoesNotExist()
         compose.onNodeWithText("Contoh").assertDoesNotExist()
         compose.onNodeWithText("Kalimat lain").assertDoesNotExist()
+        // To try again changes nothing.
+        compose.onNodeWithText("Coba lagi").assertDoesNotExist()
+    }
+
+    @Test
+    fun `without a connection the user can try again`() {
+        show(full.copy(sentence = null, trouble = Trouble.NO_CONNECTION))
+        compose.onNodeWithText("Tidak bisa menghubungi server.").assertIsDisplayed()
+        tap("Coba lagi")
+        assertEquals(listOf("retry"), tapped)
+    }
+
+    @Test
+    fun `a slow answer is waited for`() {
+        compose.mainClock.autoAdvance = false
+        show(full.copy(sentence = null))
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Memuat…").assertDoesNotExist()
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithText("Memuat…").assertIsDisplayed()
     }
 
     @Test

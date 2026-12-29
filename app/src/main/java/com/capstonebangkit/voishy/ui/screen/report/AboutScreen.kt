@@ -1,5 +1,6 @@
 package com.capstonebangkit.voishy.ui.screen.report
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -9,19 +10,47 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.R
 import com.capstonebangkit.voishy.components.Ask
 import com.capstonebangkit.voishy.components.Heading
+import com.capstonebangkit.voishy.components.Loading
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.QuietButton
+import com.capstonebangkit.voishy.scoring.Trouble
 
+/**
+ * With an [account] on the server the question names it. [trouble] says why nothing was erased.
+ * The user cannot leave while it is [erasing] and so sees the result.
+ */
 @Composable
-fun AboutScreen(offline: Boolean, onErase: () -> Unit) {
+fun AboutScreen(
+    offline: Boolean,
+    account: Boolean = false,
+    trouble: Trouble? = null,
+    erasing: Boolean = false,
+    onErase: () -> Unit
+) {
+    BackHandler(erasing) {}
     var asks by rememberSaveable { mutableStateOf(false) }
     Page(
         header = { Heading(stringResource(R.string.about)) },
-        below = { QuietButton(stringResource(R.string.erase)) { asks = true } },
+        below = {
+            trouble?.let {
+                Text(
+                    stringResource(R.string.not_erased, stringResource(it.text)),
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
+            if (erasing) {
+                Loading(R.string.erasing)
+            } else {
+                QuietButton(stringResource(R.string.erase)) { asks = true }
+            }
+        },
         centred = false
     ) {
         for (text in listOf(
@@ -39,7 +68,7 @@ fun AboutScreen(offline: Boolean, onErase: () -> Unit) {
     }
     if (asks) {
         Ask(
-            stringResource(R.string.ask_erase),
+            stringResource(if (account) R.string.ask_erase_account else R.string.ask_erase),
             stringResource(R.string.delete),
             onYes = {
                 asks = false

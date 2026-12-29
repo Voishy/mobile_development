@@ -42,7 +42,7 @@ class ArticleScreenTest {
             ArticleTitle(9, "Speech", "", finished = false, place = 2, museum = true)
         )
         compose.setContent {
-            VoishyTheme { ArticlesScreen(ArticlesState(titles)) { opened = it } }
+            VoishyTheme { ArticlesScreen(ArticlesState(titles), {}) { opened = it } }
         }
         compose.onNodeWithText("A1, selesai").assertIsDisplayed()
         compose.onNodeWithText("Museum Voishy").assertExists()
@@ -53,7 +53,7 @@ class ArticleScreenTest {
     @Test
     fun `says why there are no articles`() {
         compose.setContent {
-            VoishyTheme { ArticlesScreen(ArticlesState(emptyList(), Trouble.NO_SERVER)) {} }
+            VoishyTheme { ArticlesScreen(ArticlesState(emptyList(), Trouble.NO_SERVER), {}) {} }
         }
         compose.onNodeWithText("Server belum tersedia.").assertIsDisplayed()
     }

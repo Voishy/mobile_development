@@ -30,6 +30,7 @@ import com.capstonebangkit.voishy.R
 import com.capstonebangkit.voishy.components.Heading
 import com.capstonebangkit.voishy.components.Hills
 import com.capstonebangkit.voishy.components.MainButton
+import com.capstonebangkit.voishy.components.Missing
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.Part
 import com.capstonebangkit.voishy.components.QuietButton
@@ -55,6 +56,7 @@ data class ReportState(
 @Composable
 fun ReportScreen(
     state: ReportState,
+    onRetry: () -> Unit,
     onPractise: () -> Unit,
     onWord: (SentenceRef) -> Unit,
     onAbout: () -> Unit
@@ -76,7 +78,7 @@ fun ReportScreen(
 ) {
     val report = state.report
     if (report == null) {
-        state.trouble?.let { Text(stringResource(it.text)) }
+        state.trouble?.let { Missing(it, onRetry) }
     } else if (report.practices == 0) {
         Text(stringResource(R.string.report_empty), Modifier.padding(bottom = 20.dp))
         MainButton(stringResource(R.string.start_practice), onClick = onPractise)

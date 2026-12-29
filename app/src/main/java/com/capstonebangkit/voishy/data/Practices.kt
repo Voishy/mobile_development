@@ -30,6 +30,8 @@ data class PractisedWord(
     @PrimaryKey(autoGenerate = true) val id: Long = 0
 )
 
+data class PastScore(val sentence: String, val score: Double)
+
 /** [date] counts days since 1970. */
 @Entity
 data class Day(@PrimaryKey val date: Long, val practices: Int)
@@ -67,6 +69,10 @@ abstract class PracticeDao {
             "paragraph FROM Sentence WHERE article = :article ORDER BY number"
     )
     abstract suspend fun lastScores(article: Int): List<ReadSentence>
+
+    /** All that this phone knows, the oldest first. */
+    @Query("SELECT sentence, score FROM Practice WHERE article = :article ORDER BY id")
+    abstract suspend fun scores(article: Int): List<PastScore>
 
     /** Forgets the days before [oldest]. */
     @Transaction

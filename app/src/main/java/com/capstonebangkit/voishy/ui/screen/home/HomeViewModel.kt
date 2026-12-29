@@ -19,6 +19,7 @@ import com.capstonebangkit.voishy.scoring.Trouble
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -49,21 +50,32 @@ class HomeViewModel @Inject constructor(
     /** Quick taps wait for each other. */
     private val turn = Mutex()
 
-    fun load() = change {
+    private var loading: Job? = null
+
+    fun load() {
+        loading?.cancel()
+        _state.value?.takeIf { it.trouble != null }?.let { _state.value = it.copy(trouble = null) }
+        loading = change { today() }
+    }
+
+    private suspend fun today(): HomeState {
         val today = now().toLocalDate()
         if (chosenOn != today) chosen = null
         chosenOn = today
+        val all = articles.all()
         val home = HomeState(
             sentence = null,
             theme = null,
-            article = (articles.all() as? Loaded.Ready)?.value.orEmpty()
+            article = (all as? Loaded.Ready)?.value.orEmpty()
                 .filter { it.kind == Kind.ARTICLE }.ofDay(today)?.title,
             film = content.films().ofDay(today)?.title,
             week = days.week(),
-            again = again(),
+            again = if (all is Loaded.Ready) again() else emptyMap(),
             today = today
         )
-        practice(home, chosen?.let { read(it) } ?: 0)
+        // The themes would fail too, and each try can take ten seconds.
+        if (all is Loaded.Not) return home.copy(trouble = all.why)
+        return practice(home, chosen?.let { read(it) } ?: 0)
     }
 
     /** How many sentences the user has read since then, from the [first] to the last new score. */
@@ -74,21 +86,24 @@ class HomeViewModel @Inject constructor(
     }
 
     /** The next sentence, after the last one the first of the next theme. */
-    fun another() = change { _state.value?.let { practice(it, step = 1) } }
+    fun another() {
+        change { _state.value?.let { practice(it, step = 1) } }
+    }
 
     /** Goes to the first sentence of this [region], so that the user sees the difference. */
-    fun choose(region: Region) = change {
-        if (region == _state.value?.region) return@change null
-        settings.saveRegion(region)
-        val own = (articles.themes(region) as? Loaded.Ready)?.value.orEmpty()
-            .firstOrNull { it.region == region }
-        chosen = own?.let { SentenceRef(it.id, 0) }
-        _state.value?.let { practice(it, step = 0) }
+    fun choose(region: Region) {
+        change {
+            if (region == _state.value?.region) return@change null
+            settings.saveRegion(region)
+            val own = (articles.themes(region) as? Loaded.Ready)?.value.orEmpty()
+                .firstOrNull { it.region == region }
+            chosen = own?.let { SentenceRef(it.id, 0) }
+            _state.value?.let { practice(it, step = 0) }
+        }
     }
 
-    private fun change(new: suspend () -> HomeState?) {
+    private fun change(new: suspend () -> HomeState?) =
         viewModelScope.launch { turn.withLock { new()?.let { _state.value = it } } }
-    }
 
     /** [home] with the sentence that is [step] after the chosen one. */
     private suspend fun practice(home: HomeState, step: Int): HomeState {

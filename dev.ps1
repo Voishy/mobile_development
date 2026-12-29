@@ -21,7 +21,7 @@ if ($phones[0] -notmatch '\tdevice$') {
 }
 
 $flavor = $Mode.Substring(0, 1).ToUpper() + $Mode.Substring(1)
-& "$PSScriptRoot/gradlew.bat" -p $PSScriptRoot "install${flavor}Debug"
+& "$PSScriptRoot/gradlew.bat" -p $PSScriptRoot "install${flavor}Debug" '-Pvoishy.server=http://localhost:8000'
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 $app = 'com.capstonebangkit.voishy'

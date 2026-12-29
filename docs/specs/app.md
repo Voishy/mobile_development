@@ -113,7 +113,7 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 
 **Rapor.** The last 12 weeks with the number of practices and the average, finished articles, and at most ten words with an average below 6. Words count only from articles. The offline build calculates this on the phone, the online build asks the server. Each week is a hill as high as its average, and each weak word has a button to practise it.
 
-**Tentang.** Opened from Rapor: what the beta can and cannot do, privacy, licences, and "Hapus semua data saya". That deletes practices and the journal, and in the online build also the account on the server. If there is an account and the server cannot be reached, nothing is deleted and the app says so. Without an account, as in the published online APK, the data on the phone is deleted.
+**Tentang.** Opened from Rapor: what the beta can and cannot do, privacy, licences, and "Hapus semua data saya". That deletes practices and the journal, and in the online build also the account on the server. If the server cannot be reached, nothing is deleted and the app says so. This is also true without a key on the phone: after a new installation the server still knows the phone. Without a server address, as in the published online APK, the data on the phone is deleted. Who uses the app again after deleting gets a new, empty account, and the question before says so.
 
 ### When something goes wrong
 
@@ -126,7 +126,8 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 | The microphone is used by another app | "Mikrofon sedang dipakai aplikasi lain." |
 | The model cannot be loaded | Says so, with a button to try again. Articles, films and journal still work |
 | Online: no server address (the published APK) | "Server belum tersedia." in Latihan, Artikel, Rapor and at Bacakan. Film and journal still work |
-| Online: no connection | "Tidak bisa menghubungi server.", with a button to try again |
+| Online: no connection | "Tidak bisa menghubungi server.", with a button to try again. A busy server and a reached limit have the button too |
+| Online: the answer takes more than half a second | "Memuat…" |
 | Online: busy, limit reached, blocked | As in [the server's guide](https://github.com/Voishy/cloud_computing/blob/main/docs/android.md), section 6 |
 
 ## Look
@@ -178,7 +179,8 @@ Record and Result never show the tabs. Text lines are at most 640 dp wide. Large
 - **Three seams differ per build:** `Scorer`, `ArticleSource` and `ReportSource`. Everything else is shared.
 - **Static first.** Every screen is a function of a state object. The first version shows fixed sample states and is judged by Nabiel on the phone. Later a ViewModel gives the state, and the screen does not change. So this is real, tested code and not a prototype that is thrown away.
 - Articles and films are JSON files in the APK that are copied into the database at the first start and when their version changes. User tables are never replaced.
-- Only the online build has the internet permission. A debug build may use plain HTTP to `localhost`.
+- Only the online build has the internet permission. A debug build may use plain HTTP to `localhost`. The address of the server is the Gradle property `voishy.server`, empty by default; `./dev.ps1 online` uses the server on the laptop.
+- The online build registers with the number that Android gives this app, and keeps the key in its private storage. The server gives no score for each sentence, so the phone keeps those. The list of articles is asked at most once a minute, and a text once while the app is open.
 - Recordings live in memory only. Android's backup is off, so the journal does not move to a new phone.
 - The scorer handles one recording at a time. It frees the model when Android asks for memory in the background, and loads it again when needed. Loading takes about 4 seconds, shows the same text as scoring, and is not part of the 10 seconds.
 - The model is read from the APK without a copy in storage. The 0.52 GB above was measured with a file path. Read from the APK, ONNX Runtime needs about 0.3 GB more while it loads on a laptop; the phone is measured before the first release. If that needs more than 1.5 GB of memory, it is copied to storage once, and the app then asks for 400 MB of free space.

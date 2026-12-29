@@ -28,7 +28,9 @@ enum class Trouble(@StringRes val text: Int) {
     GONE(R.string.trouble_gone),
     MICROPHONE(R.string.trouble_microphone),
     MODEL(R.string.trouble_model),
-    GENERAL(R.string.trouble_general)
+    GENERAL(R.string.trouble_general);
+
+    val canTryAgain get() = this in setOf(NO_CONNECTION, BUSY, LIMIT, GENERAL)
 }
 
 /** What came out of one recording. */

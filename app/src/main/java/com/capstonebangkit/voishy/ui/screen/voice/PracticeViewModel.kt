@@ -111,8 +111,16 @@ class PracticeViewModel @Inject constructor(
     private val scores = mutableMapOf<Int, Double>()
     private val skipped = mutableSetOf<Int>()
 
+    private var loading: Job? = null
+
     init {
-        viewModelScope.launch {
+        load()
+    }
+
+    fun load() {
+        loading?.cancel()
+        _state.value = null
+        loading = viewModelScope.launch {
             // The scores of a review are gone if Android has closed the app.
             if (entry != null) number = 0
             val found = find()

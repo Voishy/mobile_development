@@ -8,6 +8,7 @@ import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.ReportSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -20,8 +21,12 @@ class ArticlesViewModel @Inject constructor(
     private val _state = MutableStateFlow<ArticlesState?>(null)
     val state: StateFlow<ArticlesState?> = _state
 
+    private var loading: Job? = null
+
     fun load() {
-        viewModelScope.launch {
+        loading?.cancel()
+        if (_state.value?.trouble != null) _state.value = null
+        loading = viewModelScope.launch {
             _state.value = when (val all = articles.all()) {
                 is Loaded.Not -> ArticlesState(emptyList(), all.why)
 

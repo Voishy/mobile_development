@@ -6,8 +6,10 @@ import com.capstonebangkit.voishy.data.ArticleSource
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.ReportSource
 import com.capstonebangkit.voishy.data.sentencesWith
+import com.capstonebangkit.voishy.scoring.Trouble
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,8 +24,12 @@ class ReportViewModel @Inject constructor(
     private val _state = MutableStateFlow<ReportState?>(null)
     val state: StateFlow<ReportState?> = _state
 
+    private var loading: Job? = null
+
     fun load() {
-        viewModelScope.launch {
+        loading?.cancel()
+        if (_state.value?.trouble != null) _state.value = null
+        loading = viewModelScope.launch {
             _state.value = when (val report = source.report()) {
                 is Loaded.Not -> ReportState(null, trouble = report.why)
 
@@ -37,11 +43,22 @@ class ReportViewModel @Inject constructor(
         }
     }
 
+    private val _notErased = MutableStateFlow<Trouble?>(null)
+
+    /** Why the last try to erase failed. */
+    val notErased: StateFlow<Trouble?> = _notErased
+
+    private val _erasing = MutableStateFlow(false)
+    val erasing: StateFlow<Boolean> = _erasing
+
     fun erase(onDone: () -> Unit) {
+        _notErased.value = null
+        _erasing.value = true
         viewModelScope.launch {
             // Who leaves at once still wants the data gone.
             val trouble = withContext(NonCancellable) { source.erase() }
-            if (trouble == null) onDone()
+            _erasing.value = false
+            if (trouble == null) onDone() else _notErased.value = trouble
         }
     }
 }
