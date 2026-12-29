@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import org.junit.Before
 import org.junit.Rule
@@ -61,6 +62,30 @@ class VoishyAppTest {
         compose.onNodeWithText("Hasil (beta)").assertIsDisplayed()
         back()
         compose.onNodeWithText("Can you help me, please?").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an entry opened while the film fades out can be left`() {
+        compose.onAllNodesWithText("Film").onLast().performClick()
+        compose.onNodeWithText("Arrival").performClick()
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        back()
+        compose.mainClock.advanceTimeBy(100)
+        compose.onNodeWithText("Tambah catatan").performClick()
+        compose.mainClock.autoAdvance = true
+        compose.onNodeWithText("Simpan").performScrollTo().performClick()
+        compose.onNodeWithText("Simpan").assertDoesNotExist()
+        compose.onNodeWithText("Mau tonton apa?").assertIsDisplayed()
+    }
+
+    @Test
+    fun `from a film to a new entry and back`() {
+        compose.onAllNodesWithText("Film").onLast().performClick()
+        compose.onNodeWithText("Arrival").performClick()
+        compose.onNodeWithText("Tambah catatan").performClick()
+        compose.onNodeWithText("Simpan").performScrollTo().performClick()
+        compose.onNodeWithText("Tambah catatan").assertIsDisplayed()
     }
 
     @Test

@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
@@ -43,6 +45,17 @@ fun ListRow(title: AnnotatedString, detail: String, onClick: () -> Unit) {
 
 /** TalkBack reads it with an English voice. */
 fun english(text: String) = AnnotatedString(text, SpanStyle(localeList = LocaleList("en")))
+
+/** Asks before something is lost. */
+@Composable
+fun Ask(question: String, yes: String, onYes: () -> Unit, onNo: () -> Unit) = AlertDialog(
+    onDismissRequest = onNo,
+    text = { Text(question, style = Voishy.type.body) },
+    confirmButton = { TextButton(onYes) { Text(yes, style = Voishy.type.strong) } },
+    dismissButton = {
+        TextButton(onNo) { Text(stringResource(R.string.cancel), style = Voishy.type.body) }
+    }
+)
 
 /** The language of the texts, also on a phone with a third language. */
 @Composable

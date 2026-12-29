@@ -21,4 +21,9 @@ sealed class Screen(val route: String) {
     data object Film : Screen("film/{slug}") {
         fun of(slug: String) = "film/$slug"
     }
+
+    /** Number 0 is a new entry. */
+    data object Entry : Screen("entry/{slug}/{id}") {
+        fun of(slug: String, id: Long) = "entry/$slug/$id"
+    }
 }

@@ -47,4 +47,20 @@
     <string name="not_read">Not read yet</string>
     <string name="last_score">Last score %1$s (beta)</string>
     <string name="films_title">What do you want to watch?</string>
+    <string name="add_entry">Add an entry</string>
+    <string name="watched_on">Watched on %1$s</string>
+    <string name="read_aloud">Read aloud</string>
+    <string name="change_entry">Change entry</string>
+    <string name="stars">Stars</string>
+    <string name="no_stars">No stars yet</string>
+    <string name="of_five">%1$s of 5 stars</string>
+    <string name="review">Review</string>
+    <string name="length">Best in English. %1$d of %2$d characters.</string>
+    <string name="save">Save</string>
+    <string name="choose">Choose</string>
+    <string name="delete">Delete</string>
+    <string name="delete_entry">Delete entry</string>
+    <string name="ask_delete_entry">Delete this entry? You cannot get it back.</string>
+    <string name="drop">Discard</string>
+    <string name="ask_drop">Discard the changes that are not saved?</string>
 </resources>
