@@ -42,8 +42,8 @@ data class RecordState(
 @Composable
 fun RecordScreen(state: RecordState, onDone: () -> Unit, onCancel: () -> Unit) {
     var read by rememberSaveable(state.sentence) { mutableIntStateOf(0) }
-    LaunchedEffect(state.sentence) {
-        guide(findWords(state.sentence).size, read) { read = it }
+    LaunchedEffect(state.sentence, state.scoring) {
+        if (!state.scoring) guide(findWords(state.sentence).size, read) { read = it }
     }
     Page(
         header = {
@@ -59,11 +59,11 @@ fun RecordScreen(state: RecordState, onDone: () -> Unit, onCancel: () -> Unit) {
                         .semantics { liveRegion = LiveRegionMode.Polite }
                 )
             } else {
-                Loudness(state.loudness)
                 MainButton(stringResource(R.string.done), onDone)
             }
             SecondButton(stringResource(R.string.cancel), onCancel)
-        }
+        },
+        below = { if (!state.scoring) Loudness(state.loudness) }
     ) { SentenceText(state.sentence, read = read) }
 }
 

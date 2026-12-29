@@ -22,6 +22,7 @@ class VoishyAppTest {
     fun open() {
         compose.setContent { VoishyTheme { VoishyApp() } }
         compose.onNodeWithText("Lewati").performClick()
+        compose.waitForIdle()
     }
 
     private fun back() = compose.runOnUiThread {
@@ -47,6 +48,34 @@ class VoishyAppTest {
         compose.onNodeWithText("Kalimat berikutnya").performClick()
         compose.onNodeWithText("Latihan 2 dari 5").assertIsDisplayed()
         back()
+        compose.onNodeWithText("Mau latihan apa?").assertIsDisplayed()
+    }
+
+    @Test
+    fun `two quick taps do no harm`() {
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText("Rekam").performClick()
+        compose.mainClock.advanceTimeBy(50)
+        compose.onNodeWithText("Rekam").performClick()
+        compose.mainClock.advanceTimeBy(1000)
+        compose.onNodeWithText("Batal").performClick()
+        compose.mainClock.advanceTimeBy(50)
+        compose.onNodeWithText("Batal").performClick()
+        compose.mainClock.advanceTimeBy(1000)
+        compose.onNodeWithText("Mau latihan apa?").assertIsDisplayed()
+        compose.onNodeWithText("Batal").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a score that was given up does not appear`() {
+        compose.onNodeWithText("Rekam").performClick()
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText("Selesai").performClick()
+        compose.mainClock.advanceTimeBy(1200)
+        compose.onNodeWithText("Batal").performClick()
+        compose.mainClock.advanceTimeBy(3000)
+        compose.onNodeWithText("Hasil (beta)").assertDoesNotExist()
         compose.onNodeWithText("Mau latihan apa?").assertIsDisplayed()
     }
 }

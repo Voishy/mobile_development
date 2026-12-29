@@ -1,8 +1,5 @@
 package com.capstonebangkit.voishy
 
-import android.Manifest
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -20,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,10 +68,15 @@ fun VoishyApp() {
     ) { innerPadding ->
         Box(Modifier.padding(innerPadding)) {
             if (onboarding) {
-                Onboarding { tries ->
-                    onboarding = false
-                    firstTry = tries
-                }
+                OnboardingScreen(
+                    offline = BuildConfig.FLAVOR == "offline",
+                    canScore = true,
+                    onTry = {
+                        firstTry = true
+                        onboarding = false
+                    },
+                    onLeave = { onboarding = false }
+                )
             } else {
                 Screens(navController)
                 LaunchedEffect(Unit) {
@@ -88,22 +89,6 @@ fun VoishyApp() {
 }
 
 @Composable
-private fun Onboarding(onLeave: (tries: Boolean) -> Unit) {
-    var next by remember { mutableStateOf({}) }
-    val permission = rememberLauncherForActivityResult(RequestPermission()) { next() }
-    OnboardingScreen(
-        offline = BuildConfig.FLAVOR == "offline",
-        canScore = true,
-        askMicrophone = { then ->
-            next = then
-            permission.launch(Manifest.permission.RECORD_AUDIO)
-        },
-        onTry = { onLeave(true) },
-        onLeave = { onLeave(false) }
-    )
-}
-
-@Composable
 private fun Screens(navController: NavHostController) {
     val number = listOf(navArgument("number") { type = NavType.IntType })
     val last = Samples.sentences.lastIndex
@@ -113,22 +98,31 @@ private fun Screens(navController: NavHostController) {
         popUpTo(Screen.Home.route)
     }
 
+    fun home() {
+        navController.popBackStack(Screen.Home.route, inclusive = false)
+    }
+
     NavHost(navController, startDestination = Screen.Home.route) {
         composable(Screen.Home.route) {
             HomeScreen(
                 HomeState(Samples.sentences[1], "Speaking up in class", "The King's Speech"),
-                onRecord = { navController.navigate(Screen.Record.of(1)) },
+                onRecord = {
+                    navController.navigate(Screen.Record.of(1)) { launchSingleTop = true }
+                },
                 onArticle = { navController.openTab(Screen.Materials) },
                 onFilm = { navController.openTab(Screen.Materials) }
             )
         }
         composable(Screen.Record.route, number) { entry ->
             val at = entry.arguments?.getInt("number") ?: 0
-            var scoring by remember { mutableStateOf(false) }
+            var scoring by rememberSaveable { mutableStateOf(false) }
             if (scoring) {
                 LaunchedEffect(Unit) {
                     delay(1500)
-                    replace(Screen.Result.of(at))
+                    // Who left while the screen fades out gave the score up.
+                    if (navController.currentBackStackEntry?.id == entry.id) {
+                        replace(Screen.Result.of(at))
+                    }
                 }
             }
             RecordScreen(
@@ -140,7 +134,7 @@ private fun Screens(navController: NavHostController) {
                     scoring = scoring
                 ),
                 onDone = { scoring = true },
-                onCancel = { navController.popBackStack() }
+                onCancel = ::home
             )
         }
         composable(Screen.Result.route, number) { entry ->
@@ -152,7 +146,7 @@ private fun Screens(navController: NavHostController) {
                     if (at < last) {
                         replace(Screen.Record.of(at + 1))
                     } else {
-                        navController.popBackStack()
+                        home()
                     }
                 }
             )

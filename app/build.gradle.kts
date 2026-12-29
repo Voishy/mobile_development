@@ -58,7 +58,6 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
     implementation(libs.coil.compose)
-    implementation(libs.compose.icons)
     implementation(libs.compose.material3)
     implementation(libs.compose.preview)
     implementation(libs.lifecycle.viewmodel)

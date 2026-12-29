@@ -27,12 +27,14 @@ class OnboardingScreenTest {
             OnboardingScreen(
                 offline = offline,
                 canScore = canScore,
-                askMicrophone = { then ->
-                    asked++
-                    then()
-                },
                 onTry = { tried++ },
-                onLeave = { left++ }
+                onLeave = { left++ },
+                microphone = { onAnswer ->
+                    {
+                        asked++
+                        onAnswer()
+                    }
+                }
             )
         }
     }
@@ -69,6 +71,26 @@ class OnboardingScreenTest {
         tap("Izinkan mikrofon")
         tap("Lewati")
         assertEquals(4, left)
+    }
+
+    @Test
+    fun `two answers about the microphone open one page`() {
+        var answer = {}
+        compose.setContent {
+            VoishyTheme {
+                OnboardingScreen(true, true, onTry = {}, onLeave = {}) { onAnswer ->
+                    { answer = onAnswer }
+                }
+            }
+        }
+        tap("Lanjut")
+        tap("Lanjut")
+        tap("Izinkan mikrofon")
+        compose.runOnIdle {
+            answer()
+            answer()
+        }
+        sees("Nice to meet you.")
     }
 
     @Test
