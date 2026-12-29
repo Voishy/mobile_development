@@ -113,7 +113,7 @@ To prove that the Kotlin code is right, the export also has alignment cases and 
 
 **Rapor.** The last 12 weeks with the number of practices and the average, finished articles, and at most ten words with an average below 6. Words count only from articles. The offline build calculates this on the phone, the online build asks the server. Each week is a hill as high as its average, and each weak word has a button to practise it.
 
-**Tentang.** Opened from Rapor: what the beta can and cannot do, privacy, licences, and "Hapus semua data saya". That deletes practices and the journal, and in the online build also the account on the server. If there is an account and the server cannot be reached, nothing is deleted and the app says so. Without an account, as in the published online APK, the data on the phone is deleted.
+**Tentang.** Opened from Rapor: what the beta can and cannot do, privacy, licences, and "Hapus semua data saya". That deletes practices and the journal, and in the online build also the account on the server. If the server cannot be reached, nothing is deleted and the app says so. This is also true without a key on the phone: after a new installation the server still knows the phone. Without a server address, as in the published online APK, the data on the phone is deleted. Who uses the app again after deleting gets a new, empty account, and the question before says so.
 
 ### When something goes wrong
 

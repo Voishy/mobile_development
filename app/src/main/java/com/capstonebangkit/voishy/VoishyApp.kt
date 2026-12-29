@@ -115,7 +115,7 @@ fun VoishyApp(
                 OnboardingScreen(
                     offline,
                     // Without a server the online build cannot score.
-                    canScore = offline,
+                    canScore = offline || BuildConfig.SERVER.isNotEmpty(),
                     onTry = {
                         firstTry = true
                         onboarding.leave()
