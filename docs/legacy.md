@@ -4,7 +4,7 @@ The Bangkit 2023 capstone team (CH2-PS580) built the first Android app here with
 
 What it did:
 
-- Home and Materials showed articles from the team's Firebase server and top-rated films from TMDB.
+- Home and Materials showed articles from the team's Firebase server. Materials also showed top-rated films from TMDB.
 - Voice asked the user to read one fixed speech. Android's own speech recognition turned the recording into text, and the app compared that text with the speech. It did not judge how a word was said.
 - The result listed the recognised and the missing words.
 

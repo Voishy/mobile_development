@@ -2,7 +2,7 @@
 
 Voishy helps people who are shy to speak English. You read one sentence aloud and see which words to practise. It was first built at Bangkit 2023 (team CH2-PS580) and is now refactored step by step.
 
-**Work in progress.** This is still the app of 2023 with current build tools. Its [article server is gone](docs/legacy.md), so it shows no articles, and it does not judge how a word is said yet. The goal is two builds of the same code. Both exist already, but they are still equal:
+**Work in progress.** This is still the app of 2023 with current build tools: it asks for one fixed speech, not one sentence. Its [article server is gone](docs/legacy.md), so it shows no articles, and it does not judge how a word is said yet. The goal is two builds of the same code. Both exist already, but they are still equal:
 
 | Build | Where the score will be made |
 |---|---|

@@ -20,13 +20,12 @@ A pull request that replaces a part also deletes the old one. Files are moved wi
 | `VoishyApp.kt`, `navigation/` | The same Navigation Compose with four tabs and more routes | 4, 5 |
 | `HomeScreen` | Latihan | 4, 7 |
 | `VoiceScreen`, `ResultScreen` | Record and Result | 4, 10 |
-| `VoiceViewModel` with Android's speech recognition | `PracticeViewModel` with a real recording | 10 |
+| `VoiceViewModel` with Android's speech recognition, `DataStoreManager` | Deleted in 4; `PracticeViewModel` with a real recording in 10 | 4, 10 |
 | `MaterialsScreen` | `ArticlesScreen` and `FilmsScreen` | 5 |
 | `ArticleDetailScreen`, `MovieDetailScreen` | `ArticleScreen`, `FilmScreen` | 5 |
 | `ArticleRepository`, `ApiServiceArticle` (Firebase) | `ArticleSource`: Room offline, the Voishy server online | 7, 12 |
-| `Repository`, `ApiService`, `MovieDetailResponse`, `TopRatedMovieResponse` (TMDB), Coil | Films in Room | 6 |
+| `Repository`, `ApiService`, `MovieDetailResponse`, `TopRatedMovieResponse` (TMDB), Coil | Films in Room | 6, 7 |
 | `Injection`, `ViewModelFactory` | Hilt | 7 |
-| `DataStoreManager` | Settings only: practices go to Room | 7 |
 | `CardItem`, `CardItemCoil`, `SectionText`, `profile.png` | Deleted: no cards | 4, 5 |
 
 Task 13 checks that no unused file of 2023 is left. Parts that were already made (theme, icon, font, manifest rules, model download, their tests) come from the local branch `chore/v-24-clean-start`, which is never pushed.
@@ -118,7 +117,7 @@ Approving this plan is Nabiel's yes to these. Anything else is asked first.
 - [x] **Step 3:** No articles in place of an exception. The TMDB key leaves the source; an own key can be set in `local.properties`.
 - [x] **Step 4:** Style with ktlint, tests, lint and both builds pass.
 - [x] **Step 5:** Commit `refactor(app): build the 2023 app with current tools`.
-- [ ] **Step 6:** Open it on the phone with `dev.ps1`. Expected: the four old screens work.
+- [ ] **Step 6:** (On Android 15 and later the status bar icons can be hard to see until Task 4 replaces the theme.) Open it on the phone with `dev.ps1`. Expected: the four old screens work.
 - [ ] **Step 7:** Reviewer, then ask to push. CI must be green.
 
 ---
@@ -127,7 +126,7 @@ Approving this plan is Nabiel's yes to these. Anything else is asked first.
 
 ### Task 4: Practice screens with sample states
 
-**Files:** Take over from `chore/v-24-clean-start`: `ui/theme/Theme.kt`, `res/font/rubik.ttf`, `docs/licences/Rubik-OFL.txt`, the vector icon, the themes, `ThemeTest.kt`. Modify `HomeScreen.kt`, `VoishyApp.kt`, `navigation/Screen.kt`; move `VoiceScreen.kt` to `RecordScreen.kt` and change it and `ResultScreen.kt`. Create `scoring/Attempt.kt`, `text/Sentences.kt`, `components/{SentenceText,MainButton,Notice}.kt`, `ui/screen/onboarding/OnboardingScreen.kt`, `Samples.kt`, strings in both languages. Tests beside each. `VoiceViewModel.kt` stays, not connected, until Task 10.
+**Files:** Take over from `chore/v-24-clean-start`: `ui/theme/Theme.kt`, `res/font/rubik.ttf`, `docs/licences/Rubik-OFL.txt`, the vector icon, the themes, `ThemeTest.kt`. Modify `HomeScreen.kt`, `VoishyApp.kt`, `navigation/Screen.kt`; move `VoiceScreen.kt` to `RecordScreen.kt` and change it and `ResultScreen.kt`. Create `scoring/Attempt.kt`, `text/Sentences.kt`, `components/{SentenceText,MainButton,Notice}.kt`, `ui/screen/onboarding/OnboardingScreen.kt`, `Samples.kt`, strings in both languages. Tests beside each. Delete `VoiceViewModel.kt` and `DataStoreManager.kt`.
 
 **Interfaces:** Produces:
 
@@ -185,18 +184,18 @@ Each screen is `XScreen(state: XState, onEvent: (XEvent) -> Unit)`. `Screen` get
 
 ### Task 6: Articles and films in the app
 
-**Files:** Create `app/src/main/assets/films.json`, `app/src/offline/assets/articles.json`, `data/{VoishyDatabase,Content}.kt`; from the kept branch the model download (`FetchModel`, `gradle/model.properties`) with the CMUdict licence. Delete the TMDB code, its responses and Coil. Test `data/ContentTest.kt`, `testOffline/.../ArticleWordsTest.kt`.
+**Files:** Create `app/src/main/assets/films.json`, `app/src/offline/assets/articles.json`, `data/{VoishyDatabase,Content}.kt`; from the kept branch the model download (`FetchModel`, `gradle/model.properties`) with the CMUdict licence. The TMDB code stays until Task 7. Test `data/ContentTest.kt`, `testOffline/.../ArticleWordsTest.kt`.
 
 **Interfaces:** Produces the Room database `voishy.db`, version 1, schema exported to `app/schemas/`, tables `Film(slug PK, title, year, director, summary, place)`, `Article(id PK, title, level, place)`, `Sentence(article, number, text)`. `suspend fun Content.refresh()` copies the JSON when its `version` differs from the saved one, in one transaction.
 
-- [ ] **Step 1: Failing tests.** `ContentTest`: 12 films with the titles of the spec; `refresh()` twice changes nothing; a new version replaces content and leaves a journal entry alone. `ArticleWordsTest`: 8 articles, two each of A1, A2, B1 and B2, with 5 to 10 sentences; each sentence has 3 to 16 words and every word is in `voishy-words.txt`.
+- [ ] **Step 1: Failing tests.** `ContentTest`: 12 films with the titles of the spec; `refresh()` twice changes nothing; a new version replaces content. `ArticleWordsTest`: 8 articles, two each of A1, A2, B1 and B2, with 5 to 10 sentences; each sentence has 3 to 16 words and every word is in `voishy-words.txt`.
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3:** Write the texts ourselves, about speaking up in daily life. Look up the Letterboxd average of each film; report any below 3.5 and any that could not be read.
 - [ ] **Step 4:** Implement. Tests PASS. Commit `feat(app): add articles and films`.
 
 ### Task 7: Sources, practice and report
 
-**Files:** Create `data/{ArticleSource,ReportSource,Settings}.kt`, `offline/data/{LocalArticles,LocalReport}.kt`, `offline/di/ModeModule.kt`, `online/di/ModeModule.kt` (every answer `NO_SERVER` until Task 12), `ui/screen/report/ReportViewModel.kt`, `ui/screen/onboarding/OnboardingViewModel.kt`; from the kept branch `VoishyApplication.kt`, the manifests, `no_transfer.xml` and `ManifestTest.kt`. Change `ArticleViewModel`, `HomeViewModel` and `MaterialsViewModel` (moved to `ArticlesViewModel`) to Hilt. Delete `Injection.kt`, `ViewModelFactory.kt`, `ArticleRepository.kt`, `data/network/`, `NoServerTest.kt`; `DataStoreManager.kt` becomes `Settings.kt`. Tests beside each.
+**Files:** Create `data/{ArticleSource,ReportSource,Settings}.kt`, `offline/data/{LocalArticles,LocalReport}.kt`, `offline/di/ModeModule.kt`, `online/di/ModeModule.kt` (every answer `NO_SERVER` until Task 12), `ui/screen/report/ReportViewModel.kt`, `ui/screen/onboarding/OnboardingViewModel.kt`; from the kept branch `VoishyApplication.kt`, the manifests, `no_transfer.xml` and `ManifestTest.kt`. Change `ArticleViewModel`, `HomeViewModel` and `MaterialsViewModel` (moved to `ArticlesViewModel`) to Hilt. Delete the TMDB code with its responses, Coil, `Injection.kt`, `ViewModelFactory.kt`, `ArticleRepository.kt`, `data/network/`, `NoServerTest.kt`. Tests beside each.
 
 **Interfaces:** Produces:
 
@@ -230,7 +229,7 @@ Tables `Practice(id, at, score, article?, sentence?)` and `PractisedWord(practic
 
 **Interfaces:** Produces table `Entry(id, film, watchedOn, stars?, review, spokenScore?)` and `interface Journal { fun of(film: String): Flow<List<Entry>>; suspend fun save(entry: Entry): Long; suspend fun delete(id: Long); suspend fun spoken(id: Long, review: String, average: Double) }`.
 
-- [ ] **Step 1: Failing tests:** two entries for one film, newest date first; changing the review clears `spokenScore`, changing the stars does not; `spoken` for a review that changed meanwhile saves nothing; the text in the form survives turning the phone; reviews `"   "`, `"😀"`, `"42"` and `"Filmnya bagus sekali"` can be saved, and Bacakan is off for the first two, which have no words.
+- [ ] **Step 1: Failing tests:** two entries for one film, newest date first; a new version of the content leaves entries alone; changing the review clears `spokenScore`, changing the stars does not; `spoken` for a review that changed meanwhile saves nothing; the text in the form survives turning the phone; reviews `"   "`, `"😀"`, `"42"` and `"Filmnya bagus sekali"` can be saved, and Bacakan is off for the first two, which have no words.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Commit `feat(app): keep a film journal`. Reviewer, then ask to push.
 
@@ -251,7 +250,7 @@ Tables `Practice(id, at, score, article?, sentence?)` and `PractisedWord(practic
 
 ### Task 10: Recording
 
-**Files:** Create `recording/Recorder.kt`, `scoring/Scorer.kt`; move `VoiceViewModel.kt` to `PracticeViewModel.kt` and replace the speech recognition. Test `ui/screen/voice/PracticeViewModelTest.kt`.
+**Files:** Create `recording/Recorder.kt`, `scoring/Scorer.kt`; `ui/screen/voice/PracticeViewModel.kt`. Test `ui/screen/voice/PracticeViewModelTest.kt`.
 
 **Interfaces:** Produces:
 
@@ -313,7 +312,7 @@ interface Scorer {
 **Files:** Create `.github/workflows/release.yml`, `docs/release.md`, `app/proguard-rules.pro`; modify `app/build.gradle.kts`, `README.md`.
 
 - [ ] **Step 1:** Release builds are shrunk by R8, keep `ai.onnxruntime.**`, and are signed only if the four values `VOISHY_KEYSTORE`, `VOISHY_KEYSTORE_PASSWORD`, `VOISHY_KEY`, `VOISHY_KEY_PASSWORD` are present.
-- [ ] **Step 2:** `release.yml` on tags `v*`: all tests, both `assemble<Flavor>Release`, `apksigner verify`, SHA-256 sums, and a **draft** pre-release. It fails if the offline APK is above 400 MB or has the `INTERNET` permission.
+- [ ] **Step 2:** `.claude/settings.json` stops Claude from writing workflows, so Claude puts the text in the pull request and Nabiel adds the file. `release.yml` on tags `v*`: all tests, both `assemble<Flavor>Release`, `apksigner verify`, SHA-256 sums, and a **draft** pre-release. It fails if the offline APK is above 400 MB or has the `INTERNET` permission.
 - [ ] **Step 3:** `docs/release.md`: Nabiel makes the key with `keytool`, keeps a copy outside the laptop, and enters the four secrets on GitHub himself. Losing the key means that nobody can update the app.
 - [ ] **Step 4:** Install both release builds on the phone, signed with a throwaway key, and go through every screen once, also in flight mode for offline. Expected: no crash, and "Server belum tersedia" in the online build.
 - [ ] **Step 5:** Check that no unused file, string or library of 2023 is left. README: what it is, before and after, screenshots, how the score is made, what the beta cannot do, how to build, licences.
