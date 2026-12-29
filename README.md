@@ -20,7 +20,7 @@ You need JDK 21, the Android SDK and, for `dev.ps1`, `adb` and [scrcpy](https://
 ./gradlew ktlint testOfflineDebugUnitTest testOnlineDebugUnitTest
 ```
 
-Films come from TMDB and need your own key: put `tmdb.key=` in `local.properties`. Without it the app shows no films.
+Films and articles are JSON files in the APK. The app copies them into its database on the phone.
 
 The font is [Rubik](docs/licences/Rubik-OFL.txt), under the SIL Open Font License.
 

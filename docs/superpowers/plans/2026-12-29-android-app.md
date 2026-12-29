@@ -217,7 +217,7 @@ Nabiel judged the first look from pictures and chose a new one. The screens of T
 
 ---
 
-## Pull request 5, `feat/v-29-content` (Task 6), then `feat/v-29-sources-and-report` (Task 7)
+## Pull request 5, `feat/v-29-content` (Task 6), then `feat/v-29-practice-data` and `feat/v-29-sources-and-report` (Task 7)
 
 ### Task 6: Articles and films in the app
 
