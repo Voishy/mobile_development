@@ -3,6 +3,7 @@ package com.capstonebangkit.voishy.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
@@ -16,7 +17,7 @@ import com.capstonebangkit.voishy.ui.theme.Voishy
 @Composable
 fun Hills(heights: List<Float>, modifier: Modifier = Modifier, marked: Set<Int> = emptySet()) {
     val colors = Voishy.colors
-    Canvas(modifier) {
+    Canvas(modifier.clipToBounds()) {
         val shore = size.height - 16.dp.toPx()
         val step = size.width / heights.size.coerceAtLeast(1)
         heights.forEachIndexed { index, height ->

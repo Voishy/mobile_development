@@ -4,7 +4,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
+import androidx.compose.ui.test.performScrollTo
 import com.capstonebangkit.voishy.scoring.Attempt
+import com.capstonebangkit.voishy.scoring.SoundScore
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.scoring.WordScore
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
@@ -13,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class ResultScreenTest {
@@ -22,14 +26,90 @@ class ResultScreenTest {
     private var again = 0
     private var next = 0
 
-    private fun show(attempt: Attempt, ownText: Boolean = false) = compose.setContent {
+    private val asked = mutableListOf<String>()
+    private val so = WordScore("so", 8, 10, 8.4, false, listOf(SoundScore("S", 8.0)))
+    private val think = WordScore(
+        "think",
+        2,
+        7,
+        5.1,
+        true,
+        listOf(SoundScore("TH", 3.1), SoundScore("IH", 6.0), SoundScore("QQ", 7.0))
+    )
+    private val scored =
+        Attempt.Scored(7.8, listOf(WordScore("I", 0, 1, 8.0, false, emptyList()), think, so))
+
+    private fun show(
+        attempt: Attempt,
+        ownText: Boolean = false,
+        sentence: String = "I think so",
+        canPlay: Boolean = true
+    ) = compose.setContent {
         VoishyTheme {
             ResultScreen(
-                ResultState("I think so", attempt, ownText),
+                ResultState(
+                    sentence,
+                    attempt,
+                    ownText,
+                    meanings = mapOf("think" to "berpikir"),
+                    canPlay = canPlay
+                ),
                 onAgain = { again++ },
-                onNext = { next++ }
+                onNext = { next++ },
+                onExample = { asked += it },
+                onYourVoice = { asked += "$it" }
             )
         }
+    }
+
+    /** Opens the word, as TalkBack does with a link. */
+    private fun choose(word: String) = compose.onNodeWithText("I think so")
+        .performFirstLinkClick { "I think so".substring(it.start, it.end) == word }
+
+    @Test
+    fun `the card opens with the first marked word`() {
+        show(scored)
+        sees("5,1")
+        sees("berpikir")
+        sees("Bunyi yang mungkin perlu dilatih: th")
+        compose.onNodeWithText("Contoh").performScrollTo().performClick()
+        compose.onNodeWithText("Suara Anda").performScrollTo().performClick()
+        assertEquals(listOf("think", "1"), asked)
+    }
+
+    @Test
+    fun `another word changes the card and has no weak sound`() {
+        show(scored)
+        choose("so")
+        sees("8,4")
+        compose.onNodeWithText("berpikir").assertDoesNotExist()
+        compose.onNodeWithText("Bunyi", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Contoh").performScrollTo().performClick()
+        assertEquals(listOf("so"), asked)
+    }
+
+    @Test
+    fun `without a marked word the card waits for a tap`() {
+        show(Attempt.Scored(8.4, listOf(so)))
+        compose.onNodeWithText("Contoh").assertDoesNotExist()
+        choose("so")
+        compose.onNodeWithText("Contoh").assertExists()
+    }
+
+    @Test
+    fun `a marked word without sounds names none`() {
+        show(Attempt.Scored(5.0, listOf(think.copy(sounds = emptyList()))), canPlay = false)
+        sees("berpikir")
+        compose.onNodeWithText("Bunyi", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Suara Anda").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "in-rID-w740dp-h360dp-land", fontScale = 2f)
+    fun `everything can be reached in landscape and large text`() {
+        show(scored)
+        compose.onNodeWithText("Suara Anda").performScrollTo().assertIsDisplayed()
+        sees("Berikutnya")
     }
 
     private fun sees(text: String) = compose.onNodeWithText(text).assertIsDisplayed()
@@ -41,7 +121,7 @@ class ResultScreenTest {
         sees("7,8")
         sees("Latih lagi: think")
         compose.onNodeWithText("Ulangi").performClick()
-        compose.onNodeWithText("Kalimat berikutnya").performClick()
+        compose.onNodeWithText("Berikutnya").performClick()
         assertEquals(1 to 1, again to next)
     }
 

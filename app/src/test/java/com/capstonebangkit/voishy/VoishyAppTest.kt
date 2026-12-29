@@ -135,7 +135,7 @@ class VoishyAppTest {
         compose.onNodeWithText("Selesai").performClick()
         compose.mainClock.advanceTimeBy(3000)
         compose.onNodeWithText("Latih lagi: think").assertIsDisplayed()
-        compose.onNodeWithText("Kalimat berikutnya").performClick()
+        compose.onNodeWithText("Berikutnya").performClick()
         compose.onNodeWithText("Latihan 2 dari 5").assertIsDisplayed()
         back()
         compose.onNodeWithText("Mau latihan apa?").assertIsDisplayed()

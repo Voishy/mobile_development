@@ -162,7 +162,14 @@ private fun Screens(navController: NavHostController) {
         composable(Screen.Result.route, number) { entry ->
             val at = entry.arguments?.getInt("number") ?: 0
             ResultScreen(
-                ResultState(Samples.sentences[at], Samples.attempt(at)),
+                ResultState(
+                    Samples.sentences[at],
+                    Samples.attempt(at),
+                    meanings = Samples.meanings,
+                    canPlay = true
+                ),
+                onExample = {},
+                onYourVoice = {},
                 onAgain = { replace(Screen.Result, Screen.Record.of(at)) },
                 onNext = {
                     if (at < last) {

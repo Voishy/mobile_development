@@ -136,7 +136,11 @@ private fun Sentence(state: HomeState) {
             color = Voishy.colors.soft,
             style = Voishy.type.small
         )
-        SentenceText(state.sentence, Modifier.padding(top = 4.dp, bottom = 16.dp))
+        SentenceText(
+            state.sentence,
+            Modifier.padding(top = 4.dp, bottom = 16.dp),
+            style = if (window() == Window.WIDE) Voishy.type.huge else Voishy.type.big
+        )
     }
     state.trouble?.let { Text(stringResource(it.text)) }
 }
