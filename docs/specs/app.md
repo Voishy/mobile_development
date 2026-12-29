@@ -65,7 +65,7 @@ On 2,500 recordings of the training half, each scored by a model that never hear
 
 - The offline build uses **model A** of [the second model report](https://github.com/Voishy/machine_learning/blob/main/docs/results/2026-12-28-second-model.md), the first of its five trained copies, without more training. That report ended without a release. Nabiel changes this decision for the phone, because A needs one large network and the beta needs two. It fails check 8 and just misses check 9 (0.948 of 0.95).
 - It is a **beta** everywhere a score is shown.
-- The test half stays closed. The published copy was measured alone on the 25 training-half speakers it never heard (500 recordings), as 32-bit and 8-bit: check 9 is 0.945 and 0.946, check 10 is a fall of 0.114 and 0.113, check 1 is 0.713 and 0.711. So 8-bit costs almost nothing, but **this copy misses check 10 (at most 0.05) on these speakers: noise makes its scores clearly less reliable**. All five copies together, on all 125 speakers, had a fall of 0.050. With 25 speakers for each copy we cannot tell whether this copy is weaker or its speakers are harder, so no copy is chosen by these numbers. The app advises a quiet place in the onboarding and in Tentang.
+- The test half stays closed. The published copy was measured alone on the 25 training-half speakers it never heard (500 recordings), as 32-bit and 8-bit: check 9 is 0.945 and 0.946, check 10 is a fall of 0.114 and 0.113, check 1 is 0.713 and 0.711. So 8-bit costs almost nothing, but **this copy misses check 10 (at most 0.05) on these speakers: noise makes its scores clearly less reliable**. All five copies together, on all 125 speakers, had a fall of 0.050. With 25 speakers for each copy we cannot tell whether this copy is weaker or its speakers are harder, so no copy is chosen by these numbers. The app advises a quiet place in the onboarding and in Tentang. Very short texts are refused less well: in a check with made-up sounds, a hum got 6.7 for the one word "nice".
 - The exported files are measured again before they are published. They are not published if a check is more than 0.02 worse than with 32-bit.
 
 The steps, equal to a new Python version in `voishy_scoring` that part 1 adds:
@@ -80,7 +80,7 @@ The dictionary is the original CMUdict (BSD licence). It has the same 126,052 wo
 
 `machine_learning` gets a command that exports the two networks and a file with the thresholds and sounds. They are published as a pre-release on GitHub. The app's build downloads them, checks their SHA-256 and puts them into the offline APK. No weights are committed. The training code of model A stays outside the repository, as for the first beta. The trained rating network is published next to the exported files, and the report names its settings.
 
-To prove that the Kotlin code is right, the export also has alignment cases and one artificial sound with the scores that the 8-bit files give on a laptop, with the refusal turned off. The phone may differ by 0.3 for the recording and 0.6 for a word, because processors round 8-bit sums differently.
+To prove that the Kotlin code is right, the export also has alignment cases and one artificial sound with the scores that the 8-bit files give on a laptop, with the refusal turned off. On a laptop the app gives the same scores. The phone may differ by 0.6 for the recording and 1.5 for a word, because processors round differently and this model makes that larger, above all for tones. On 79 recordings of the training half, a change in the last digit of the input moved the score by 0.01 in the middle, by more than 0.3 in 2 recordings, and changed 2 of 542 marks.
 
 ## What the user does
 
@@ -180,8 +180,8 @@ Record and Result never show the tabs. Text lines are at most 640 dp wide. Large
 - Articles and films are JSON files in the APK that are copied into the database at the first start and when their version changes. User tables are never replaced.
 - Only the online build has the internet permission. A debug build may use plain HTTP to `localhost`.
 - Recordings live in memory only. Android's backup is off, so the journal does not move to a new phone.
-- The scorer handles one recording at a time. It frees the model when Android asks for memory in the background, and loads it again when needed. Loading takes about 4 seconds, is shown, and is not part of the 10 seconds.
-- The model is read from the APK without a copy. If that needs more than 1.5 GB of memory, it is copied to storage once, and the app then asks for 400 MB of free space.
+- The scorer handles one recording at a time. It frees the model when Android asks for memory in the background, and loads it again when needed. Loading takes about 4 seconds, shows the same text as scoring, and is not part of the 10 seconds.
+- The model is read from the APK without a copy in storage. The 0.52 GB above was measured with a file path. Read from the APK, ONNX Runtime needs about 0.3 GB more while it loads on a laptop; the phone is measured before the first release. If that needs more than 1.5 GB of memory, it is copied to storage once, and the app then asks for 400 MB of free space.
 
 ## Checks and releases
 

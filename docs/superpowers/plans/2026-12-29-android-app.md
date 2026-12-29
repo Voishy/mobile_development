@@ -340,6 +340,8 @@ interface Scorer {
 
 **Interfaces:** `PhoneScorer.score` stays the same and runs behind one `Mutex`.
 
+- [ ] **As built:** ONNX Runtime for the laptop has the same classes, so `OnnxNetworksTest` runs the real model without a phone (0.002 of the file; skipped with `voishy.model=false`). The tolerance of `PhoneScoreTest` is 0.6 and 1.5, because 25 changes of the last input digit alone moved the tones by up to 0.27 and 1.1. The offline APK is only for `arm64-v8a` and has 375 MB. The networks are loaded for the first recording, not after the first screen. `PhoneScoreTest` does not check the doubt, the test on the laptop does.
+- [ ] **Telemetry:** the library of ONNX Runtime 1.32 asks for the internet and reports its use to Microsoft. The offline manifest removes both permissions and its provider, and `ORT_DISABLE_TELEMETRY` is set before the library is loaded. Look at the merged manifest again after each update.
 - [ ] **Step 1: Failing tests.** Unit, with fake networks: word scores are stretched so that `flag_at` becomes 6 and 10 stays 10; below `refuse_below` gives `Unclear`; an exception or `OutOfMemoryError` while loading gives `Failed(MODEL)`, and the next score loads again; in the app, the example and Suara Anda can be heard from the result, and Ulangi stops them; two calls run one after the other. On the phone: the artificial sound of `voishy-check.json` gives the mean of the first doubt column, before it is multiplied, within 0.3 of `doubt`, the total within 0.3 and each word within 0.6 of the file (the processors round differently).
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3: Implement.** Map the asset with `openFd` and `FileChannel.map`, and give the buffer to `OrtEnvironment.createSession(ByteBuffer, options)`, so that the file is not copied to storage. If that peaks above 1.5 GB, copy the file once, open it by path, and ask for 400 MB of free space first. 4 threads, `setCPUArenaAllocator(false)`. The offline debug APK had 376 MB before ONNX Runtime, so set `packaging.jniLibs.useLegacyPackaging = true` to compress its library. Doubt columns are multiplied by 0.1, 0.1 and 1. Load after the first screen is shown; close on `onTrimMemory` in the background when nothing runs.
@@ -373,7 +375,7 @@ interface Scorer {
 
 **Files:** Create `.github/workflows/release.yml`, `docs/release.md`, `app/proguard-rules.pro`; modify `app/build.gradle.kts`, `README.md`.
 
-- [ ] **Licence of the model:** the APK also has the text of Apache 2.0, which the model needs.
+- [ ] **Licence of the model:** the APK also has the text of Apache 2.0, which the model needs, and in the offline build the MIT text of ONNX Runtime.
 - [ ] **Step 1:** Release builds are shrunk by R8, keep `ai.onnxruntime.**`, and are signed only if the four values `VOISHY_KEYSTORE`, `VOISHY_KEYSTORE_PASSWORD`, `VOISHY_KEY`, `VOISHY_KEY_PASSWORD` are present.
 - [ ] **Step 2:** `.claude/settings.json` stops Claude from writing workflows, so Claude puts the text in the pull request and Nabiel adds the file. `release.yml` on tags `v*`: all tests, both `assemble<Flavor>Release`, `apksigner verify`, SHA-256 sums, and a **draft** pre-release. It fails if the offline APK is above 400 MB or has the `INTERNET` permission.
 - [ ] **Step 3:** `docs/release.md`: Nabiel makes the key with `keytool`, keeps a copy outside the laptop, and enters the four secrets on GitHub himself. Losing the key means that nobody can update the app.
@@ -388,7 +390,7 @@ Nabiel decided on 2026-12-29 that all checks on the phone come together at the e
 - [ ] **Task 7 and 8:** films, articles, report and journal with real use; turn the phone; close the app from the background and open it again; TalkBack; large text.
 - [ ] **Task 8A:** an example is heard in flight mode; without an English voice "Buka pengaturan" opens the right page.
 - [ ] **Task 10:** record, cancel, stop at 14 seconds, another app that uses the microphone; the example is quiet before the microphone opens; the microphone switched off in the quick settings; the permission dialog closed without an answer; TalkBack: is the start of the recording and the result announced, and does TalkBack speak into the microphone?
-- [ ] **Task 11, Step 5:** speed, memory, size, and three sentences read by Nabiel.
+- [ ] **Task 11, Step 5:** `connectedOfflineDebugAndroidTest`; does a second practice wait long if the first was left while scoring (then stop it with `RunOptions.setTerminate`); peak memory, which decides whether the listening network is copied to storage; say nothing for the one word "Nice." next to a fan; speed, memory, size, and three sentences read by Nabiel.
 - [ ] **Task 12, Step 5:** the online build with the fake server on the laptop.
 - [ ] **Task 13, Step 4:** both release builds, every screen once.
 
