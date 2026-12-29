@@ -22,13 +22,13 @@ class ArticleScreenTest {
         var opened = 0
         val titles = listOf(
             ArticleTitle(4, "Asking for help", "A1", finished = true, place = 0),
-            ArticleTitle(7, "A small talk", "A2", finished = false, place = 1)
+            ArticleTitle(7, "Small talk", "A2", finished = false, place = 1)
         )
         compose.setContent {
             VoishyTheme { ArticlesScreen(ArticlesState(titles)) { opened = it } }
         }
         compose.onNodeWithText("A1, selesai").assertIsDisplayed()
-        compose.onNodeWithText("A small talk").performClick()
+        compose.onNodeWithText("Small talk").performClick()
         assertEquals(7, opened)
     }
 

@@ -7,12 +7,14 @@ coil = "2.7.0"
 compose = "2026.12.00"
 coroutines = "1.11.0"
 junit = "4.13.2"
+ksp = "2.3.16"
 ktlint = "1.8.0"
 lifecycle = "2.11.1"
 navigation = "2.10.2"
 okhttp = "5.5.1"
 retrofit = "3.0.0"
 robolectric = "4.18.1"
+room = "2.8.5"
 
 [libraries]
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
@@ -30,9 +32,13 @@ navigation-compose = { module = "androidx.navigation:navigation-compose", versio
 okhttp-logging = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+room = { id = "androidx.room", version.ref = "room" }

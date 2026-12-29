@@ -1,12 +1,16 @@
+import java.net.URI
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
-val local = Properties().apply {
-    val file = rootProject.layout.projectDirectory.file("local.properties")
+fun properties(path: String) = Properties().apply {
+    val file = rootProject.layout.projectDirectory.file(path)
     load(providers.fileContents(file).asText.getOrElse("").reader())
 }
 
@@ -27,11 +31,11 @@ android {
             "\"https://us-central1-restapifirebase-70de4.cloudfunctions.net/app/api/\""
         )
         // Without a key the app shows no films.
-        val key = local.getProperty("tmdb.key", "")
+        val key = properties("local.properties").getProperty("tmdb.key", "")
         buildConfigField("String", "API_KEY_MOVIE", "\"$key\"")
     }
 
-    // Both builds are still the same. Their differences come with the refactoring.
+    // Only the offline build has the articles and the model. More differences come later.
     flavorDimensions += "mode"
     productFlavors {
         create("offline") { dimension = "mode" }
@@ -45,12 +49,85 @@ android {
         buildConfig = true
         compose = true
     }
+    // The app will read the model from the APK without a copy.
+    androidResources { noCompress += "onnx" }
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
             // Android's Log does nothing in tests without Robolectric.
             isReturnDefaultValues = true
         }
+    }
+}
+
+room { schemaDirectory("$projectDir/schemas") }
+
+/** Downloads files of the model release once, checks them, and gives them to the build. */
+abstract class FetchModel : DefaultTask() {
+    @get:Input
+    abstract val release: Property<String>
+
+    /** File name to SHA-256. */
+    @get:Input
+    abstract val files: MapProperty<String, String>
+
+    @get:Internal
+    abstract val downloads: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val out: DirectoryProperty
+
+    @TaskAction
+    fun fetch() {
+        val target = out.get().asFile
+        target.deleteRecursively()
+        target.mkdirs()
+        files.get().forEach { (name, sha256) ->
+            val good = downloads.get().file("$sha256/$name").asFile
+            if (!good.exists() || sha256(good) != sha256) {
+                good.delete()
+                good.parentFile.mkdirs()
+                val part = File.createTempFile(name, ".part", good.parentFile)
+                try {
+                    val connection = URI("${release.get()}/$name").toURL().openConnection()
+                    connection.connectTimeout = 30_000
+                    connection.readTimeout = 30_000
+                    connection.getInputStream().use { from ->
+                        part.outputStream().use { from.copyTo(it) }
+                    }
+                    check(sha256(part) == sha256) { "$name is damaged or not the expected file" }
+                    check(part.renameTo(good) || good.exists()) { "cannot save $good" }
+                } finally {
+                    part.delete()
+                }
+            }
+            good.copyTo(File(target, name))
+        }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { from ->
+            val buffer = ByteArray(1 shl 16)
+            generateSequence { from.read(buffer).takeIf { it >= 0 } }
+                .forEach { digest.update(buffer, 0, it) }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+}
+
+androidComponents {
+    val model = properties("gradle/model.properties")
+    val withModel = providers.gradleProperty("voishy.model").get().toBoolean()
+    onVariants(selector().withFlavor("mode" to "offline")) { variant ->
+        val fetch = tasks.register<FetchModel>("fetchModelFor${variant.name}") {
+            release = model.getProperty("release")
+            files = model.stringPropertyNames()
+                .filter { it != "release" && (withModel || !it.endsWith(".onnx")) }
+                .associateWith(model::getProperty)
+            downloads = rootProject.layout.projectDirectory.dir(".gradle/model")
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(fetch, FetchModel::out)
     }
 }
 
@@ -65,6 +142,8 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
 
     debugImplementation(libs.compose.test.manifest)
 

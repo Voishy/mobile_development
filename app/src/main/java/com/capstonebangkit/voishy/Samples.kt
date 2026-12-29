@@ -43,7 +43,7 @@ object Samples {
 
     val articles = listOf(
         ArticleTitle(1, "Asking for help", "A1", finished = true, place = 0),
-        ArticleTitle(2, "A small talk", "A2", finished = false, place = 1),
+        ArticleTitle(2, "Small talk", "A2", finished = false, place = 1),
         ArticleTitle(3, "Speaking up in class", "B1", finished = false, place = 2)
     )
     val article = ArticleState(

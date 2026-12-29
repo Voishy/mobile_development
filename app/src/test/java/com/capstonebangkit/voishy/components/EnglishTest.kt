@@ -92,7 +92,7 @@ class EnglishTest {
     fun `the article and the film on the home screen of a tablet`() {
         show {
             HomeScreen(
-                HomeState("I think so", "A small talk", "Arrival", List(7) { 0 }, emptyList()),
+                HomeState("I think so", "Small talk", "Arrival", List(7) { 0 }, emptyList()),
                 {},
                 {},
                 {},
@@ -100,7 +100,7 @@ class EnglishTest {
                 {}
             )
         }
-        isEnglish("A small talk")
+        isEnglish("Small talk")
         isEnglish("Arrival")
     }
 }
