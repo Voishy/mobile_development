@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan of everything after the 2023 version
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --log-opts="d299246..HEAD"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Style, tests, lint and builds, without the 362 MB model
+        run: >
+          ./gradlew -Pvoishy.model=false --continue
+          ktlint
+          testOfflineDebugUnitTest testOnlineDebugUnitTest
+          lintOfflineDebug lintOnlineDebug
+          compileOfflineDebugKotlin assembleOnlineDebug
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: reports
+          path: app/build/reports/

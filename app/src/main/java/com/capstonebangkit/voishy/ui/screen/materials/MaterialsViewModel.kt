@@ -11,11 +11,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class MaterialsViewModel(private val repository: Repository, private val articleRepository: ArticleRepository): ViewModel() {
+class MaterialsViewModel(
+    private val repository: Repository,
+    private val articleRepository: ArticleRepository
+) : ViewModel() {
     private val _movieList = MutableStateFlow<List<ResultsItem>>(emptyList())
-    val movieList : StateFlow<List<ResultsItem>> get() = _movieList
+    val movieList: StateFlow<List<ResultsItem>> get() = _movieList
     private val _articlesList = MutableStateFlow<List<DataItem>>(emptyList())
-    val articlesList : StateFlow<List<DataItem>> get() = _articlesList
+    val articlesList: StateFlow<List<DataItem>> get() = _articlesList
 
     init {
         viewModelScope.launch {

@@ -57,14 +57,15 @@ fun HomeScreen(
 
 @Composable
 fun HomeContent(movies: List<DataItem>, navController: NavController) {
-    LazyRow() {
+    LazyRow {
         items(movies) {
             CardItem(
                 materialTitle = it.title.toString(),
                 materialReadTime = it.times.toString(),
                 onCardClick = {
                     navController.navigate("articleDetail/${it.title}") // Implement navigation
-                })
+                }
+            )
         }
     }
 }
@@ -93,4 +94,3 @@ fun Banner(modifier: Modifier = Modifier) {
         }
     }
 }
-

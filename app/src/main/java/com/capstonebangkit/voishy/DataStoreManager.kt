@@ -19,11 +19,10 @@ object DataStoreManager {
         }
     }
 
-    fun readCorrectWords(context: Context): Flow<String> {
-        return context.dataStore.data.map { preferences ->
+    fun readCorrectWords(context: Context): Flow<String> =
+        context.dataStore.data.map { preferences ->
             preferences[KEY_CORRECT_WORDS] ?: ""
         }
-    }
 
     suspend fun saveMissedWords(context: Context, missedWords: String) {
         context.dataStore.edit { settings ->
@@ -31,9 +30,8 @@ object DataStoreManager {
         }
     }
 
-    fun readMissedWords(context: Context): Flow<String> {
-        return context.dataStore.data.map { preferences ->
+    fun readMissedWords(context: Context): Flow<String> =
+        context.dataStore.data.map { preferences ->
             preferences[KEY_MISSED_WORDS] ?: ""
         }
-    }
 }

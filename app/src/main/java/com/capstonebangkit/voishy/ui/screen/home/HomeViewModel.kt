@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class HomeViewModel(private val articleRepository: ArticleRepository): ViewModel() {
+class HomeViewModel(private val articleRepository: ArticleRepository) : ViewModel() {
     private val _articlesList = MutableStateFlow<List<DataItem>>(emptyList())
-    val articlesList : StateFlow<List<DataItem>> get() = _articlesList
+    val articlesList: StateFlow<List<DataItem>> get() = _articlesList
 
     init {
         viewModelScope.launch {

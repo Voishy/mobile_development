@@ -50,12 +50,13 @@ fun ArticleDetailScreen(articleTitle: String) {
         article?.let {
             Banner(titleString = it.title.toString())
             Text(
-                text = "Time to Read: ${it.times.toString()}",
+                text = "Time to Read: ${it.times}",
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp)
             )
             Text(
-                text = it.article.toString(), style = MaterialTheme.typography.bodyMedium.plus(
+                text = it.article.toString(),
+                style = MaterialTheme.typography.bodyMedium.plus(
                     ParagraphStyle(
                         TextAlign.Justify
                     )
@@ -82,9 +83,11 @@ fun Banner(modifier: Modifier = Modifier, titleString: String) {
             verticalArrangement = Arrangement.Bottom
         ) {
             Text(
-                text = titleString, style = MaterialTheme.typography.displaySmall.plus(
+                text = titleString,
+                style = MaterialTheme.typography.displaySmall.plus(
                     ParagraphStyle(textAlign = TextAlign.Start)
-                ), color = Color.White
+                ),
+                color = Color.White
             )
         }
     }
