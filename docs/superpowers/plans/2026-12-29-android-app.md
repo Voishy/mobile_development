@@ -122,7 +122,7 @@ Approving this plan is Nabiel's yes to these. Anything else is asked first.
 
 ---
 
-## Pull requests 3 and 4, static screens, `feat/v-26-static-practice` and `feat/v-29-static-library`
+## Static screens, three pull requests: `feat/v-26-look` (theme, icon, `Page`, `SentenceText`, `Sentences.kt`), `feat/v-26-static-practice` (the rest of Task 4) and `feat/v-29-static-library`
 
 ### Task 4: Practice screens with sample states
 

@@ -42,19 +42,19 @@ fun ResultScreen(navigateBack: () -> Unit) {
             SectionText(
                 title = "Results",
                 description = "Here's your results",
-                color = Color.Black,
+                color = Color.Unspecified,
                 type = "large"
             )
             SectionText(
                 title = "Correct Words",
                 description = "$correctWords",
-                color = Color.Black,
+                color = Color.Unspecified,
                 type = "medium"
             )
             SectionText(
                 title = "Missed Words",
                 description = "$missedWords",
-                color = Color.Black,
+                color = Color.Unspecified,
                 type = "medium"
             )
         }

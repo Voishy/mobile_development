@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#C2E6FD</color>
+    <color name="icon_background">#C2E6FD</color>
+    <!-- Only what is visible before Compose draws. The rest is in Theme.kt. -->
+    <style name="Voishy" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+</resources>
