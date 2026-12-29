@@ -74,7 +74,13 @@ fun PracticeScreen(
                         ready = true
                     }
                     RecordScreen(
-                        RecordState(state.sentence, state.number + 1, state.of, step),
+                        RecordState(
+                            state.sentence,
+                            state.number + 1,
+                            state.of,
+                            step,
+                            state.passage
+                        ),
                         loudness = { loudness },
                         onDone = model::stop,
                         onCancel = { if (ready) leave() }

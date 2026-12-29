@@ -220,6 +220,7 @@ class PracticeViewModelTest {
         assertEquals("Two." to 1, model.now.sentence to model.now.number)
         // The other file says "jawaban".
         assertEquals("menjawab", model.now.meanings["answer"])
+        assertEquals(listOf("One.", "Two.", "Three."), model.now.passage.map { it.text })
         assertEquals(emptyList<Float>(), model.loudness.value)
     }
 

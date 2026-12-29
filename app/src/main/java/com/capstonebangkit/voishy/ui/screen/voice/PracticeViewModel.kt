@@ -9,6 +9,7 @@ import com.capstonebangkit.voishy.data.HardWord
 import com.capstonebangkit.voishy.data.Journal
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Meanings
+import com.capstonebangkit.voishy.data.ReadSentence
 import com.capstonebangkit.voishy.data.ReportSource
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.recording.MicrophoneBusy
@@ -43,13 +44,14 @@ sealed interface Step {
     data class Done(val attempt: Attempt) : Step
 }
 
-/** [number] starts at 0. Each recording is another [take]. */
+/** [number] starts at 0. Each recording is another [take]. Only an article has a [passage]. */
 data class PracticeState(
     val sentence: String,
     val number: Int,
     val of: Int,
     val ownText: Boolean,
     val meanings: Map<String, String>,
+    val passage: List<ReadSentence> = emptyList(),
     val step: Step = Step.Waiting,
     val take: Int = 0
 )
@@ -79,6 +81,7 @@ class PracticeViewModel @Inject constructor(
 
     private var texts = emptyList<String>()
     private var hard = emptyList<HardWord>()
+    private var passage = emptyList<ReadSentence>()
     private var review = ""
 
     private val _state = MutableStateFlow<Loaded<PracticeState>?>(null)
@@ -119,7 +122,8 @@ class PracticeViewModel @Inject constructor(
                         // An article can have become shorter.
                         minOf(place["of"] ?: texts.size, texts.size),
                         ownText = entry != null,
-                        meanings.all(hard)
+                        meanings.all(hard),
+                        passage
                     )
                 )
             }
@@ -140,7 +144,8 @@ class PracticeViewModel @Inject constructor(
 
             is Loaded.Ready -> {
                 hard = text.value.hard
-                Loaded.Ready(text.value.sentences.map { it.text })
+                passage = text.value.sentences
+                Loaded.Ready(passage.map { it.text })
             }
         }
     }

@@ -235,13 +235,16 @@ class VoishyAppTest {
         compose.onNodeWithText("Lost in a new city").performClick()
         see("Latih per kalimat")
         compose.onNodeWithText("Latih per kalimat").performClick()
+        compose.onNodeWithText("Rekam").performClick()
         see("Batal")
         compose.onNodeWithText("Batal").performClick()
-        see(LINE)
-        compose.onNodeWithText("Latih per kalimat").performClick()
+        see("Kalimat 1 dari 12")
+        compose.onNodeWithText("Rekam").performClick()
         read()
         back()
-        see(LINE)
+        see("Kalimat 1 dari 12")
+        back()
+        see("Latih per kalimat")
     }
 
     @Test
