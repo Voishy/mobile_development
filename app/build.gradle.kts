@@ -1,6 +1,7 @@
 import java.net.URI
 import java.security.MessageDigest
 import java.util.Properties
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
     alias(libs.plugins.android.application)
@@ -149,6 +150,9 @@ abstract class FetchModel : DefaultTask() {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 }
+
+// The log of GitHub has no test report, so it must say what was expected.
+tasks.withType<Test>().configureEach { testLogging { exceptionFormat = TestExceptionFormat.FULL } }
 
 androidComponents {
     val model = properties("gradle/model.properties")
