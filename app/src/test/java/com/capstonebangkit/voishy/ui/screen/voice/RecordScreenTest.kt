@@ -90,6 +90,19 @@ class RecordScreenTest {
     }
 
     @Test
+    fun `says that it records, and no longer while it scores`() {
+        var step by mutableStateOf<Step>(Step.Recording)
+        compose.setContent {
+            VoishyTheme {
+                RecordScreen(RecordState("I came.", 1, 1, step), { emptyList() }, {}, {})
+            }
+        }
+        compose.onNodeWithText("Merekam").assertIsDisplayed()
+        step = Step.Scoring
+        compose.onNodeWithText("Merekam").assertDoesNotExist()
+    }
+
+    @Test
     fun `a sentence of an article stays in its text`() {
         record(listOf(ReadSentence("I came.", 7.0), ReadSentence("I saw.", null)), 2)
         compose.onNodeWithText("I came. I saw.").assertIsDisplayed().assert(

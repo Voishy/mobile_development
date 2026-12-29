@@ -20,6 +20,8 @@
     <string name="done">Done</string>
     <string name="cancel">Cancel</string>
     <string name="practice_of">Practice %1$d of %2$d</string>
+    <string name="recording_now">Recording</string>
+    <string name="other_voice">This phone has no %1$s voice that works without internet, so another voice reads the example. You can install one in the speech settings.</string>
     <string name="scoring">Making the score…</string>
     <string name="result">Result (beta)</string>
     <string name="again">Try again</string>

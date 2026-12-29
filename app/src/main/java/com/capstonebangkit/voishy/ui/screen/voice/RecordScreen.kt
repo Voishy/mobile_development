@@ -1,10 +1,20 @@
 package com.capstonebangkit.voishy.ui.screen.voice
 
 import android.animation.ValueAnimator
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,8 +22,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -75,6 +87,7 @@ fun RecordScreen(
         footer = {
             // Below a long text nobody would see it.
             if (state.passage.isNotEmpty()) Loudness(loudness, 48.dp)
+            if (state.step == Step.Recording) Recording()
             if (state.step == Step.Scoring) {
                 Text(
                     stringResource(R.string.scoring),
@@ -110,6 +123,27 @@ internal suspend fun guide(words: Int, from: Int = 0, onRead: (Int) -> Unit) {
 }
 
 internal const val HILLS = 12
+
+/** A blinking dot, because the moving hills alone are easy to miss. TalkBack does not speak it
+ * by itself, or the microphone would record it. */
+@Composable
+private fun Recording() {
+    val moves = ValueAnimator.areAnimatorsEnabled()
+    val blink = rememberInfiniteTransition().animateFloat(
+        1f,
+        if (moves) .2f else 1f,
+        infiniteRepeatable(tween(600), RepeatMode.Reverse)
+    )
+    val color = MaterialTheme.colorScheme.primary
+    Row(
+        Modifier.padding(bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Canvas(Modifier.size(12.dp).graphicsLayer { alpha = blink.value }) { drawCircle(color) }
+        Text(stringResource(R.string.recording_now), style = Voishy.type.small)
+    }
+}
 
 @Composable
 private fun Loudness(values: () -> List<Float>, height: Dp) {

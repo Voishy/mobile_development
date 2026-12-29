@@ -21,6 +21,8 @@
     <string name="done">Selesai</string>
     <string name="cancel">Batal</string>
     <string name="practice_of">Latihan %1$d dari %2$d</string>
+    <string name="recording_now">Merekam</string>
+    <string name="other_voice">Ponsel ini belum punya suara %1$s yang bisa dipakai tanpa internet, jadi contoh dibaca dengan suara lain. Bisa dipasang di pengaturan suara.</string>
     <string name="scoring">Sedang menilai…</string>
     <string name="result">Hasil (beta)</string>
     <string name="again">Ulangi</string>
