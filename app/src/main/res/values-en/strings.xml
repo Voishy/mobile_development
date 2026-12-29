@@ -2,7 +2,6 @@
 <resources>
     <string name="language">en</string>
     <string name="tab_practice">Practice</string>
-    <string name="tab_materials">Materials</string>
     <string name="home_title">What do you want to practise?</string>
     <string name="home_sentence">Sentence of today</string>
     <string name="article">Article</string>
@@ -43,4 +42,9 @@
     <string name="microphone_why">Voishy records only after you tap Record.</string>
     <string name="allow_microphone">Allow the microphone</string>
     <string name="first_try">Try one sentence</string>
+    <string name="articles_title">Choose an article</string>
+    <string name="finished">%1$s, finished</string>
+    <string name="not_read">Not read yet</string>
+    <string name="last_score">Last score %1$s (beta)</string>
+    <string name="films_title">What do you want to watch?</string>
 </resources>

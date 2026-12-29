@@ -4,6 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
@@ -31,11 +33,34 @@ class VoishyAppTest {
 
     @Test
     fun `back from a tab goes to practice`() {
-        compose.onNodeWithText("Materi").performClick()
+        compose.onAllNodesWithText("Artikel").onLast().performClick()
         compose.onNodeWithText("Mau latihan apa?").assertDoesNotExist()
         back()
         compose.onNodeWithText("Mau latihan apa?").assertIsDisplayed()
         compose.onNodeWithText("Latihan").assertIsSelected()
+    }
+
+    @Test
+    fun `back from an article goes to the list`() {
+        compose.onAllNodesWithText("Artikel").onLast().performClick()
+        compose.onNodeWithText("Asking for help").performClick()
+        compose.onNodeWithText("Can you help me, please?").assertIsDisplayed()
+        back()
+        compose.onNodeWithText("Asking for help").assertIsDisplayed()
+    }
+
+    @Test
+    fun `reading a sentence leads back to its article`() {
+        compose.onAllNodesWithText("Artikel").onLast().performClick()
+        compose.onNodeWithText("Asking for help").performClick()
+        compose.onNodeWithText("Can you help me, please?").performClick()
+        compose.onNodeWithText("Batal").performClick()
+        compose.onNodeWithText("Can you help me, please?").performClick()
+        compose.onNodeWithText("Selesai").performClick()
+        compose.mainClock.advanceTimeBy(3000)
+        compose.onNodeWithText("Hasil (beta)").assertIsDisplayed()
+        back()
+        compose.onNodeWithText("Can you help me, please?").assertIsDisplayed()
     }
 
     @Test

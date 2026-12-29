@@ -3,7 +3,6 @@
     <string name="app_name" translatable="false">Voishy</string>
     <string name="language">id</string>
     <string name="tab_practice">Latihan</string>
-    <string name="tab_materials">Materi</string>
     <string name="home_title">Mau latihan apa?</string>
     <string name="home_sentence">Kalimat hari ini</string>
     <string name="article">Artikel</string>
@@ -44,4 +43,9 @@
     <string name="microphone_why">Voishy hanya merekam setelah Anda menekan Rekam.</string>
     <string name="allow_microphone">Izinkan mikrofon</string>
     <string name="first_try">Coba satu kalimat</string>
+    <string name="articles_title">Pilih artikel</string>
+    <string name="finished">%1$s, selesai</string>
+    <string name="not_read">Belum dibaca</string>
+    <string name="last_score">Terakhir %1$s (beta)</string>
+    <string name="films_title">Mau tonton apa?</string>
 </resources>

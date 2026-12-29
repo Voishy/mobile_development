@@ -59,7 +59,7 @@ fun RecordScreen(state: RecordState, onDone: () -> Unit, onCancel: () -> Unit) {
                         .semantics { liveRegion = LiveRegionMode.Polite }
                 )
             } else {
-                MainButton(stringResource(R.string.done), onDone)
+                MainButton(stringResource(R.string.done), onClick = onDone)
             }
             SecondButton(stringResource(R.string.cancel), onCancel)
         },

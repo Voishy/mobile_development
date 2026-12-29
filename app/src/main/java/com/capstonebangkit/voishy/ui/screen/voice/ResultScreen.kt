@@ -11,9 +11,9 @@ import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.SecondButton
 import com.capstonebangkit.voishy.components.SentenceText
+import com.capstonebangkit.voishy.components.score
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.ui.theme.Voishy
-import java.util.Locale
 
 /** [ownText]: the user wrote the sentence and can change it. */
 data class ResultState(val sentence: String, val attempt: Attempt, val ownText: Boolean = false)
@@ -25,13 +25,12 @@ fun ResultScreen(state: ResultState, onAgain: () -> Unit, onNext: () -> Unit) {
     Page(
         header = {
             if (scored != null) {
-                val language = Locale.forLanguageTag(stringResource(R.string.language))
                 Text(stringResource(R.string.result))
-                Text("%.1f".format(language, scored.score), style = Voishy.type.score)
+                Text(score(scored.score), style = Voishy.type.score)
             }
         },
         footer = {
-            MainButton(stringResource(R.string.again), onAgain)
+            MainButton(stringResource(R.string.again), onClick = onAgain)
             SecondButton(stringResource(R.string.next_sentence), onNext)
         }
     ) {

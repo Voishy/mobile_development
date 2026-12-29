@@ -12,7 +12,13 @@ sealed class Screen(val route: String) {
         fun of(number: Int) = "result/$number"
     }
 
-    data object Materials : Screen("materials")
-    data object ArticleDetail : Screen("articleDetail/{articleTitle}")
-    data object MovieDetail : Screen("movieDetail/{movieId}")
+    data object Articles : Screen("articles")
+    data object Article : Screen("article/{id}") {
+        fun of(id: Int) = "article/$id"
+    }
+
+    data object Films : Screen("films")
+    data object Film : Screen("film/{slug}") {
+        fun of(slug: String) = "film/$slug"
+    }
 }

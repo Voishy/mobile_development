@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -34,11 +35,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.capstonebangkit.voishy.navigation.NavItem
 import com.capstonebangkit.voishy.navigation.Screen
-import com.capstonebangkit.voishy.ui.screen.detail.article.ArticleDetailScreen
-import com.capstonebangkit.voishy.ui.screen.detail.movie.MovieDetailScreen
+import com.capstonebangkit.voishy.ui.screen.articles.ArticleScreen
+import com.capstonebangkit.voishy.ui.screen.articles.ArticlesScreen
+import com.capstonebangkit.voishy.ui.screen.articles.ArticlesState
+import com.capstonebangkit.voishy.ui.screen.films.FilmScreen
+import com.capstonebangkit.voishy.ui.screen.films.FilmsScreen
 import com.capstonebangkit.voishy.ui.screen.home.HomeScreen
 import com.capstonebangkit.voishy.ui.screen.home.HomeState
-import com.capstonebangkit.voishy.ui.screen.materials.MaterialsScreen
 import com.capstonebangkit.voishy.ui.screen.onboarding.OnboardingScreen
 import com.capstonebangkit.voishy.ui.screen.voice.RecordScreen
 import com.capstonebangkit.voishy.ui.screen.voice.RecordState
@@ -49,7 +52,8 @@ import kotlinx.coroutines.delay
 
 private val TABS = listOf(
     NavItem(R.string.tab_practice, Screen.Home),
-    NavItem(R.string.tab_materials, Screen.Materials)
+    NavItem(R.string.article, Screen.Articles),
+    NavItem(R.string.film, Screen.Films)
 )
 
 @Composable
@@ -94,23 +98,18 @@ private fun Screens(navController: NavHostController) {
     val last = Samples.sentences.lastIndex
 
     /** Goes on without the finished recording or result in the history. */
-    fun replace(route: String) = navController.navigate(route) {
-        popUpTo(Screen.Home.route)
-    }
-
-    fun home() {
-        navController.popBackStack(Screen.Home.route, inclusive = false)
+    fun replace(old: Screen, route: String) = navController.navigate(route) {
+        popUpTo(old.route) { inclusive = true }
+        launchSingleTop = true
     }
 
     NavHost(navController, startDestination = Screen.Home.route) {
         composable(Screen.Home.route) {
             HomeScreen(
                 HomeState(Samples.sentences[1], "Speaking up in class", "The King's Speech"),
-                onRecord = {
-                    navController.navigate(Screen.Record.of(1)) { launchSingleTop = true }
-                },
-                onArticle = { navController.openTab(Screen.Materials) },
-                onFilm = { navController.openTab(Screen.Materials) }
+                onRecord = { navController.open(Screen.Record.of(1)) },
+                onArticle = { navController.openTab(Screen.Articles) },
+                onFilm = { navController.openTab(Screen.Films) }
             )
         }
         composable(Screen.Record.route, number) { entry ->
@@ -121,7 +120,7 @@ private fun Screens(navController: NavHostController) {
                     delay(1500)
                     // Who left while the screen fades out gave the score up.
                     if (navController.currentBackStackEntry?.id == entry.id) {
-                        replace(Screen.Result.of(at))
+                        replace(Screen.Record, Screen.Result.of(at))
                     }
                 }
             }
@@ -134,31 +133,51 @@ private fun Screens(navController: NavHostController) {
                     scoring = scoring
                 ),
                 onDone = { scoring = true },
-                onCancel = ::home
+                onCancel = { navController.close(Screen.Record) }
             )
         }
         composable(Screen.Result.route, number) { entry ->
             val at = entry.arguments?.getInt("number") ?: 0
             ResultScreen(
                 ResultState(Samples.sentences[at], Samples.attempt(at)),
-                onAgain = { replace(Screen.Record.of(at)) },
+                onAgain = { replace(Screen.Result, Screen.Record.of(at)) },
                 onNext = {
                     if (at < last) {
-                        replace(Screen.Record.of(at + 1))
+                        replace(Screen.Result, Screen.Record.of(at + 1))
                     } else {
-                        home()
+                        navController.close(Screen.Result)
                     }
                 }
             )
         }
-        composable(Screen.Materials.route) { MaterialsScreen(navController = navController) }
-        composable(Screen.ArticleDetail.route) { entry ->
-            ArticleDetailScreen(entry.arguments?.getString("articleTitle") ?: "")
-        }
-        composable(Screen.MovieDetail.route) { entry ->
-            MovieDetailScreen(entry.arguments?.getString("movieId") ?: "")
+        library(navController)
+    }
+}
+
+private fun NavGraphBuilder.library(navController: NavHostController) {
+    composable(Screen.Articles.route) {
+        ArticlesScreen(ArticlesState(Samples.articles)) {
+            navController.open(Screen.Article.of(it))
         }
     }
+    composable(Screen.Article.route) {
+        ArticleScreen(Samples.article) { navController.open(Screen.Record.of(it + 1)) }
+    }
+    composable(Screen.Films.route) {
+        FilmsScreen(Samples.films) { navController.open(Screen.Film.of(it)) }
+    }
+    composable(Screen.Film.route) { entry ->
+        val film = Samples.film(entry.arguments?.getString("slug"))
+        FilmScreen(film)
+    }
+}
+
+/** Two quick taps open a screen once. */
+private fun NavHostController.open(route: String) = navigate(route) { launchSingleTop = true }
+
+/** Two quick taps close a screen once. */
+private fun NavHostController.close(screen: Screen) {
+    popBackStack(screen.route, inclusive = true)
 }
 
 private fun NavHostController.openTab(screen: Screen) = navigate(screen.route) {

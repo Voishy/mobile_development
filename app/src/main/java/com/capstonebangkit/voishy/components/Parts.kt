@@ -1,0 +1,54 @@
+package com.capstonebangkit.voishy.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.dp
+import com.capstonebangkit.voishy.R
+import com.capstonebangkit.voishy.ui.theme.Voishy
+import java.util.Locale
+
+@Composable
+fun Heading(text: String, modifier: Modifier = Modifier) =
+    Text(text, modifier.semantics { heading() }, style = Voishy.type.title)
+
+@Composable
+fun ListRow(title: String, detail: String, onClick: () -> Unit) =
+    ListRow(AnnotatedString(title), detail, onClick)
+
+@Composable
+fun ListRow(title: AnnotatedString, detail: String, onClick: () -> Unit) {
+    HorizontalDivider(color = Voishy.colors.soft)
+    Column(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 48.dp)
+            .padding(vertical = 12.dp)
+    ) {
+        Text(title, style = Voishy.type.strong)
+        Text(detail)
+    }
+}
+
+/** TalkBack reads it with an English voice. */
+fun english(text: String) = AnnotatedString(text, SpanStyle(localeList = LocaleList("en")))
+
+/** The language of the texts, also on a phone with a third language. */
+@Composable
+@ReadOnlyComposable
+fun language(): Locale = Locale.forLanguageTag(stringResource(R.string.language))
+
+@Composable
+@ReadOnlyComposable
+fun score(value: Double) = "%.1f".format(language(), value)
