@@ -52,7 +52,7 @@ fun MaterialsScreen(
 
 @Composable
 fun MoviesContent(movies: List<ResultsItem>, navController: NavController) {
-    LazyRow() {
+    LazyRow {
         items(movies, key = { it.id!!.toLong() }) {
             if (it.originalLanguage == "en") {
                 CardItemCoil(
@@ -67,10 +67,9 @@ fun MoviesContent(movies: List<ResultsItem>, navController: NavController) {
     }
 }
 
-
 @Composable
 fun ArticlesContent(movies: List<DataItem>, navController: NavController) {
-    LazyRow() {
+    LazyRow {
         items(movies) {
             CardItem(
                 materialTitle = it.title.toString(),

@@ -16,12 +16,25 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class VoiceViewModel(private val context: Context, private val speechRecognizer: SpeechRecognizer) : ViewModel() {
+/** The text that the user reads. */
+const val SPEECH =
+    "Ladies and gentlemen, welcome. " +
+        "Today, we embark on a journey unlike any other, exploring innovations, fostering " +
+        "creativity, and celebrating diversity. " +
+        "Together, our collaboration shapes futures, inspires dreams, and achieves the " +
+        "extraordinary. " +
+        "Thank you for uniting in this momentous occasion, where possibilities become " +
+        "realities and visions transform into achievements. " +
+        "Let's forge ahead with optimism, determination, and unparalleled zeal. " +
+        "Embrace this adventure wholeheartedly. " +
+        "Onward to success!"
+
+class VoiceViewModel(private val context: Context, private val speechRecognizer: SpeechRecognizer) :
+    ViewModel() {
     init {
         Log.d("VoiceViewModel", "ViewModel created")
         // ...
     }
-
 
     private val _recognizedText = MutableStateFlow("")
     val recognizedText: StateFlow<String> = _recognizedText
@@ -38,8 +51,6 @@ class VoiceViewModel(private val context: Context, private val speechRecognizer:
     private val recognizerIntent: Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
     }
-
-    private val speechText = "Ladies and gentlemen, welcome. Today, we embark on a journey unlike any other, exploring innovations, fostering creativity, and celebrating diversity. Together, our collaboration shapes futures, inspires dreams, and achieves the extraordinary. Thank you for uniting in this momentous occasion, where possibilities become realities and visions transform into achievements. Let's forge ahead with optimism, determination, and unparalleled zeal. Embrace this adventure wholeheartedly. Onward to success!"
 
     init {
         speechRecognizer.setRecognitionListener(object : RecognitionListener {
@@ -94,7 +105,7 @@ class VoiceViewModel(private val context: Context, private val speechRecognizer:
 
     private fun processResults(recognized: String) {
         val wordsSpoken = recognized.split(" ").toSet()
-        val wordsInSpeech = speechText.split(" ").toSet()
+        val wordsInSpeech = SPEECH.split(" ").toSet()
 
         val correct = wordsSpoken.intersect(wordsInSpeech).toList()
         val missed = wordsInSpeech.minus(wordsSpoken).toList()
@@ -105,12 +116,12 @@ class VoiceViewModel(private val context: Context, private val speechRecognizer:
         Log.d("VoiceViewModel", "Correct words: $correct")
         Log.d("VoiceViewModel", "Missed words: $missed")
 
-        _recognizedText.value = "Correct: ${correct.joinToString(", ")}\nMissed: ${missed.joinToString(", ")}"
+        _recognizedText.value =
+            "Correct: ${correct.joinToString(", ")}\nMissed: ${missed.joinToString(", ")}"
         _navigationEvent.value = true
 
         saveResultsToDataStore(correct, missed)
     }
-
 
     fun startListening() {
         speechRecognizer.startListening(recognizerIntent)

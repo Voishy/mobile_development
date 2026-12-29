@@ -9,9 +9,7 @@ import retrofit2.http.Query
 
 interface ApiService {
     @GET("movie/top_rated")
-    suspend fun getTopRatedMovie(
-        @Query("api_key") apiKey: String
-    ): TopRatedMovieResponse
+    suspend fun getTopRatedMovie(@Query("api_key") apiKey: String): TopRatedMovieResponse
 
     @GET("movie/{movie_id}")
     suspend fun getMovieDetail(
@@ -20,7 +18,7 @@ interface ApiService {
     ): MovieDetailResponse
 }
 
-interface ApiServiceArticle{
+interface ApiServiceArticle {
     @GET("getAll")
     suspend fun getArticle(): ArticlesResponse
 }

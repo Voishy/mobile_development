@@ -1,26 +1,26 @@
 package com.capstonebangkit.voishy.ui.screen.voice
 
+import android.speech.SpeechRecognizer
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import android.speech.SpeechRecognizer
-import android.util.Log
-import androidx.compose.material3.Button
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.capstonebangkit.voishy.DataStoreManager
 import com.capstonebangkit.voishy.components.SectionText
 
@@ -39,10 +39,24 @@ fun ResultScreen(navigateBack: () -> Unit) {
             .fillMaxSize()
     ) {
         Column(modifier = Modifier.padding(vertical = 16.dp, horizontal = 32.dp)) {
-            SectionText(title = "Results", description = "Here's your results", color = Color.Black, type = "large")
-            SectionText(title = "Correct Words", description = "$correctWords", color = Color.Black, type = "medium")
-            SectionText(title = "Missed Words", description = "$missedWords", color = Color.Black, type = "medium")
+            SectionText(
+                title = "Results",
+                description = "Here's your results",
+                color = Color.Black,
+                type = "large"
+            )
+            SectionText(
+                title = "Correct Words",
+                description = "$correctWords",
+                color = Color.Black,
+                type = "medium"
+            )
+            SectionText(
+                title = "Missed Words",
+                description = "$missedWords",
+                color = Color.Black,
+                type = "medium"
+            )
         }
     }
 }
-

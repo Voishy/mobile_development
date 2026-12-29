@@ -42,7 +42,7 @@ import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 @Composable
 fun VoishyApp(
     modifier: Modifier = Modifier,
-    navController: NavHostController = rememberNavController(),
+    navController: NavHostController = rememberNavController()
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -53,7 +53,10 @@ fun VoishyApp(
 
     Scaffold(
         bottomBar = {
-            if (currentRoute != Screen.ArticleDetail.route && currentRoute != Screen.MovieDetail.route && currentRoute != Screen.ResultScreen.route) {
+            if (currentRoute != Screen.ArticleDetail.route &&
+                currentRoute != Screen.MovieDetail.route &&
+                currentRoute != Screen.ResultScreen.route
+            ) {
                 BottomBar(navController)
             }
         },
@@ -91,20 +94,16 @@ fun VoishyApp(
             // ResultScreen Composable
             composable(route = Screen.ResultScreen.route) {
                 // Assuming VoiceViewModel is scoped to the activity
-                ResultScreen(navigateBack = {navController.navigate("voice")} )
+                ResultScreen(navigateBack = { navController.navigate("voice") })
             }
         }
     }
 }
 
-
 @Composable
-private fun BottomBar(
-    navController: NavHostController,
-    modifier: Modifier = Modifier
-) {
+private fun BottomBar(navController: NavHostController, modifier: Modifier = Modifier) {
     NavigationBar(
-        modifier = modifier,
+        modifier = modifier
     ) {
         val navigationItems = listOf(
             NavItem(
@@ -121,7 +120,7 @@ private fun BottomBar(
                 title = stringResource(R.string.menu_materials),
                 icon = Icons.Default.LibraryBooks,
                 screen = Screen.Materials
-            ),
+            )
         )
         navigationItems.map { item ->
             NavigationBarItem(

@@ -5,27 +5,25 @@ import com.capstonebangkit.voishy.data.network.ApiService
 import com.capstonebangkit.voishy.data.response.MovieDetailResponse
 import com.capstonebangkit.voishy.data.response.ResultsItem
 
-class Repository private constructor(
-    private val apiService: ApiService
-){
+class Repository internal constructor(
+    private val apiService: ApiService,
+    private val key: String = BuildConfig.API_KEY_MOVIE
+) {
     companion object {
         @Volatile
         private var instance: Repository? = null
 
-        fun getInstance(
-            apiService: ApiService
-        ) : Repository =
-            instance ?: synchronized(this) {
-                instance ?: Repository(apiService)
-            }.also { instance = it }
+        fun getInstance(apiService: ApiService): Repository = instance ?: synchronized(this) {
+            instance ?: Repository(apiService)
+        }.also { instance = it }
     }
 
-    suspend fun getNews() : List<ResultsItem> {
-        val response = apiService.getTopRatedMovie(BuildConfig.API_KEY_MOVIE)
-        return response.results
+    /** Empty without a key: the one of 2023 was public and is no longer used. */
+    suspend fun getNews(): List<ResultsItem> {
+        if (key.isEmpty()) return emptyList()
+        return orEmpty { apiService.getTopRatedMovie(key).results }
     }
 
-    suspend fun getMovieDetailbyID(id: Int): MovieDetailResponse {
-        return apiService.getMovieDetail(id, BuildConfig.API_KEY_MOVIE)
-    }
+    suspend fun getMovieDetailbyID(id: Int): MovieDetailResponse =
+        apiService.getMovieDetail(id, key)
 }

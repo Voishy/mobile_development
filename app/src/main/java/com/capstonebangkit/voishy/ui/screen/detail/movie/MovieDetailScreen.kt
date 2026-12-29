@@ -56,7 +56,8 @@ fun MovieDetailScreen(movieId: String) {
                 modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp)
             )
             Text(
-                text = it.overview.toString(), style = MaterialTheme.typography.bodyMedium.plus(
+                text = it.overview.toString(),
+                style = MaterialTheme.typography.bodyMedium.plus(
                     ParagraphStyle(
                         TextAlign.Justify
                     )
@@ -83,9 +84,11 @@ fun Banner(modifier: Modifier = Modifier, titleString: String, urlPhoto: String)
             verticalArrangement = Arrangement.Bottom
         ) {
             Text(
-                text = titleString, style = MaterialTheme.typography.displaySmall.plus(
+                text = titleString,
+                style = MaterialTheme.typography.displaySmall.plus(
                     ParagraphStyle(textAlign = TextAlign.Start)
-                ), color = Color.White
+                ),
+                color = Color.White
             )
         }
     }

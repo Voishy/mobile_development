@@ -12,7 +12,7 @@ import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 
 @Composable
 fun SectionText(title: String, description: String, color: Color, type: String) {
-    if (type == "medium"){
+    if (type == "medium") {
         Column {
             Text(
                 text = title,
@@ -29,7 +29,7 @@ fun SectionText(title: String, description: String, color: Color, type: String) 
                 )
             )
         }
-    } else if (type == "large"){
+    } else if (type == "large") {
         Column {
             Text(
                 text = title,
