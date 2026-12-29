@@ -1,5 +1,8 @@
 package com.capstonebangkit.voishy
 
+import com.capstonebangkit.voishy.data.Report
+import com.capstonebangkit.voishy.data.WeakWord
+import com.capstonebangkit.voishy.data.Week
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.scoring.WordScore
@@ -13,6 +16,7 @@ import com.capstonebangkit.voishy.ui.screen.films.EntryTitle
 import com.capstonebangkit.voishy.ui.screen.films.Film
 import com.capstonebangkit.voishy.ui.screen.films.FilmState
 import com.capstonebangkit.voishy.ui.screen.onboarding.FIRST_SENTENCE
+import com.capstonebangkit.voishy.ui.screen.report.ReportState
 import java.time.LocalDate
 
 /** Fixed data for screens that have no real source yet. Goes with the last of them. */
@@ -82,6 +86,23 @@ object Samples {
             spokenScore = saved?.let { 7.8 }
         )
     }
+
+    val report = ReportState(
+        Report(
+            practices = 14,
+            finished = setOf(1),
+            weeks = List(12) { number ->
+                val practices = listOf(0, 0, 0, 2, 0, 3, 1, 0, 2, 0, 1, 5)[number]
+                Week(
+                    LocalDate.of(2026, 10, 12).plusWeeks(number.toLong()),
+                    practices,
+                    if (practices == 0) null else 6.0 + number * 0.2
+                )
+            },
+            words = listOf(WeakWord("bread", 4.2, 3), WeakWord("think", 5.1, 1))
+        ),
+        finished = listOf("Asking for help")
+    )
 
     private fun scored(number: Int, score: Double, vararg weak: String) = Attempt.Scored(
         score,

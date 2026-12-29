@@ -297,6 +297,7 @@ interface Scorer {
 
 **Interfaces:** Consumes `cloud_computing/openapi.json` and `docs/android.md`, sections 2, 5 and 6. Produces the online versions of `Scorer`, `ArticleSource` and `ReportSource`.
 
+- [ ] **From the review of Task 5:** `ArticlesScreen` and `ReportScreen` need a button to try again (`onRetry`), and the question before "Hapus semua data saya" must name the account on the server.
 - [ ] **Step 1: Failing tests:** an empty `BuildConfig.SERVER` gives `NO_SERVER` without a request; two first requests at once register once; `device_unknown` registers again and repeats once; `invalid_request` at registration switches to a random UUID; `server_busy` repeats after `Retry-After`, at most twice, then `BUSY`; `unknown_words`, `recording_unclear`, `too_many_requests`, `device_blocked`, `not_found`, a 503 without JSON and no connection each give their `Attempt` or `Trouble`; a review is sent without `article` and `sentence`; the WAV header is right for 2 samples; `erase()` with an account but no connection deletes nothing on the phone; without an account it deletes the phone's data and sends nothing; the key never appears in a log line.
 - [ ] **Step 2:** Run. Expected: FAIL. **Step 3:** Implement, read timeout 60 s. **Step 4:** Expected: PASS.
 - [ ] **Step 5:** Start the fake server (`compose.fake.yaml`), add two published articles through `manage.py shell`, and use the online build on the phone: register, read an article, see every third word marked, see the report, delete the account. Then stop the containers that this step started.

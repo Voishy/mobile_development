@@ -26,4 +26,7 @@ sealed class Screen(val route: String) {
     data object Entry : Screen("entry/{slug}/{id}") {
         fun of(slug: String, id: Long) = "entry/$slug/$id"
     }
+
+    data object Report : Screen("report")
+    data object About : Screen("about")
 }
