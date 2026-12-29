@@ -5,7 +5,7 @@ data class FoundWord(val text: String, val start: Int, val end: Int)
 
 // The same rule as in the model and the server.
 private val WORD = Regex("""[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*""")
-private val END = Regex("""(?<=[.!?])\s+|\n+""")
+private val END = Regex("""(?<=[.!?]|[.!?]["”’)])\s+|\n+""")
 private const val MOST_WORDS = 20
 
 fun findWords(text: String): List<FoundWord> = WORD.findAll(text).map {

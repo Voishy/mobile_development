@@ -26,6 +26,10 @@ class SentencesTest {
             listOf("Good.", "Really good!", "Yes"),
             cutIntoSentences("Good. Really good!\nYes")
         )
+        assertEquals(
+            listOf("He said \"Go.\"", "Then he left."),
+            cutIntoSentences("He said \"Go.\" Then he left.")
+        )
         assertEquals(listOf("I give it 7.5 today."), cutIntoSentences("I give it 7.5 today. 😀"))
     }
 

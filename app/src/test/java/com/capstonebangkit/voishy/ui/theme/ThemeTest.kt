@@ -32,8 +32,16 @@ class ThemeTest {
             assertEquals(colors.mark, scheme.surfaceContainerHighest) // text fields
         }
         with(MaterialType) {
-            val used = listOf(headlineSmall, titleLarge, titleMedium, bodyLarge, bodyMedium) +
-                listOf(bodySmall, labelLarge, labelMedium, labelSmall)
+            val used =
+                listOf(
+                    displaySmall,
+                    headlineSmall,
+                    titleLarge,
+                    titleMedium,
+                    bodyLarge,
+                    bodyMedium
+                ) +
+                    listOf(bodySmall, labelLarge, labelMedium, labelSmall)
             assertEquals(setOf(Rubik), used.map { it.fontFamily }.toSet())
         }
     }

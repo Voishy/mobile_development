@@ -36,6 +36,16 @@ class SentenceTextTest {
     }
 
     @Test
+    fun `a place outside the text is left out`() {
+        compose.setContent {
+            VoishyTheme { SentenceText("I think so", marked = listOf(8 until 40, 50 until 60)) }
+        }
+        compose.onNodeWithText("I think so").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Perlu dilatih: so")
+        )
+    }
+
+    @Test
     fun `a long sentence in large text can be scrolled and keeps its button`() {
         compose.setContent {
             val density = LocalDensity.current.density

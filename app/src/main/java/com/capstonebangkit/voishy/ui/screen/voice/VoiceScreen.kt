@@ -77,7 +77,7 @@ fun VoiceScreen(navController: NavHostController) {
             title = "Practice Your Speaking!",
             description =
                 "Let’s tame the shyness with speaking the following text and see the results",
-            color = Color.Black,
+            color = Color.Unspecified,
             type = "medium"
         )
 

@@ -114,6 +114,7 @@ internal fun Colors.material() = lightColorScheme(
 
 internal val MaterialType = with(Typography()) {
     copy(
+        displaySmall = displaySmall.copy(fontFamily = Rubik),
         headlineSmall = headlineSmall.copy(fontFamily = Rubik),
         titleLarge = titleLarge.copy(fontFamily = Rubik),
         titleMedium = titleMedium.copy(fontFamily = Rubik),

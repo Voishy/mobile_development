@@ -47,7 +47,7 @@ fun HomeScreen(
             SectionText(
                 title = "Let's Learn!",
                 description = "Read our helpful material regarding speaking and more!",
-                color = Color.Black,
+                color = Color.Unspecified,
                 type = "large"
             )
             HomeContent(movies = articleList, navController = navController)

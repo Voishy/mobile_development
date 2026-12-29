@@ -32,7 +32,7 @@ fun MaterialsScreen(
             SectionText(
                 title = "Let's Learn!",
                 description = "Read our helpful material regarding speaking and more!",
-                color = Color.Black,
+                color = Color.Unspecified,
                 type = "large"
             )
             ArticlesContent(movies = articleList, navController)
@@ -42,7 +42,7 @@ fun MaterialsScreen(
             SectionText(
                 title = "Movie Recommendation",
                 description = "Here are some movie recommendation for you to watch and learn",
-                color = Color.Black,
+                color = Color.Unspecified,
                 type = "medium"
             )
             MoviesContent(movies = movieList, navController)
