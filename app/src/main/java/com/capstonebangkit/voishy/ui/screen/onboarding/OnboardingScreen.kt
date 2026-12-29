@@ -18,15 +18,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.R
+import com.capstonebangkit.voishy.components.Heading
 import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.SecondButton
 import com.capstonebangkit.voishy.components.SentenceText
-import com.capstonebangkit.voishy.ui.theme.Voishy
 
 /** The first real sentence. */
 const val FIRST_SENTENCE = "Nice to meet you."
@@ -58,8 +56,8 @@ fun OnboardingScreen(
             },
             footer = {
                 when (page) {
-                    2 -> MainButton(stringResource(R.string.allow_microphone), ask)
-                    3 -> MainButton(stringResource(R.string.record), onTry)
+                    2 -> MainButton(stringResource(R.string.allow_microphone), onClick = ask)
+                    3 -> MainButton(stringResource(R.string.record), onClick = onTry)
                     else -> MainButton(stringResource(R.string.go_on)) { page++ }
                 }
                 SecondButton(stringResource(R.string.skip), onLeave)
@@ -76,7 +74,7 @@ fun OnboardingScreen(
                 }
 
                 1 -> {
-                    Title(stringResource(R.string.how))
+                    Heading(stringResource(R.string.how), Modifier.padding(bottom = 12.dp))
                     Text(stringResource(R.string.how_quiet))
                     Text(stringResource(R.string.how_colour), Modifier.padding(vertical = 12.dp))
                     Text(
@@ -87,7 +85,7 @@ fun OnboardingScreen(
                 }
 
                 2 -> {
-                    Title(stringResource(R.string.microphone))
+                    Heading(stringResource(R.string.microphone), Modifier.padding(bottom = 12.dp))
                     Text(stringResource(R.string.microphone_why))
                 }
 
@@ -105,10 +103,3 @@ private fun askForMicrophone(onAnswer: () -> Unit): () -> Unit {
     val permission = rememberLauncherForActivityResult(RequestPermission()) { onAnswer() }
     return { permission.launch(Manifest.permission.RECORD_AUDIO) }
 }
-
-@Composable
-private fun Title(text: String) = Text(
-    text,
-    Modifier.padding(bottom = 12.dp).semantics { heading() },
-    style = Voishy.type.title
-)

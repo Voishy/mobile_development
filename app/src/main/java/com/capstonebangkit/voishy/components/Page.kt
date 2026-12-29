@@ -25,13 +25,15 @@ fun Page(
     header: @Composable ColumnScope.() -> Unit = {},
     footer: @Composable ColumnScope.() -> Unit = {},
     below: @Composable ColumnScope.() -> Unit = {},
+    centred: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) = Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
     BoxWithConstraints(Modifier.weight(1f)) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight),
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement =
+                if (centred) Arrangement.SpaceBetween else Arrangement.Top
         ) {
             Column(content = header)
             Column(Modifier.padding(vertical = 24.dp), content = content)
@@ -42,8 +44,9 @@ fun Page(
 }
 
 @Composable
-fun MainButton(text: String, onClick: () -> Unit) = Button(
+fun MainButton(text: String, enabled: Boolean = true, onClick: () -> Unit) = Button(
     onClick = onClick,
+    enabled = enabled,
     modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
 ) { Text(text, style = Voishy.type.body) }

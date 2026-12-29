@@ -4,6 +4,11 @@ import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.scoring.WordScore
 import com.capstonebangkit.voishy.text.findWords
+import com.capstonebangkit.voishy.ui.screen.articles.ArticleState
+import com.capstonebangkit.voishy.ui.screen.articles.ArticleTitle
+import com.capstonebangkit.voishy.ui.screen.articles.ReadSentence
+import com.capstonebangkit.voishy.ui.screen.films.Film
+import com.capstonebangkit.voishy.ui.screen.films.FilmState
 import com.capstonebangkit.voishy.ui.screen.onboarding.FIRST_SENTENCE
 
 /** Fixed data for screens that have no real source yet. Goes with the last of them. */
@@ -26,6 +31,32 @@ object Samples {
         5 -> Attempt.Failed(Trouble.NO_SERVER)
         else -> scored(number, 8.6)
     }
+
+    val articles = listOf(
+        ArticleTitle(1, "Asking for help", "A1", finished = true),
+        ArticleTitle(2, "A small talk", "A2", finished = false),
+        ArticleTitle(3, "Speaking up in class", "B1", finished = false)
+    )
+    val article = ArticleState(
+        "Asking for help",
+        "A1",
+        listOf(
+            ReadSentence("Can you help me, please?", 7.8),
+            ReadSentence("I cannot find the station.", 5.4),
+            ReadSentence("Is it far from here?", null)
+        )
+    )
+
+    val films = listOf(
+        Film("the-kings-speech", "The King's Speech", 2010, "Tom Hooper"),
+        Film("arrival", "Arrival", 2016, "Denis Villeneuve"),
+        Film("paddington-2", "Paddington 2", 2017, "Paul King")
+    )
+
+    fun film(slug: String?) = FilmState(
+        films.firstOrNull { it.slug == slug } ?: films[0],
+        "A shy person has to speak in front of many people. A good friend helps."
+    )
 
     private fun scored(number: Int, score: Double, vararg weak: String) = Attempt.Scored(
         score,
