@@ -66,6 +66,20 @@ class ArticleWordsTest {
     }
 
     @Test
+    fun `each region has five sentences on the same two situations`() = runBlocking {
+        val own = themes().filter { it.region != null }.groupBy { it.region }
+        assertEquals(Region.entries.toSet(), own.keys)
+        // The regions say these in another way, or write them in another way.
+        val regional = setOf("elevator", "neighbor", "practiced", "schedule", "tomato", "bath")
+        val shared = themes().filter { it.region == null }.flatMap { words(texts(it)) }
+        assertEquals(emptySet<String>(), shared.toSet() intersect regional)
+        for ((region, themes) in own) {
+            assertEquals(listOf("Finding your way", "Ordering food"), themes.map { it.title })
+            for (theme in themes) assertEquals("$region", 5, texts(theme).size)
+        }
+    }
+
+    @Test
     fun `hard words are in their article and are explained`() = runBlocking {
         for (article in database.content().articles()) {
             val hard = database.content().hard(article.id)

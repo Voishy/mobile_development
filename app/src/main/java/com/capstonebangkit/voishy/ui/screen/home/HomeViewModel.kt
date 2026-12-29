@@ -8,9 +8,11 @@ import com.capstonebangkit.voishy.data.Days
 import com.capstonebangkit.voishy.data.Kind
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Now
+import com.capstonebangkit.voishy.data.ReadSentence
 import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.ReportSource
 import com.capstonebangkit.voishy.data.SentenceRef
+import com.capstonebangkit.voishy.data.Settings
 import com.capstonebangkit.voishy.data.ofDay
 import com.capstonebangkit.voishy.data.sentencesWith
 import com.capstonebangkit.voishy.scoring.Trouble
@@ -31,6 +33,7 @@ class HomeViewModel @Inject constructor(
     private val report: ReportSource,
     private val content: Content,
     private val days: Days,
+    private val settings: Settings,
     private val now: Now
 ) : ViewModel() {
     private val _state = MutableStateFlow<HomeState?>(null)
@@ -39,6 +42,9 @@ class HomeViewModel @Inject constructor(
     /** The sentence that is shown, on the day of [chosenOn]. */
     private var chosen: SentenceRef? = null
     private var chosenOn: LocalDate? = null
+
+    /** The sentences of its theme with the scores they had then. */
+    private var shown = emptyList<ReadSentence>()
 
     /** Quick taps wait for each other. */
     private val turn = Mutex()
@@ -57,11 +63,28 @@ class HomeViewModel @Inject constructor(
             again = again(),
             today = today
         )
-        practice(home, step = 0)
+        practice(home, chosen?.let { read(it) } ?: 0)
+    }
+
+    /** How many sentences the user has read since then, from the [first] to the last new score. */
+    private suspend fun read(first: SentenceRef): Int {
+        val text = (articles.one(first.article) as? Loaded.Ready)?.value ?: return 0
+        val last = text.sentences.indices.lastOrNull { text.sentences[it] != shown.getOrNull(it) }
+        return ((last ?: return 0) + 1 - first.number).coerceAtLeast(0)
     }
 
     /** The next sentence, after the last one the first of the next theme. */
     fun another() = change { _state.value?.let { practice(it, step = 1) } }
+
+    /** Goes to the first sentence of this [region], so that the user sees the difference. */
+    fun choose(region: Region) = change {
+        if (region == _state.value?.region) return@change null
+        settings.saveRegion(region)
+        val own = (articles.themes(region) as? Loaded.Ready)?.value.orEmpty()
+            .firstOrNull { it.region == region }
+        chosen = own?.let { SentenceRef(it.id, 0) }
+        _state.value?.let { practice(it, step = 0) }
+    }
 
     private fun change(new: suspend () -> HomeState?) {
         viewModelScope.launch { turn.withLock { new()?.let { _state.value = it } } }
@@ -69,7 +92,8 @@ class HomeViewModel @Inject constructor(
 
     /** [home] with the sentence that is [step] after the chosen one. */
     private suspend fun practice(home: HomeState, step: Int): HomeState {
-        val themes = when (val all = articles.themes(Region.US)) {
+        val region = settings.region()
+        val themes = when (val all = articles.themes(region)) {
             is Loaded.Not -> return home.copy(trouble = all.why)
             is Loaded.Ready -> all.value
         }
@@ -90,8 +114,12 @@ class HomeViewModel @Inject constructor(
                 sentence = text.value.sentences.getOrNull(number)?.text,
                 theme = theme.title,
                 trouble = null,
-                first = SentenceRef(theme.id, number).also { chosen = it },
-                sentences = text.value.sentences.size
+                first = SentenceRef(theme.id, number).also {
+                    chosen = it
+                    shown = text.value.sentences
+                },
+                sentences = text.value.sentences.size,
+                region = region.takeIf { themes.any { it.region != null } }
             )
         }
     }

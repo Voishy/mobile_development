@@ -11,8 +11,10 @@ import com.capstonebangkit.voishy.data.Kind
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.Meanings
 import com.capstonebangkit.voishy.data.ReadSentence
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.ReportSource
 import com.capstonebangkit.voishy.data.SentenceRef
+import com.capstonebangkit.voishy.data.Settings
 import com.capstonebangkit.voishy.recording.MicrophoneBusy
 import com.capstonebangkit.voishy.recording.Player
 import com.capstonebangkit.voishy.recording.RATE
@@ -53,6 +55,7 @@ data class PracticeState(
     val ownText: Boolean,
     val meanings: Map<String, String>,
     val passage: List<ReadSentence> = emptyList(),
+    val region: Region = Region.US,
     val step: Step = Step.Waiting,
     val take: Int = 0
 )
@@ -71,6 +74,7 @@ class PracticeViewModel @Inject constructor(
     private val scorer: Scorer,
     private val recorder: Recorder,
     private val player: Player,
+    private val settings: Settings,
     private val place: SavedStateHandle
 ) : ViewModel() {
     /** 0 is the sentence of the onboarding, null a review. */
@@ -83,6 +87,9 @@ class PracticeViewModel @Inject constructor(
     private var texts = emptyList<String>()
     private var hard = emptyList<HardWord>()
     private var passage = emptyList<ReadSentence>()
+
+    /** Whose voice reads the example. */
+    private var region = Region.US
     private var review = ""
 
     private val _state = MutableStateFlow<Loaded<PracticeState>?>(null)
@@ -124,7 +131,8 @@ class PracticeViewModel @Inject constructor(
                         minOf(place["of"] ?: texts.size, texts.size),
                         ownText = entry != null,
                         meanings.all(hard),
-                        passage
+                        passage,
+                        region
                     )
                 )
             }
@@ -145,7 +153,11 @@ class PracticeViewModel @Inject constructor(
 
             is Loaded.Ready -> {
                 hard = text.value.hard
-                if (text.value.kind != Kind.THEME) passage = text.value.sentences
+                if (text.value.kind == Kind.THEME) {
+                    region = settings.region()
+                } else {
+                    passage = text.value.sentences
+                }
                 Loaded.Ready(text.value.sentences.map { it.text })
             }
         }

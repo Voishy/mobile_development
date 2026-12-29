@@ -12,13 +12,14 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.capstonebangkit.voishy.Show
+import com.capstonebangkit.voishy.data.Region
 import kotlinx.coroutines.delay
 
 /** Reads and scores the sentences of [model]. [onQuiet] stops the example. */
 @Composable
 fun PracticeScreen(
     model: PracticeViewModel,
-    onExample: (text: String) -> Unit,
+    onExample: (text: String, region: Region) -> Unit,
     onQuiet: () -> Unit,
     onLeave: () -> Unit
 ) {
@@ -43,7 +44,8 @@ fun PracticeScreen(
                         state.sentence,
                         step.attempt,
                         state.ownText,
-                        state.meanings
+                        state.meanings,
+                        state.region
                     ),
                     onAgain = {
                         onQuiet()
@@ -55,7 +57,7 @@ fun PracticeScreen(
                     },
                     onExample = {
                         model.quiet()
-                        onExample(it)
+                        onExample(it, state.region)
                     },
                     onYourVoice = {
                         onQuiet()

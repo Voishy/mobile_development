@@ -54,6 +54,7 @@ import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.Window
 import com.capstonebangkit.voishy.components.window
 import com.capstonebangkit.voishy.data.Loaded
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.navigation.NavItem
 import com.capstonebangkit.voishy.navigation.Screen
@@ -146,10 +147,16 @@ private fun Screens(navController: NavHostController, offline: Boolean, example:
                             navController.open(Screen.Record.of(it, state.sentences))
                         }
                     },
-                    onExample = { state.sentence?.let(example::say) },
+                    onExample = {
+                        state.sentence?.let { example.say(it, state.region ?: Region.US) }
+                    },
                     onAnother = {
                         example.stop()
                         model.another()
+                    },
+                    onRegion = {
+                        example.stop()
+                        model.choose(it)
                     },
                     onAgain = { navController.open(Screen.Record.of(it)) },
                     onArticle = { navController.openTab(Screen.Articles) },
@@ -216,7 +223,7 @@ private fun NavGraphBuilder.articles(navController: NavHostController, example: 
         val model = hiltViewModel<ArticleViewModel>()
         OnView(model::load)
         Show(model.article) { article ->
-            ArticleScreen(article, example::say) {
+            ArticleScreen(article, onSay = { example.say(it) }) {
                 val sentence = SentenceRef(model.id, it)
                 navController.open(Screen.Record.of(sentence, article.sentences.size))
             }

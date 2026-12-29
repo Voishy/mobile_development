@@ -6,6 +6,7 @@ import android.speech.tts.TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED
 import android.speech.tts.Voice
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
+import com.capstonebangkit.voishy.data.Region
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -72,10 +73,56 @@ class ExampleVoiceTest {
             voice("not there", installed = false),
             voice("indonesian", Locale.forLanguageTag("id-ID"))
         )
-        assertEquals(good, choose(unusable + british + voice("plain") + good))
-        assertEquals(british, choose(unusable + british))
-        assertNull(choose(unusable))
-        assertEquals("old", choose(listOf(british, voice("old", Locale("eng", "USA"))))?.name)
+        assertEquals(good, choose(unusable + british + voice("plain") + good, Region.US))
+        assertEquals(british, choose(unusable + british, Region.US))
+        assertNull(choose(unusable, Region.US))
+        val old = voice("old", Locale("eng", "USA"))
+        assertEquals(old, choose(listOf(british, old), Region.US))
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `chooses a voice of the region, then an American one, then any`() {
+        val american = voice("american", quality = Voice.QUALITY_VERY_HIGH)
+        val irish = voice("irish", Locale.forLanguageTag("en-IE"), quality = 500)
+        for ((region, short, long) in listOf(
+            Triple(Region.UK, "GB", "GBR"),
+            Triple(Region.AUS, "AU", "AUS")
+        )) {
+            val own = voice("own", Locale("en", short))
+            val old = voice("old", Locale("eng", long))
+            assertEquals(own, choose(listOf(irish, american, own), region))
+            assertEquals(old, choose(listOf(irish, american, old), region))
+            assertEquals(american, choose(listOf(irish, american), region))
+            assertEquals(irish, choose(listOf(irish), region))
+        }
+    }
+
+    @Test
+    fun `another region changes the voice`() {
+        ShadowTextToSpeech.addVoice(voice("american"))
+        ShadowTextToSpeech.addVoice(voice("british", Locale.UK))
+        example.say("Take the lift.", Region.UK)
+        start()
+        assertEquals("british", engine.currentVoice.name)
+        example.say("Take the elevator.")
+        assertEquals("american", engine.currentVoice.name)
+        example.say("Take the lift.", Region.UK)
+        assertEquals("british", engine.currentVoice.name)
+        assertEquals("Take the lift.", engine.lastSpokenText)
+    }
+
+    @Test
+    fun `a British voice that is installed later is used`() {
+        ShadowTextToSpeech.addVoice(voice("american"))
+        example.say("Take the lift.", Region.UK)
+        start()
+        assertEquals("Take the lift.", engine.lastSpokenText)
+        assertEquals("american", engine.currentVoice.name)
+        assertFalse(example.missing.value)
+        ShadowTextToSpeech.addVoice(voice("british", Locale.UK))
+        example.say("Take the lift.", Region.UK)
+        assertEquals("british", engine.currentVoice.name)
     }
 
     @Test

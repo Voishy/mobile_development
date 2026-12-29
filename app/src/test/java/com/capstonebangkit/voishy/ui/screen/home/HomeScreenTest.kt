@@ -1,12 +1,19 @@
 package com.capstonebangkit.voishy.ui.screen.home
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
@@ -32,7 +39,8 @@ class HomeScreenTest {
         film = "Arrival",
         week = listOf(2, 0, 3, 1, 0, 5, 1),
         again = mapOf("bread" to SentenceRef(1, 0), "think" to SentenceRef(2, 3)),
-        today = LocalDate.of(2026, 12, 27) // a Sunday
+        today = LocalDate.of(2026, 12, 27), // a Sunday
+        region = Region.UK
     )
 
     private fun show(state: HomeState = full) = compose.setContent {
@@ -42,6 +50,7 @@ class HomeScreenTest {
                 onRecord = { tapped += "record" },
                 onExample = { tapped += "example" },
                 onAnother = { tapped += "another" },
+                onRegion = { tapped += it.name },
                 onAgain = { tapped += "${it.article}.${it.number}" },
                 onArticle = { tapped += "article" },
                 onFilm = { tapped += "film" }
@@ -76,6 +85,30 @@ class HomeScreenTest {
     }
 
     @Test
+    fun `another sentence is told to TalkBack`() {
+        show()
+        compose.onNodeWithText("I think the weather is nice today").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        )
+    }
+
+    @Test
+    fun `one of three regions is chosen`() {
+        show()
+        compose.onNodeWithContentDescription("Inggris Britania").assertIsSelected()
+        compose.onNodeWithContentDescription("Inggris Amerika").assertIsNotSelected()
+        compose.onNodeWithContentDescription("Inggris Australia").assertIsNotSelected()
+        compose.onNodeWithText("Skor beta memakai pengucapan Amerika.").assertExists()
+    }
+
+    @Test
+    fun `without sentences of a region there is no choice`() {
+        show(full.copy(region = null))
+        compose.onNodeWithText("UK").assertDoesNotExist()
+        compose.onNodeWithText("Skor beta", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `the theme stands above its sentence`() {
         show()
         val theme = compose.onNodeWithText("Small talk").getUnclippedBoundsInRoot()
@@ -85,9 +118,9 @@ class HomeScreenTest {
 
     private fun reachesAll() {
         show()
-        val names = listOf("Rekam", "Contoh", "Kalimat lain", "bread", "think")
+        val names = listOf("Rekam", "Contoh", "Kalimat lain", "AUS", "bread", "think")
         names.forEach(::tap)
-        assertEquals(listOf("record", "example", "another", "1.0", "2.3"), tapped)
+        assertEquals(listOf("record", "example", "another", "AUS", "1.0", "2.3"), tapped)
     }
 
     @Test

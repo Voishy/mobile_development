@@ -1,6 +1,7 @@
 package com.capstonebangkit.voishy.ui.screen.home
 
 import android.content.Context
+import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.capstonebangkit.voishy.data.Article
@@ -14,13 +15,13 @@ import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.VoishyDatabase
 import com.capstonebangkit.voishy.data.ofDay
+import com.capstonebangkit.voishy.di.DataModule
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.WordScore
 import java.time.ZonedDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -53,16 +54,19 @@ class HomeViewModelTest {
         database.close()
     }
 
+    private val settings = DataModule.settings(context)
     private val model by lazy {
         val articles = LocalArticles(database, content)
-        HomeViewModel(articles, report, content, Days(database, now), now)
+        HomeViewModel(articles, report, content, Days(database, now), settings, now)
     }
 
     /** What is on the screen after [action]. */
     private suspend fun home(action: HomeViewModel.() -> Unit = HomeViewModel::load): HomeState {
-        val before = model.state.value
         model.action()
-        return withTimeout(10_000) { model.state.filterNotNull().first { it !== before } }
+        withTimeout(10_000) {
+            model.viewModelScope.coroutineContext.job.children.forEach { it.join() }
+        }
+        return model.state.value!!
     }
 
     private suspend fun themes(): List<Article> {
@@ -102,15 +106,50 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `a region has its own sentences, which come at once`() = runBlocking {
+        assertEquals(Region.US, home().region)
+        val british = database.content().themes(Region.UK)
+        val first = home { choose(Region.UK) }
+        assertEquals(Region.UK, first.region)
+        assertEquals(Region.UK, settings.region())
+        assertShown(british.first { it.region == Region.UK }, 0, first)
+        val seen = mutableSetOf(first.first!!.article)
+        repeat(british.size * 8) { seen += home(HomeViewModel::another).first!!.article }
+        assertEquals(british.map { it.id }.toSet(), seen)
+    }
+
+    private suspend fun score(place: SentenceRef) =
+        report.remember(place, Attempt.Scored(3.0, emptyList()))
+
+    @Test
     fun `the chosen sentence stays for the day`() = runBlocking {
-        val themes = themes()
+        val theme = themes().ofDay(today.toLocalDate())!!
         home()
-        val chosen = home(HomeViewModel::another)
-        report.remember(chosen.first, Attempt.Scored(3.0, emptyList()))
-        Days(database, now).count()
-        assertShown(themes.ofDay(today.toLocalDate())!!, 1, home())
+        home(HomeViewModel::another)
+        assertShown(theme, 1, home())
         today = today.plusDays(1)
-        assertShown(themes.ofDay(today.toLocalDate())!!, 0, home())
+        assertShown(themes().ofDay(today.toLocalDate())!!, 0, home())
+    }
+
+    @Test
+    fun `goes on after the last sentence that was read`() = runBlocking {
+        val themes = themes()
+        val theme = themes.ofDay(today.toLocalDate())!!
+        home()
+        home(HomeViewModel::another)
+        score(SentenceRef(theme.id, 1))
+        score(SentenceRef(theme.id, 2))
+        assertShown(theme, 3, home())
+        assertShown(theme, 3, home())
+        score(SentenceRef(theme.id, database.content().sentences(theme.id).lastIndex))
+        assertShown(themes[(themes.indexOf(theme) + 1) % themes.size], 0, home())
+    }
+
+    @Test
+    fun `the chosen region again keeps the sentence`() = runBlocking {
+        home()
+        val shown = home(HomeViewModel::another)
+        assertEquals(shown.first, home { choose(Region.US) }.first)
     }
 
     @Test

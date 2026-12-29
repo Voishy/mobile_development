@@ -64,6 +64,7 @@ fun <T> List<T>.ofDay(day: LocalDate): T? =
  * articles. A word that none has is left out.
  */
 suspend fun ArticleSource.sentencesWith(words: List<String>): Map<String, SentenceRef> {
+    if (words.isEmpty()) return emptyMap()
     val found = mutableMapOf<String, SentenceRef>()
     val lists = Region.entries.map { themes(it) } + all()
     for (article in lists.flatMap { (it as? Loaded.Ready)?.value.orEmpty() }.distinct()) {

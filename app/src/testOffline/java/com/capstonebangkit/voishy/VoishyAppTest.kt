@@ -346,6 +346,18 @@ class VoishyAppTest {
     }
 
     @Test
+    fun `a British sentence has a British voice`() {
+        ShadowTextToSpeech.addVoice(Voice("us", Locale.US, 300, 300, false, emptySet()))
+        ShadowTextToSpeech.addVoice(Voice("uk", Locale.UK, 300, 300, false, emptySet()))
+        skip()
+        compose.onNodeWithText("UK").performScrollTo().performClick()
+        see("tube station")
+        compose.onNodeWithText("Contoh").performScrollTo().performClick()
+        val engine = startEngine()
+        assertEquals("uk", engine.currentVoice.name)
+    }
+
+    @Test
     fun `without an English voice the settings can be opened`() {
         skip()
         compose.onNodeWithText("Contoh").performClick()

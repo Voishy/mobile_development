@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
+import com.capstonebangkit.voishy.data.Region
 import com.capstonebangkit.voishy.scoring.Attempt
 import com.capstonebangkit.voishy.scoring.SoundScore
 import com.capstonebangkit.voishy.scoring.Trouble
@@ -40,28 +41,45 @@ class ResultScreenTest {
     private val scored =
         Attempt.Scored(7.8, listOf(WordScore("I", 0, 1, 8.0, false, emptyList()), think, so))
 
-    private fun show(attempt: Attempt, ownText: Boolean = false, sentence: String = "I think so") =
-        compose.setContent {
-            VoishyTheme {
-                ResultScreen(
-                    ResultState(
-                        sentence,
-                        attempt,
-                        ownText,
-                        meanings = mapOf("think" to "berpikir")
-                    ),
-                    onAgain = { again++ },
-                    onNext = { next++ },
-                    onExample = { asked += it },
-                    onYourVoice = { asked += "$it" },
-                    onChange = { asked += "change" }
-                )
-            }
+    private fun show(
+        attempt: Attempt,
+        ownText: Boolean = false,
+        sentence: String = "I think so",
+        region: Region = Region.US
+    ) = compose.setContent {
+        VoishyTheme {
+            ResultScreen(
+                ResultState(
+                    sentence,
+                    attempt,
+                    ownText,
+                    meanings = mapOf("think" to "berpikir"),
+                    region = region
+                ),
+                onAgain = { again++ },
+                onNext = { next++ },
+                onExample = { asked += it },
+                onYourVoice = { asked += "$it" },
+                onChange = { asked += "change" }
+            )
         }
+    }
 
     /** Opens the word, as TalkBack does with a link. */
     private fun choose(word: String) = compose.onNodeWithText("I think so")
         .performFirstLinkClick { "I think so".substring(it.start, it.end) == word }
+
+    @Test
+    fun `a British sentence is scored as American, and the result says so`() {
+        show(scored, region = Region.UK)
+        sees("Skor beta memakai pengucapan Amerika.")
+    }
+
+    @Test
+    fun `an American sentence needs no such note`() {
+        show(scored)
+        compose.onNodeWithText("pengucapan Amerika", substring = true).assertDoesNotExist()
+    }
 
     @Test
     fun `the card opens with the first marked word`() {
