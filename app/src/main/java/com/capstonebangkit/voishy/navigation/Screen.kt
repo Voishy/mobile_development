@@ -1,15 +1,18 @@
 package com.capstonebangkit.voishy.navigation
 
+import com.capstonebangkit.voishy.data.SentenceRef
+
 sealed class Screen(val route: String) {
     data object Home : Screen("home")
 
-    /** The number of a sentence of today, 0 for the one of the onboarding. */
-    data object Record : Screen("record/{number}") {
-        fun of(number: Int) = "record/$number"
+    /** A sentence, and how many its session has. Article 0 is the sentence of the onboarding. */
+    data object Record : Screen("record/{article}/{number}/{of}") {
+        fun of(sentence: SentenceRef, of: Int = 1) =
+            "record/${sentence.article}/${sentence.number}/$of"
     }
 
-    data object Result : Screen("result/{number}") {
-        fun of(number: Int) = "result/$number"
+    data object Result : Screen("result/{article}/{number}/{of}") {
+        fun of(sentence: SentenceRef, of: Int) = "result/${sentence.article}/${sentence.number}/$of"
     }
 
     data object Articles : Screen("articles")

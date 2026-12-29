@@ -1,9 +1,13 @@
 package com.capstonebangkit.voishy.data
 
 import android.content.Context
+import android.util.Log
 import com.google.gson.Gson
 import java.io.FileNotFoundException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private const val FILMS = "films.json"
@@ -27,6 +31,29 @@ class Content(database: VoishyDatabase, private val read: (file: String) -> Stri
     })
 
     private val dao = database.content()
+    private val lock = Mutex()
+    private var fresh = false
+
+    /**
+     * Whoever reads content waits here for the first [refresh]. After an error the old content
+     * stays, and the next reader tries again.
+     */
+    suspend fun ready() = lock.withLock {
+        if (fresh) return@withLock
+        try {
+            refresh()
+            fresh = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("Voishy", "Content not copied", e)
+        }
+    }
+
+    suspend fun films(): List<Film> {
+        ready()
+        return dao.films()
+    }
 
     /** Does nothing if the version of a file is the one that was copied last. */
     suspend fun refresh(): Unit = withContext(Dispatchers.IO) {

@@ -37,16 +37,18 @@ import com.capstonebangkit.voishy.components.english
 import com.capstonebangkit.voishy.components.language
 import com.capstonebangkit.voishy.components.score
 import com.capstonebangkit.voishy.data.Report
+import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.WeakWord
 import com.capstonebangkit.voishy.data.Week
 import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.theme.Voishy
 import java.time.format.DateTimeFormatter
 
-/** [finished] has the titles. Without a [report], [trouble] says why. */
+/** [finished] has the titles, [sentences] one for each word that can be practised. Without a [report], [trouble] says why. */
 data class ReportState(
     val report: Report?,
     val finished: List<String> = emptyList(),
+    val sentences: Map<String, SentenceRef> = emptyMap(),
     val trouble: Trouble? = null
 )
 
@@ -54,7 +56,7 @@ data class ReportState(
 fun ReportScreen(
     state: ReportState,
     onPractise: () -> Unit,
-    onWord: (word: String) -> Unit,
+    onWord: (SentenceRef) -> Unit,
     onAbout: () -> Unit
 ) = Page(
     scene = {
@@ -81,7 +83,7 @@ fun ReportScreen(
     } else {
         if (report.words.isNotEmpty()) {
             Section(stringResource(R.string.report_words))
-            for (word in report.words) WordRow(word) { onWord(word.word) }
+            for (word in report.words) WordRow(word, state.sentences[word.word], onWord)
         }
         if (state.finished.isNotEmpty()) {
             Section(stringResource(R.string.report_finished))
@@ -100,29 +102,36 @@ private fun Section(title: String) = Text(
 )
 
 @Composable
-private fun WordRow(word: WeakWord, onPractise: () -> Unit) = Row(
-    Modifier.padding(bottom = 12.dp),
-    verticalAlignment = Alignment.CenterVertically
-) {
-    Column(Modifier.weight(1f)) {
-        Text(english(word.word), style = Voishy.type.strong)
-        Text(
-            pluralStringResource(
-                R.plurals.word_score,
-                word.times,
-                score(word.score),
-                word.times
-            ),
-            color = Voishy.colors.soft
-        )
+private fun WordRow(word: WeakWord, sentence: SentenceRef?, onPractise: (SentenceRef) -> Unit) =
+    Row(
+        Modifier.padding(bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(english(word.word), style = Voishy.type.strong)
+            Text(
+                pluralStringResource(
+                    R.plurals.word_score,
+                    word.times,
+                    score(word.score),
+                    word.times
+                ),
+                color = Voishy.colors.soft
+            )
+        }
+        if (sentence != null) {
+            FilledIconButton(
+                { onPractise(sentence) },
+                Modifier.size(48.dp),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_practice),
+                    stringResource(R.string.practise_word, word.word)
+                )
+            }
+        }
     }
-    FilledIconButton(onPractise, Modifier.size(48.dp), shape = RoundedCornerShape(16.dp)) {
-        Icon(
-            painterResource(R.drawable.ic_practice),
-            stringResource(R.string.practise_word, word.word)
-        )
-    }
-}
 
 /** One hill for each week, as high as its average. TalkBack reads them one by one. */
 @Composable

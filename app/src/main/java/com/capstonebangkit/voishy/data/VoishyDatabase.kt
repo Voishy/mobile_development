@@ -28,6 +28,8 @@ data class Article(@PrimaryKey val id: Int, val title: String, val level: String
 @Entity(primaryKeys = ["article", "number"])
 data class Sentence(val article: Int, val number: Int, val text: String)
 
+val Film.credits get() = "$year, $director"
+
 /** Which version of a content file was copied last. */
 @Entity
 data class CopiedFile(@PrimaryKey val name: String, val version: Int)
@@ -88,7 +90,19 @@ abstract class ContentDao {
     protected abstract suspend fun save(copied: CopiedFile)
 }
 
-@Database([Film::class, Article::class, Sentence::class, CopiedFile::class], version = 1)
+@Database(
+    [
+        Film::class,
+        Article::class,
+        Sentence::class,
+        CopiedFile::class,
+        Practice::class,
+        PractisedWord::class,
+        Day::class
+    ],
+    version = 1
+)
 abstract class VoishyDatabase : RoomDatabase() {
     abstract fun content(): ContentDao
+    abstract fun practice(): PracticeDao
 }

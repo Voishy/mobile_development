@@ -21,9 +21,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
-import com.capstonebangkit.voishy.Samples
+import com.capstonebangkit.voishy.data.ArticleText
+import com.capstonebangkit.voishy.data.Film
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleScreen
 import com.capstonebangkit.voishy.ui.screen.films.FilmScreen
+import com.capstonebangkit.voishy.ui.screen.films.FilmState
 import com.capstonebangkit.voishy.ui.theme.LightColors
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import org.junit.Assert.assertEquals
@@ -68,13 +70,19 @@ class PageTest {
 
     @Test
     fun `the clock can be read above the pattern of an article`() {
-        show { ArticleScreen(Samples.article) {} }
+        show { ArticleScreen(ArticleText("One", "A1", emptyList(), 0)) {} }
         assertEquals(LightColors.snow, pixel(5))
     }
 
     @Test
     fun `the clock can be read above the pattern of a film`() {
-        show { FilmScreen(Samples.film("arrival"), {}, {}) }
+        show {
+            FilmScreen(
+                FilmState(Film("a", "Arrival", 2016, "A", "B", 1), emptyList()),
+                {},
+                {}
+            )
+        }
         assertEquals(LightColors.snow, pixel(5))
     }
 }

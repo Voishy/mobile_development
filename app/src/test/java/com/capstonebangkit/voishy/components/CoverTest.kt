@@ -8,12 +8,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
-import com.capstonebangkit.voishy.Samples
+import com.capstonebangkit.voishy.data.Film
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleTitle
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesScreen
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesState
-import com.capstonebangkit.voishy.ui.screen.films.Film
 import com.capstonebangkit.voishy.ui.screen.films.FilmScreen
+import com.capstonebangkit.voishy.ui.screen.films.FilmState
 import com.capstonebangkit.voishy.ui.screen.films.FilmsScreen
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
 import org.junit.Assert.assertEquals
@@ -45,7 +45,7 @@ class CoverTest {
 
     private fun films(): Int {
         compose.setContent {
-            VoishyTheme { FilmsScreen(names.map { Film(it, it, 2010, "Someone", 0) }) {} }
+            VoishyTheme { FilmsScreen(names.map { Film(it, it, 2010, "Someone", "", 0) }) {} }
         }
         return inARow()
     }
@@ -75,7 +75,7 @@ class CoverTest {
     fun `a long title is not cut`() {
         val title = "Eternal Sunshine of the Spotless Mind II"
         compose.setContent {
-            VoishyTheme { FilmsScreen(listOf(Film("a", title, 2004, "Someone", 1))) {} }
+            VoishyTheme { FilmsScreen(listOf(Film("a", title, 2004, "Someone", "", 1))) {} }
         }
         val results = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText(title).performScrollTo()
@@ -90,7 +90,11 @@ class CoverTest {
     @Test
     @Config(qualifiers = "in-rID-w740dp-h360dp-land")
     fun `on its side a film shows its title and the button`() {
-        compose.setContent { VoishyTheme { FilmScreen(Samples.film("arrival"), {}, {}) } }
+        compose.setContent {
+            VoishyTheme {
+                FilmScreen(FilmState(Film("a", "Arrival", 2016, "A", "B", 1), emptyList()), {}, {})
+            }
+        }
         compose.onNodeWithText("Arrival").assertIsDisplayed()
         compose.onNodeWithText("Tambah catatan").assertIsDisplayed()
     }

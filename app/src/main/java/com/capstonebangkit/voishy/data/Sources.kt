@@ -1,0 +1,69 @@
+package com.capstonebangkit.voishy.data
+
+import com.capstonebangkit.voishy.scoring.Attempt
+import com.capstonebangkit.voishy.scoring.Trouble
+import com.capstonebangkit.voishy.text.findWords
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import javax.inject.Inject
+
+sealed interface Loaded<out T> {
+    data class Ready<T>(val value: T) : Loaded<T>
+    data class Not(val why: Trouble) : Loaded<Nothing>
+}
+
+/** The first [number] of an article is 0. */
+data class SentenceRef(val article: Int, val number: Int)
+
+/** [score] is the last one, null if it is not known. */
+data class ReadSentence(val text: String, val score: Double?)
+
+data class ArticleText(
+    val title: String,
+    val level: String,
+    val sentences: List<ReadSentence>,
+    val place: Int
+)
+
+interface ArticleSource {
+    suspend fun all(): Loaded<List<Article>>
+    suspend fun one(id: Int): Loaded<ArticleText>
+}
+
+interface ReportSource {
+    /** Keeps the score of a sentence. [from] is null for a text that the user wrote. */
+    suspend fun remember(from: SentenceRef?, scored: Attempt.Scored)
+    suspend fun report(): Loaded<Report>
+
+    /** Deletes all data of the user. Null if it is done. */
+    suspend fun erase(): Trouble?
+}
+
+/** The time now, in the time zone that the phone has now. */
+class Now(private val read: () -> ZonedDateTime) {
+    @Inject
+    constructor() : this(ZonedDateTime::now)
+
+    operator fun invoke(): ZonedDateTime = read()
+}
+
+/** Another one each day, in their order. */
+fun <T> List<T>.ofDay(day: LocalDate): T? =
+    if (isEmpty()) null else this[Math.floorMod(day.toEpochDay(), size)]
+
+/** The first sentence with each of the [words]. A word that no article has is left out. */
+suspend fun ArticleSource.sentencesWith(words: List<String>): Map<String, SentenceRef> {
+    val found = mutableMapOf<String, SentenceRef>()
+    for (article in (all() as? Loaded.Ready)?.value.orEmpty()) {
+        if (found.size == words.toSet().size) break
+        val text = (one(article.id) as? Loaded.Ready)?.value ?: continue
+        text.sentences.forEachIndexed { number, sentence ->
+            for (word in findWords(sentence.text)) {
+                if (word.text in words) {
+                    found.getOrPut(word.text) { SentenceRef(article.id, number) }
+                }
+            }
+        }
+    }
+    return words.filter { it in found }.associateWith(found::getValue)
+}

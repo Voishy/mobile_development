@@ -5,6 +5,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
 }
@@ -24,15 +25,6 @@ android {
         targetSdk = 36
         versionCode = 2
         versionName = "2.0.0-alpha1"
-        buildConfigField("String", "BASE_URL_MOVIE", "\"https://api.themoviedb.org/3/\"")
-        buildConfigField(
-            "String",
-            "BASE_URL_ARTICLE",
-            "\"https://us-central1-restapifirebase-70de4.cloudfunctions.net/app/api/\""
-        )
-        // Without a key the app shows no films.
-        val key = properties("local.properties").getProperty("tmdb.key", "")
-        buildConfigField("String", "API_KEY_MOVIE", "\"$key\"")
     }
 
     // Only the offline build has the articles and the model. More differences come later.
@@ -134,15 +126,17 @@ androidComponents {
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
-    implementation(libs.coil.compose)
     implementation(libs.compose.material3)
     implementation(libs.compose.preview)
+    implementation(libs.datastore)
+    implementation(libs.gson)
+    implementation(libs.hilt.android)
+    implementation(libs.hilt.viewmodel)
+    implementation(libs.lifecycle.runtime)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.navigation.compose)
-    implementation(libs.okhttp.logging)
-    implementation(libs.retrofit)
-    implementation(libs.retrofit.gson)
     implementation(libs.room.runtime)
+    ksp(libs.hilt.compiler)
     ksp(libs.room.compiler)
 
     debugImplementation(libs.compose.test.manifest)

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.capstonebangkit.voishy.data.Report
+import com.capstonebangkit.voishy.data.SentenceRef
 import com.capstonebangkit.voishy.data.WeakWord
 import com.capstonebangkit.voishy.data.Week
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
@@ -26,11 +27,17 @@ class ReportScreenTest {
 
     private fun show(report: Report) = compose.setContent {
         VoishyTheme {
-            ReportScreen(ReportState(report, listOf("Asking for help")), {}, { word = it }, {})
+            ReportScreen(
+                ReportState(report, listOf("Asking for help"), mapOf("bread" to sentence)),
+                {},
+                { practised = it },
+                {}
+            )
         }
     }
 
-    private var word = ""
+    private val sentence = SentenceRef(1, 2)
+    private var practised: SentenceRef? = null
 
     private fun sees(text: String) = compose.onNodeWithText(text).performScrollTo()
 
@@ -44,7 +51,7 @@ class ReportScreenTest {
                     Week(LocalDate.of(2026, 12, 14), 0, null),
                     Week(LocalDate.of(2026, 12, 21), 5, 7.84)
                 ),
-                listOf(WeakWord("bread", 4.2, 3))
+                listOf(WeakWord("bread", 4.2, 3), WeakWord("river", 5.0, 1))
             )
         )
         for (week in listOf(
@@ -57,7 +64,9 @@ class ReportScreenTest {
         sees("Rata-rata 4,2, dibaca 3 kali")
         sees("Asking for help")
         compose.onNodeWithContentDescription("Latih bread").performScrollTo().performClick()
-        assertEquals("bread", word)
+        assertEquals(sentence, practised)
+        // No article has this word.
+        compose.onNodeWithContentDescription("Latih river").assertDoesNotExist()
         compose.onNodeWithText("0,0", substring = true).assertDoesNotExist()
     }
 
