@@ -4,6 +4,10 @@
     <string name="tab_practice">Practice</string>
     <string name="home_title">What do you want to practise?</string>
     <string name="home_sentence">Sentence of today</string>
+    <string name="example">Example</string>
+    <string name="this_week">This week</string>
+    <string name="weak_words">Practise again</string>
+    <string name="day_empty">%1$s, no practice</string>
     <string name="article">Article</string>
     <string name="film">Film</string>
     <string name="record">Record</string>
@@ -90,5 +94,9 @@
     <plurals name="word_score">
         <item quantity="one">Average %1$s, read %2$d time</item>
         <item quantity="other">Average %1$s, read %2$d times</item>
+    </plurals>
+    <plurals name="day">
+        <item quantity="one">%1$s, %2$d practice</item>
+        <item quantity="other">%1$s, %2$d practices</item>
     </plurals>
 </resources>

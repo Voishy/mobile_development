@@ -3,18 +3,22 @@ package com.capstonebangkit.voishy
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import com.capstonebangkit.voishy.ui.theme.VoishyTheme
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class VoishyAppTest {
@@ -30,6 +34,42 @@ class VoishyAppTest {
 
     private fun back() = compose.runOnUiThread {
         compose.activity.onBackPressedDispatcher.onBackPressed()
+    }
+
+    private fun tab(name: String) = compose.onAllNodesWithText(name).onLast()
+
+    private fun rightEdge(name: String) = tab(name).getUnclippedBoundsInRoot().right
+
+    @Test
+    @Config(qualifiers = "in-rID-w360dp-h740dp", fontScale = 2f)
+    fun `on a phone the tabs are at the bottom, also in large text`() {
+        assertTrue(tab("Latihan").getUnclippedBoundsInRoot().top > 600.dp)
+        assertTrue(rightEdge("Rapor") <= 360.dp)
+        tab("Rapor").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Rapor Anda").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "in-rID-w740dp-h360dp-land", fontScale = 2f)
+    fun `on its side the tabs are at the side and all in reach`() {
+        assertTrue(rightEdge("Rapor") < 160.dp)
+        tab("Rapor").performScrollTo().performClick()
+        compose.onNodeWithText("Rapor Anda").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "in-rID-w1040dp-h760dp")
+    fun `on a tablet the tabs are at the side, but not while recording`() {
+        assertTrue(rightEdge("Rapor") < 120.dp)
+        compose.onNodeWithText("Rekam").performClick()
+        compose.onNodeWithText("Selesai").assertIsDisplayed()
+        compose.onNodeWithText("Rapor").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a weak word opens a sentence with that word`() {
+        compose.onNodeWithText("bread").performScrollTo().performClick()
+        compose.onNodeWithText("She sells fresh bread near the river.").assertIsDisplayed()
     }
 
     @Test

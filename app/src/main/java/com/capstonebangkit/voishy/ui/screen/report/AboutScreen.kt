@@ -14,14 +14,14 @@ import com.capstonebangkit.voishy.R
 import com.capstonebangkit.voishy.components.Ask
 import com.capstonebangkit.voishy.components.Heading
 import com.capstonebangkit.voishy.components.Page
-import com.capstonebangkit.voishy.components.SecondButton
+import com.capstonebangkit.voishy.components.QuietButton
 
 @Composable
 fun AboutScreen(offline: Boolean, onErase: () -> Unit) {
     var asks by rememberSaveable { mutableStateOf(false) }
     Page(
         header = { Heading(stringResource(R.string.about)) },
-        below = { SecondButton(stringResource(R.string.erase)) { asks = true } },
+        below = { QuietButton(stringResource(R.string.erase)) { asks = true } },
         centred = false
     ) {
         for (text in listOf(

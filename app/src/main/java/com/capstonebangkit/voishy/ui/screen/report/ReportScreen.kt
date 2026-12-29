@@ -15,7 +15,7 @@ import com.capstonebangkit.voishy.R
 import com.capstonebangkit.voishy.components.Heading
 import com.capstonebangkit.voishy.components.MainButton
 import com.capstonebangkit.voishy.components.Page
-import com.capstonebangkit.voishy.components.SecondButton
+import com.capstonebangkit.voishy.components.QuietButton
 import com.capstonebangkit.voishy.components.english
 import com.capstonebangkit.voishy.components.language
 import com.capstonebangkit.voishy.components.score
@@ -35,7 +35,7 @@ data class ReportState(
 @Composable
 fun ReportScreen(state: ReportState, onPractise: () -> Unit, onAbout: () -> Unit) = Page(
     header = { Heading(stringResource(R.string.report_title)) },
-    below = { SecondButton(stringResource(R.string.about), onAbout) },
+    below = { QuietButton(stringResource(R.string.about), onAbout) },
     centred = false
 ) {
     val report = state.report

@@ -23,31 +23,54 @@ import com.capstonebangkit.voishy.R
 
 @Immutable
 data class Colors(
-    val background: Color,
-    /** Text and buttons. */
+    /** Background, and text on a main button. */
+    val snow: Color,
+    /** Text and main buttons. */
     val ink: Color,
-    /** Words that are not read yet. Only for large text. */
+    /** Small text, and words that are not read yet. */
     val soft: Color,
+    /** Cards and second buttons. */
+    val mist: Color,
+    val sky: Color,
     /** Behind a word that needs practice. */
     val mark: Color,
-    /** Text on a button. */
-    val onInk: Color
+    /** The mountains from the back to the front, the water and its waves. Never behind text. */
+    val far: Color,
+    val middle: Color,
+    val near: Color,
+    val water: Color,
+    val wave: Color,
+    /** The sun and what needs practice. Text on it is [onSun]. */
+    val sun: Color = Color(0xFFF6C453),
+    val onSun: Color = Color(0xFF1F2F6B)
 )
 
 val LightColors = Colors(
-    background = Color(0xFFC2E6FD),
+    snow = Color(0xFFFBF8FE),
     ink = Color(0xFF31489A),
-    soft = Color(0xFF5A70B6),
-    mark = Color(0xFFF7EEFC),
-    onInk = Color(0xFFF7EEFC)
+    soft = Color(0xFF4C61A8),
+    mist = Color(0xFFE3EEFA),
+    sky = Color(0xFFC2E6FD),
+    mark = Color(0xFFFCE9B9),
+    far = Color(0xFF8FB4E3),
+    middle = Color(0xFF5A70B6),
+    near = Color(0xFF31489A),
+    water = Color(0xFFA6D3F5),
+    wave = Color(0xFFFBF8FE)
 )
 
 val DarkColors = Colors(
-    background = Color(0xFF1F2F6B),
-    ink = Color(0xFFC2E6FD),
-    soft = Color(0xFF8FA5DE),
-    mark = Color(0xFF31489A),
-    onInk = Color(0xFF1F2F6B)
+    snow = Color(0xFF17234F),
+    ink = Color(0xFFDCEFFD),
+    soft = Color(0xFFA9BCEB),
+    mist = Color(0xFF22316E),
+    sky = Color(0xFF2B3F88),
+    mark = Color(0xFF5A4A1E),
+    far = Color(0xFF4A62B4),
+    middle = Color(0xFF33498F),
+    near = Color(0xFF0F1838),
+    water = Color(0xFF22316E),
+    wave = Color(0xFF4A62B4)
 )
 
 @OptIn(ExperimentalTextApi::class)
@@ -65,12 +88,14 @@ private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) 
 
 @Immutable
 data class Type(
-    val score: TextStyle = style(70, 74, FontWeight.Bold),
-    /** The sentence to read. */
-    val big: TextStyle = style(34, 44, FontWeight.Bold),
-    val title: TextStyle = style(28, 33, FontWeight.Bold),
-    val strong: TextStyle = style(17, 25, FontWeight.Bold),
-    val body: TextStyle = style(17, 25),
+    val score: TextStyle = style(96, 96, FontWeight.Bold),
+    /** The sentence while recording. */
+    val huge: TextStyle = style(42, 52, FontWeight.Bold),
+    /** Other sentences. */
+    val big: TextStyle = style(31, 40, FontWeight.Bold),
+    val title: TextStyle = style(30, 35, FontWeight.Bold),
+    val strong: TextStyle = style(16, 24, FontWeight.Bold),
+    val body: TextStyle = style(16, 24),
     val small: TextStyle = style(14, 20)
 )
 
@@ -89,27 +114,27 @@ object Voishy {
 /** Material parts, such as dialogs and text fields, get the same few colours. */
 internal fun Colors.material() = lightColorScheme(
     primary = ink,
-    onPrimary = onInk,
-    primaryContainer = mark,
+    onPrimary = snow,
+    primaryContainer = mist,
     onPrimaryContainer = ink,
     secondary = ink,
-    onSecondary = onInk,
-    secondaryContainer = mark,
+    onSecondary = snow,
+    secondaryContainer = mist,
     onSecondaryContainer = ink,
-    background = background,
+    background = snow,
     onBackground = ink,
-    surface = background,
+    surface = snow,
     onSurface = ink,
     onSurfaceVariant = ink,
-    surfaceContainerLowest = mark,
-    surfaceContainerLow = mark,
-    surfaceContainer = mark,
-    surfaceContainerHigh = mark,
-    surfaceContainerHighest = mark,
+    surfaceContainerLowest = mist,
+    surfaceContainerLow = mist,
+    surfaceContainer = mist,
+    surfaceContainerHigh = mist,
+    surfaceContainerHighest = mist,
     outline = ink,
     outlineVariant = soft,
     error = ink,
-    onError = onInk
+    onError = snow
 )
 
 internal val MaterialType = with(Typography()) {

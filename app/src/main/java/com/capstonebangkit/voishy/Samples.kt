@@ -87,6 +87,8 @@ object Samples {
         )
     }
 
+    val week = listOf(2, 0, 3, 1, 0, 5, 1)
+
     val report = ReportState(
         Report(
             practices = 14,

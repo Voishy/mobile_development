@@ -5,6 +5,10 @@
     <string name="tab_practice">Latihan</string>
     <string name="home_title">Mau latihan apa?</string>
     <string name="home_sentence">Kalimat hari ini</string>
+    <string name="example">Contoh</string>
+    <string name="this_week">Minggu ini</string>
+    <string name="weak_words">Latih lagi</string>
+    <string name="day_empty">%1$s, tidak ada latihan</string>
     <string name="article">Artikel</string>
     <string name="film">Film</string>
     <string name="record">Rekam</string>
@@ -89,5 +93,8 @@
     </plurals>
     <plurals name="word_score">
         <item quantity="other">Rata-rata %1$s, dibaca %2$d kali</item>
+    </plurals>
+    <plurals name="day">
+        <item quantity="other">%1$s, %2$d latihan</item>
     </plurals>
 </resources>
