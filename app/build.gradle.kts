@@ -61,7 +61,6 @@ dependencies {
     implementation(libs.compose.icons)
     implementation(libs.compose.material3)
     implementation(libs.compose.preview)
-    implementation(libs.datastore)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.navigation.compose)
     implementation(libs.okhttp.logging)

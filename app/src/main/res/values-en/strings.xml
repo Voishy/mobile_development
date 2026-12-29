@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language">en</string>
+    <string name="tab_practice">Practice</string>
+    <string name="tab_materials">Materials</string>
+    <string name="home_title">What do you want to practise?</string>
+    <string name="home_sentence">Sentence of today</string>
+    <string name="article">Article</string>
+    <string name="film">Film</string>
+    <string name="record">Record</string>
+    <string name="done">Done</string>
+    <string name="cancel">Cancel</string>
+    <string name="practice_of">Practice %1$d of %2$d</string>
+    <string name="scoring">Making the score…</string>
+    <string name="result">Result (beta)</string>
+    <string name="again">Try again</string>
+    <string name="next_sentence">Next sentence</string>
+    <string name="to_practise">Needs practice: %1$s</string>
+    <string name="practise_again">Practise again: %1$s</string>
+    <string name="nothing_marked">No word is marked. This beta model can miss mistakes.</string>
+    <string name="unclear">Your voice was not clear. Try again in a quieter place.</string>
+    <string name="too_long">Time is up. Try to read a little faster.</string>
+    <string name="too_long_own">Time is up. Try to read a little faster, or make the sentence shorter.</string>
+    <string name="unknown_words">Cannot score yet: %1$s</string>
+    <string name="trouble_no_server">The server is not available yet.</string>
+    <string name="trouble_no_connection">Cannot reach the server.</string>
+    <string name="trouble_busy">The server is busy. Try again in a moment.</string>
+    <string name="trouble_limit">You reached the limit. Try again later.</string>
+    <string name="trouble_blocked">This phone is blocked.</string>
+    <string name="trouble_gone">This is no longer available.</string>
+    <string name="trouble_model">The scoring model cannot be loaded.</string>
+    <string name="trouble_general">Something went wrong. Try again.</string>
+    <string name="welcome">Dare to speak English</string>
+    <string name="welcome_text">Read one sentence. See which words to practise.</string>
+    <string name="go_on">Continue</string>
+    <string name="skip">Skip</string>
+    <string name="how">How it works</string>
+    <string name="how_quiet">Read the sentence in your normal voice, in a quiet place.</string>
+    <string name="how_colour">The colour of the words shows a pace for reading. It is not a score.</string>
+    <string name="voice_stays">Your voice stays on your phone.</string>
+    <string name="voice_is_sent">Your voice is sent to the server for the score and is not kept.</string>
+    <string name="microphone">Voishy needs the microphone</string>
+    <string name="microphone_why">Voishy records only after you tap Record.</string>
+    <string name="allow_microphone">Allow the microphone</string>
+    <string name="first_try">Try one sentence</string>
+</resources>

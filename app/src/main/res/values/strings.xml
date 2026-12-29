@@ -1,9 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Voishy</string>
-    <string name="menu_home">Home</string>
-    <string name="menu_voice">Voice</string>
-    <string name="menu_materials">Materials</string>
-    <string name="welcome_to_voishy">Welcome to Voishy</string>
-    <string name="taming_your_shyness_with_speaking">Taming your shyness with speaking</string>
+    <string name="app_name" translatable="false">Voishy</string>
+    <string name="language">id</string>
+    <string name="tab_practice">Latihan</string>
+    <string name="tab_materials">Materi</string>
+    <string name="home_title">Mau latihan apa?</string>
+    <string name="home_sentence">Kalimat hari ini</string>
+    <string name="article">Artikel</string>
+    <string name="film">Film</string>
+    <string name="record">Rekam</string>
+    <string name="done">Selesai</string>
+    <string name="cancel">Batal</string>
+    <string name="practice_of">Latihan %1$d dari %2$d</string>
+    <string name="scoring">Sedang menilai…</string>
+    <string name="result">Hasil (beta)</string>
+    <string name="again">Ulangi</string>
+    <string name="next_sentence">Kalimat berikutnya</string>
     <string name="to_practise">Perlu dilatih: %1$s</string>
+    <string name="practise_again">Latih lagi: %1$s</string>
+    <string name="nothing_marked">Tidak ada kata yang ditandai. Model beta ini bisa melewatkan kesalahan.</string>
+    <string name="unclear">Suara belum jelas. Coba lagi di tempat yang lebih tenang.</string>
+    <string name="too_long">Waktunya habis. Coba baca sedikit lebih cepat.</string>
+    <string name="too_long_own">Waktunya habis. Coba baca sedikit lebih cepat, atau pendekkan kalimatnya.</string>
+    <string name="unknown_words">Belum bisa menilai: %1$s</string>
+    <string name="trouble_no_server">Server belum tersedia.</string>
+    <string name="trouble_no_connection">Tidak bisa menghubungi server.</string>
+    <string name="trouble_busy">Server sedang sibuk. Coba lagi sebentar lagi.</string>
+    <string name="trouble_limit">Batas latihan sudah tercapai. Coba lagi nanti.</string>
+    <string name="trouble_blocked">Ponsel ini diblokir.</string>
+    <string name="trouble_gone">Ini sudah tidak tersedia.</string>
+    <string name="trouble_model">Model penilai tidak bisa dimuat.</string>
+    <string name="trouble_general">Ada yang tidak beres. Coba lagi.</string>
+    <string name="welcome">Berani bicara bahasa Inggris</string>
+    <string name="welcome_text">Baca satu kalimat. Lihat kata mana yang perlu dilatih.</string>
+    <string name="go_on">Lanjut</string>
+    <string name="skip">Lewati</string>
+    <string name="how">Cara kerjanya</string>
+    <string name="how_quiet">Baca kalimat dengan suara biasa, di tempat yang tenang.</string>
+    <string name="how_colour">Warna kata memandu kecepatan baca. Itu bukan nilai.</string>
+    <string name="voice_stays">Suara tetap di ponsel Anda.</string>
+    <string name="voice_is_sent">Suara dikirim ke server untuk dinilai, lalu tidak disimpan.</string>
+    <string name="microphone">Voishy perlu mikrofon</string>
+    <string name="microphone_why">Voishy hanya merekam setelah Anda menekan Rekam.</string>
+    <string name="allow_microphone">Izinkan mikrofon</string>
+    <string name="first_try">Coba satu kalimat</string>
 </resources>
