@@ -38,6 +38,7 @@ import com.capstonebangkit.voishy.navigation.Screen
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleScreen
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesScreen
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesState
+import com.capstonebangkit.voishy.ui.screen.films.EntryScreen
 import com.capstonebangkit.voishy.ui.screen.films.FilmScreen
 import com.capstonebangkit.voishy.ui.screen.films.FilmsScreen
 import com.capstonebangkit.voishy.ui.screen.home.HomeScreen
@@ -168,7 +169,23 @@ private fun NavGraphBuilder.library(navController: NavHostController) {
     }
     composable(Screen.Film.route) { entry ->
         val film = Samples.film(entry.arguments?.getString("slug"))
-        FilmScreen(film)
+        FilmScreen(
+            film,
+            onAdd = { navController.open(Screen.Entry.of(film.film.slug, 0)) },
+            onOpen = { navController.open(Screen.Entry.of(film.film.slug, it)) }
+        )
+    }
+    composable(Screen.Entry.route) { entry ->
+        val film = Samples.film(entry.arguments?.getString("slug"))
+        val id = entry.arguments?.getString("id")?.toLongOrNull()
+        val back = { navController.close(Screen.Entry) }
+        EntryScreen(
+            Samples.entry(film, id),
+            onSave = { back() },
+            onDelete = back,
+            onRead = { navController.open(Screen.Record.of(1)) },
+            onLeave = back
+        )
     }
 }
 

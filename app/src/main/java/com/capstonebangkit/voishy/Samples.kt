@@ -7,9 +7,13 @@ import com.capstonebangkit.voishy.text.findWords
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleState
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleTitle
 import com.capstonebangkit.voishy.ui.screen.articles.ReadSentence
+import com.capstonebangkit.voishy.ui.screen.films.Draft
+import com.capstonebangkit.voishy.ui.screen.films.EntryState
+import com.capstonebangkit.voishy.ui.screen.films.EntryTitle
 import com.capstonebangkit.voishy.ui.screen.films.Film
 import com.capstonebangkit.voishy.ui.screen.films.FilmState
 import com.capstonebangkit.voishy.ui.screen.onboarding.FIRST_SENTENCE
+import java.time.LocalDate
 
 /** Fixed data for screens that have no real source yet. Goes with the last of them. */
 object Samples {
@@ -55,8 +59,29 @@ object Samples {
 
     fun film(slug: String?) = FilmState(
         films.firstOrNull { it.slug == slug } ?: films[0],
-        "A shy person has to speak in front of many people. A good friend helps."
+        "A shy person has to speak in front of many people. A good friend helps.",
+        if (slug == films[0].slug) listOf(entry) else emptyList()
     )
+
+    private val entry = EntryTitle(
+        1,
+        LocalDate.of(2026, 12, 29),
+        8,
+        "His fear felt real, and I liked his friend the most."
+    )
+
+    fun entry(film: FilmState, id: Long?): EntryState {
+        val saved = film.entries.firstOrNull { it.id == id }
+        val today = LocalDate.now()
+        return EntryState(
+            film.film.title,
+            film.film.credits,
+            saved?.run { Draft(watchedOn, stars, review) } ?: Draft(today, null, ""),
+            saved != null,
+            today,
+            spokenScore = saved?.let { 7.8 }
+        )
+    }
 
     private fun scored(number: Int, score: Double, vararg weak: String) = Attempt.Scored(
         score,

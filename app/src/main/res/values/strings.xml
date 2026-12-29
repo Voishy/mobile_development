@@ -48,4 +48,20 @@
     <string name="not_read">Belum dibaca</string>
     <string name="last_score">Terakhir %1$s (beta)</string>
     <string name="films_title">Mau tonton apa?</string>
+    <string name="add_entry">Tambah catatan</string>
+    <string name="watched_on">Ditonton %1$s</string>
+    <string name="read_aloud">Bacakan</string>
+    <string name="change_entry">Ubah catatan</string>
+    <string name="stars">Bintang</string>
+    <string name="no_stars">Belum ada bintang</string>
+    <string name="of_five">%1$s dari 5 bintang</string>
+    <string name="review">Kesan</string>
+    <string name="length">Sebaiknya dalam bahasa Inggris. %1$d dari %2$d huruf.</string>
+    <string name="save">Simpan</string>
+    <string name="choose">Pilih</string>
+    <string name="delete">Hapus</string>
+    <string name="delete_entry">Hapus catatan</string>
+    <string name="ask_delete_entry">Hapus catatan ini? Catatan tidak bisa dikembalikan.</string>
+    <string name="drop">Buang</string>
+    <string name="ask_drop">Buang perubahan yang belum disimpan?</string>
 </resources>
