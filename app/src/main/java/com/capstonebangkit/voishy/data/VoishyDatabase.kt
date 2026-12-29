@@ -98,11 +98,13 @@ abstract class ContentDao {
         CopiedFile::class,
         Practice::class,
         PractisedWord::class,
-        Day::class
+        Day::class,
+        Entry::class
     ],
     version = 1
 )
 abstract class VoishyDatabase : RoomDatabase() {
     abstract fun content(): ContentDao
     abstract fun practice(): PracticeDao
+    abstract fun journal(): Journal
 }

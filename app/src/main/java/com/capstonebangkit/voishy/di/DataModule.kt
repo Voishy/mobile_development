@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.capstonebangkit.voishy.data.Content
+import com.capstonebangkit.voishy.data.Journal
 import com.capstonebangkit.voishy.data.Settings
 import com.capstonebangkit.voishy.data.VoishyDatabase
 import dagger.Module
@@ -28,6 +29,9 @@ object DataModule {
     @Singleton
     fun content(database: VoishyDatabase, @ApplicationContext context: Context) =
         Content(database, context)
+
+    @Provides
+    fun journal(database: VoishyDatabase): Journal = database.journal()
 
     @Provides
     @Singleton

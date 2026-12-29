@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -49,22 +48,18 @@ import androidx.navigation.navArgument
 import com.capstonebangkit.voishy.components.Page
 import com.capstonebangkit.voishy.components.Window
 import com.capstonebangkit.voishy.components.window
-import com.capstonebangkit.voishy.data.Film
 import com.capstonebangkit.voishy.data.Loaded
 import com.capstonebangkit.voishy.data.SentenceRef
-import com.capstonebangkit.voishy.data.credits
 import com.capstonebangkit.voishy.navigation.NavItem
 import com.capstonebangkit.voishy.navigation.Screen
-import com.capstonebangkit.voishy.scoring.Trouble
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleScreen
 import com.capstonebangkit.voishy.ui.screen.articles.ArticleViewModel
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesScreen
 import com.capstonebangkit.voishy.ui.screen.articles.ArticlesViewModel
-import com.capstonebangkit.voishy.ui.screen.films.Draft
 import com.capstonebangkit.voishy.ui.screen.films.EntryScreen
-import com.capstonebangkit.voishy.ui.screen.films.EntryState
+import com.capstonebangkit.voishy.ui.screen.films.EntryViewModel
 import com.capstonebangkit.voishy.ui.screen.films.FilmScreen
-import com.capstonebangkit.voishy.ui.screen.films.FilmState
+import com.capstonebangkit.voishy.ui.screen.films.FilmViewModel
 import com.capstonebangkit.voishy.ui.screen.films.FilmsScreen
 import com.capstonebangkit.voishy.ui.screen.films.FilmsViewModel
 import com.capstonebangkit.voishy.ui.screen.home.HomeScreen
@@ -80,7 +75,6 @@ import com.capstonebangkit.voishy.ui.screen.voice.RecordState
 import com.capstonebangkit.voishy.ui.screen.voice.ResultScreen
 import com.capstonebangkit.voishy.ui.screen.voice.ResultState
 import com.capstonebangkit.voishy.ui.theme.Voishy
-import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 
@@ -269,24 +263,31 @@ private fun NavGraphBuilder.films(navController: NavHostController) {
             FilmsScreen(films) { navController.open(Screen.Film.of(it)) }
         }
     }
-    composable(Screen.Film.route) { entry ->
-        ShowFilm(entry) { film ->
+    composable(Screen.Film.route) {
+        val model = hiltViewModel<FilmViewModel>()
+        OnView(model::load)
+        Show(model.state) { state ->
+            val slug = state.film.slug
             FilmScreen(
-                // The journal is not kept yet.
-                FilmState(film, entries = emptyList()),
-                onAdd = { navController.open(Screen.Entry.of(film.slug, 0)) },
-                onOpen = { navController.open(Screen.Entry.of(film.slug, it)) }
+                state,
+                onAdd = { navController.open(Screen.Entry.of(slug, 0)) },
+                onOpen = { navController.open(Screen.Entry.of(slug, it)) }
             )
         }
     }
-    composable(Screen.Entry.route) { entry ->
-        ShowFilm(entry) { film ->
-            val back = { navController.close(Screen.Entry) }
-            val today = LocalDate.now()
+    composable(
+        Screen.Entry.route,
+        listOf(navArgument("id") { type = NavType.LongType })
+    ) {
+        val model = hiltViewModel<EntryViewModel>()
+        val back = { navController.close(Screen.Entry) }
+        OnView(model::load)
+        Show(model.state) { state ->
             EntryScreen(
-                EntryState(film.title, film.credits, Draft(today, null, ""), false, today),
-                onSave = { back() },
-                onDelete = back,
+                state,
+                onSave = { model.save(it, back) },
+                onDelete = { model.delete(back) },
+                // Comes with the recording.
                 onRead = {},
                 onLeave = back
             )
@@ -306,21 +307,8 @@ private fun OnView(load: () -> Unit) = LifecycleStartEffect(Unit) {
 internal fun <T> Show(loaded: StateFlow<Loaded<T>?>, screen: @Composable (T) -> Unit) {
     when (val it = loaded.collectAsStateWithLifecycle().value) {
         null -> {}
-        is Loaded.Not -> Why(it.why)
+        is Loaded.Not -> Page { Text(stringResource(it.why.text)) }
         is Loaded.Ready -> screen(it.value)
-    }
-}
-
-@Composable
-private fun Why(trouble: Trouble) = Page { Text(stringResource(trouble.text)) }
-
-@Composable
-private fun ShowFilm(entry: NavBackStackEntry, screen: @Composable (Film) -> Unit) {
-    val model = hiltViewModel<FilmsViewModel>()
-    OnView(model::load)
-    Show(model.films) { films ->
-        val film = films.firstOrNull { it.slug == entry.arguments?.getString("slug") }
-        if (film == null) Why(Trouble.GONE) else screen(film)
     }
 }
 

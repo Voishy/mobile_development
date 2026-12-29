@@ -265,9 +265,9 @@ Tables `Practice(id, at, score, article?, sentence?)`, where `sentence` is the t
 
 ### Task 8: Film journal
 
-**Files:** Create `data/Journal.kt`, `ui/screen/films/{FilmsViewModel,EntryViewModel}.kt`. Tests beside each.
+**Files:** Create `data/Journal.kt`, `ui/screen/films/{FilmViewModel,EntryViewModel}.kt`. Tests beside each.
 
-**Interfaces:** Produces table `Entry(id, film, watchedOn, stars?, review, spokenScore?)` and `interface Journal { fun of(film: String): Flow<List<Entry>>; suspend fun save(entry: Entry): Long; suspend fun delete(id: Long); suspend fun spoken(id: Long, review: String, average: Double) }`.
+**Interfaces:** Produces table `Entry(id, film, watchedOn, stars?, review, spokenScore?)` and the DAO `Journal { suspend fun of(film: String): List<Entry>; suspend fun one(id: Long): Entry?; suspend fun save(entry: Entry); suspend fun delete(id: Long); suspend fun spoken(id: Long, review: String, average: Double) }`. The screens read again when the user comes back, as all others do.
 
 - [ ] **From Task 7:** `erase()` in both builds also empties the journal. `FilmsViewModel` exists already. A new table in version 1 of the database: uninstall the app from the phone before installing. After the first release, only migrations.
 - [ ] **Step 1: Failing tests:** two entries for one film, newest date first; a new version of the content leaves entries alone; changing the review clears `spokenScore`, changing the stars does not; `spoken` for a review that changed meanwhile saves nothing; the text in the form survives turning the phone; reviews `"   "`, `"😀"`, `"42"` and `"Filmnya bagus sekali"` can be saved, and Bacakan is off for the first two, which have no words.
@@ -321,6 +321,7 @@ interface Scorer {
 }
 ```
 
+- [ ] **From Task 8:** Bacakan does nothing yet (`onRead` in `VoishyApp.kt`). It opens a session over `cutIntoSentences(review)` and ends with `Journal.spoken`, with the review that was read.
 - [ ] **From Task 7:** after `Scored` call both `ReportSource.remember` and `Days.count`. `PracticeViewModel` has the sentence already. Recording and result need one shared ViewModel for the samples. `Samples` goes.
 - [ ] **Loudness:** it changes many times a second. Take it out of `RecordState`, pass it as `loudness: () -> List<Float>` and read it only where the hills are drawn, so that the page is not built again for each value.
 - [ ] **For Suara Anda:** the samples stay in the ViewModel until the user leaves the result. A word is played from its place in the recording, so `WordScore` gets `from` and `to` in samples: offline from the alignment (Task 11). The server does not send them, so online the whole recording is played. Tests: leaving empties the samples; recording again stops the playback.

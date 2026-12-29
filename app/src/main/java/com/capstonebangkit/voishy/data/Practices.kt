@@ -79,11 +79,13 @@ abstract class PracticeDao {
     @Query("SELECT * FROM Day")
     abstract suspend fun days(): List<Day>
 
+    /** All that the user made, the journal too. */
     @Transaction
     open suspend fun erase() {
         erasePractices()
         eraseWords()
         eraseDays()
+        eraseEntries()
     }
 
     @Insert
@@ -109,4 +111,7 @@ abstract class PracticeDao {
 
     @Query("DELETE FROM Day")
     protected abstract suspend fun eraseDays()
+
+    @Query("DELETE FROM Entry")
+    protected abstract suspend fun eraseEntries()
 }

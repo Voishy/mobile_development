@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -15,6 +16,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -208,7 +211,7 @@ class VoishyAppTest {
         compose.onNodeWithText("Tambah catatan").performClick()
         compose.mainClock.autoAdvance = true
         compose.onNodeWithText("Simpan").performScrollTo().performClick()
-        compose.onNodeWithText("Simpan").assertDoesNotExist()
+        compose.waitUntilDoesNotExist(hasText("Simpan"), 10_000)
         compose.onNodeWithText("Mau tonton apa?").assertIsDisplayed()
     }
 
@@ -223,6 +226,40 @@ class VoishyAppTest {
         see("Simpan")
         compose.onNodeWithText("Simpan").performScrollTo().performClick()
         see("Tambah catatan")
+    }
+
+    @Test
+    fun `an entry is written, changed and deleted`() {
+        fun tap(text: String) = compose.onNodeWithText(text).performClick()
+        fun tapInForm(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+        skip()
+        tab("Film").performClick()
+        see("Arrival")
+        tap("Arrival")
+        see("Tambah catatan")
+        tap("Tambah catatan")
+        see("Simpan")
+        compose.onNode(hasSetTextAction()).performTextInput("I liked it.")
+        compose.activityRule.scenario.recreate()
+        see("I liked it.")
+        tapInForm("Simpan")
+        see("Tambah catatan")
+        see("I liked it.")
+        tap("I liked it.")
+        see("Bacakan")
+        tap("Ubah catatan")
+        compose.onNode(hasSetTextAction()).performTextReplacement("I loved it.")
+        tapInForm("Simpan")
+        see("Tambah catatan")
+        see("I loved it.")
+        compose.onNodeWithText("I liked it.").assertDoesNotExist()
+        tap("I loved it.")
+        see("Bacakan")
+        tap("Ubah catatan")
+        tapInForm("Hapus catatan")
+        compose.onNodeWithText("Hapus").performClick()
+        see("Tambah catatan")
+        compose.waitUntilDoesNotExist(hasText("I loved it."), 10_000)
     }
 
     @Test
